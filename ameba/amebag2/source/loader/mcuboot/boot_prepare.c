@@ -21,6 +21,11 @@ extern void RSIP_IV_Set(uint8_t index, uint8_t *IV);
 
 extern MCM_MemTypeDef meminfo;
 
+/* No SDK manifest under MCUboot: an RSIP config that is neither CTR nor XTS makes
+ * BOOT_OTFCheck() take the mode from OTP, and the key group stays at Key Group 1.
+ */
+#define BOOT_RSIP_CFG_FROM_OTP 0xFF
+
 static const u32 ImagePattern[2] = {
 	0x35393138,
 	0x31313738,
@@ -154,7 +159,8 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	RSIP_MMU_Cmd(MMU_ID1, ENABLE);
 	RSIP_MMU_Cache_Clean();
 
-	FIH_CALL(BOOT_OTFCheck, fih_rc, np_logic_addr, np_logic_addr + app_flash_size, RSIP_IV1, RSIP_REGION1);
+	FIH_CALL(BOOT_OTFCheck, fih_rc, np_logic_addr, np_logic_addr + app_flash_size, RSIP_IV1,
+		 RSIP_REGION1, RSIP_KEY_NUM1, BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
 	np_size = Boot_Copy_NP_Image(np_logic_addr);
 	ap_size = hdr_img.ih_img_size - np_size;
 
@@ -177,7 +183,8 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 
 	start = ap_logic_addr + hdr_img.ih_hdr_size;
 	end = start + ap_size;
-	FIH_CALL(BOOT_OTFCheck, fih_rc, start, end, RSIP_IV1, RSIP_REGION2);
+	FIH_CALL(BOOT_OTFCheck, fih_rc, start, end, RSIP_IV1, RSIP_REGION2, RSIP_KEY_NUM1,
+		 BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
 
 #ifdef BL2
 	/* NOTE: Mapping start address take mcuboot header into consideration to make

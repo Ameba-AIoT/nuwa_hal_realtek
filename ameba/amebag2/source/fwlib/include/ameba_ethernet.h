@@ -1,21 +1,22 @@
 /*
- * Copyright (c) 2024 Realtek Semiconductor Corp.
+ * Copyright (c) 2026 Realtek Semiconductor Corp.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifndef _RL7005_ETHERNET_H_
-#define _RL7005_ETHERNET_H_
+#ifndef _AMEBA_ETHERNET_H_
+#define _AMEBA_ETHERNET_H_
 
 /** @addtogroup Ameba_Periph_Driver
   * @{
   */
 
-/** @defgroup ETHERNET
+/** @defgroup ETHERNET ETHERNET
   * @brief ETHERNET driver modules
   * @{
   */
 
+/// @cond
 /* AUTO_GEN_START */
 // Do NOT modify any AUTO_GEN code below
 
@@ -91,15 +92,6 @@
 #define GET_MAR7(x) ((u32)(((x >> 0) & 0x000000FF)))
 /** @} */
 
-/** @defgroup ETH_TXOKCNT
-  * @brief
-  * @{
-  */
-#define MASK_TXOK   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of  Tx Ok packets.  Rolls over automatically.  Write to clear.*/
-#define TXOK(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_TXOK(x) ((u16)(((x >> 0) & 0x0000FFFF)))
-/** @} */
-
 /** @defgroup ETH_RXOKCNT
   * @brief
   * @{
@@ -109,13 +101,13 @@
 #define GET_RXOK(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_TXERR
+/** @defgroup ETH_TXOKCNT
   * @brief
   * @{
   */
-#define MASK_TXERR   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of TxErr packets.  Rolls over automatically.  Write  to clear. The source of TxErr are txunder, txabt(in half-duplex mode) or txlinkerr.*/
-#define TXERR(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_TXERR(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_TXOK   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of  Tx Ok packets.  Rolls over automatically.  Write to clear.*/
+#define TXOK(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_TXOK(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_RXERR
@@ -127,13 +119,13 @@
 #define GET_RXERR(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_MISSPKT
+/** @defgroup ETH_TXERR
   * @brief
   * @{
   */
-#define MASK_MISSPKT   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Missed packets.  Rolls over automatically.  Write to clear.*/
-#define MISSPKT(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_MISSPKT(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_TXERR   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of TxErr packets.  Rolls over automatically.  Write  to clear. The source of TxErr are txunder, txabt(in half-duplex mode) or txlinkerr.*/
+#define TXERR(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_TXERR(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_FAE
@@ -145,13 +137,13 @@
 #define GET_FAE(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_TX1COL
+/** @defgroup ETH_MISSPKT
   * @brief
   * @{
   */
-#define MASK_TX1COL   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of  TxCol packets.  Rolls over automatically.  Write to clear.  This only record which have entered just one collision before Tx OK*/
-#define TX1COL(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_TX1COL(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_MISSPKT   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Missed packets.  Rolls over automatically.  Write to clear.*/
+#define MISSPKT(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_MISSPKT(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_TXMCOL
@@ -163,13 +155,13 @@
 #define GET_TXMCOL(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_RXOKPHY
+/** @defgroup ETH_TX1COL
   * @brief
   * @{
   */
-#define MASK_RXOKPHY   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Rx Ok packets with physical address matching destination address.  Rolls over automatically.  Write to clear.*/
-#define RXOKPHY(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_RXOKPHY(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_TX1COL   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of  TxCol packets.  Rolls over automatically.  Write to clear.  This only record which have entered just one collision before Tx OK*/
+#define TX1COL(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_TX1COL(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_RXOKBRD
@@ -181,13 +173,13 @@
 #define GET_RXOKBRD(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_RXOKMU1
+/** @defgroup ETH_RXOKPHY
   * @brief
   * @{
   */
-#define MASK_RXOKMUL   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Rx Ok packets with multicast destination address.   Rolls over automatically.   Write to clear.*/
-#define RXOKMUL(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_RXOKMUL(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_RXOKPHY   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Rx Ok packets with physical address matching destination address.  Rolls over automatically.  Write to clear.*/
+#define RXOKPHY(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_RXOKPHY(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_TXABT
@@ -199,13 +191,13 @@
 #define GET_TXABT(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
-/** @defgroup ETH_TXUNDERC
+/** @defgroup ETH_RXOKMU1
   * @brief
   * @{
   */
-#define MASK_TXUNDERC   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Tx Underrun packets. Rolls over automatically.  Write to clear.  gmac only.*/
-#define TXUNDERC(x)     (((u16)((x) & 0x0000FFFF) << 0))
-#define GET_TXUNDERC(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+#define MASK_RXOKMUL   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Rx Ok packets with multicast destination address.   Rolls over automatically.   Write to clear.*/
+#define RXOKMUL(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_RXOKMUL(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_MISSPKT_RDU
@@ -215,6 +207,15 @@
 #define MASK_RDU_MISSPKTC   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of miss packets due to rx descriptor is unavailable. Rolls over automatically.  Write to clear.  gmac only.*/
 #define RDU_MISSPKTC(x)     (((u16)((x) & 0x0000FFFF) << 0))
 #define GET_RDU_MISSPKTC(x) ((u16)(((x >> 0) & 0x0000FFFF)))
+/** @} */
+
+/** @defgroup ETH_TXUNDERC
+  * @brief
+  * @{
+  */
+#define MASK_TXUNDERC   ((u16)0x0000FFFF << 0)           /*!< RWC 0x0  16-bit counter of Tx Underrun packets. Rolls over automatically.  Write to clear.  gmac only.*/
+#define TXUNDERC(x)     (((u16)((x) & 0x0000FFFF) << 0))
+#define GET_TXUNDERC(x) ((u16)(((x >> 0) & 0x0000FFFF)))
 /** @} */
 
 /** @defgroup ETH_TRSR
@@ -259,100 +260,106 @@
 #define GET_RST(x)         ((u32)(((x >> 0) & 0x00000001)))
 /** @} */
 
-/** @defgroup ETH_ISR_AND_IMR
+/** @defgroup ETH_ISR
   * @brief
   * @{
   */
-#define BIT_IMR_RDU6        ((u32)0x00000001 << 31)           /*!< R/W   */
-#define IMR_RDU6(x)         ((u32)(((x) & 0x00000001) << 31))
-#define GET_IMR_RDU6(x)     ((u32)(((x >> 31) & 0x00000001)))
-#define BIT_IMR_RDU5        ((u32)0x00000001 << 30)           /*!< R/W   */
-#define IMR_RDU5(x)         ((u32)(((x) & 0x00000001) << 30))
-#define GET_IMR_RDU5(x)     ((u32)(((x >> 30) & 0x00000001)))
-#define BIT_IMR_RDU4        ((u32)0x00000001 << 29)           /*!< R/W   */
-#define IMR_RDU4(x)         ((u32)(((x) & 0x00000001) << 29))
-#define GET_IMR_RDU4(x)     ((u32)(((x >> 29) & 0x00000001)))
-#define BIT_IMR_RDU3        ((u32)0x00000001 << 28)           /*!< R/W   */
-#define IMR_RDU3(x)         ((u32)(((x) & 0x00000001) << 28))
-#define GET_IMR_RDU3(x)     ((u32)(((x >> 28) & 0x00000001)))
-#define BIT_IMR_RDU2        ((u32)0x00000001 << 27)           /*!< R/W   */
-#define IMR_RDU2(x)         ((u32)(((x) & 0x00000001) << 27))
-#define GET_IMR_RDU2(x)     ((u32)(((x >> 27) & 0x00000001)))
-#define BIT_IMR_SWINT       ((u32)0x00000001 << 26)           /*!< R/W   */
-#define IMR_SWINT(x)        ((u32)(((x) & 0x00000001) << 26))
-#define GET_IMR_SWINT(x)    ((u32)(((x >> 26) & 0x00000001)))
-#define BIT_IMR_TDU         ((u32)0x00000001 << 25)           /*!< R/W   */
-#define IMR_TDU(x)          ((u32)(((x) & 0x00000001) << 25))
-#define GET_IMR_TDU(x)      ((u32)(((x >> 25) & 0x00000001)))
-#define BIT_IMR_LINKCHG     ((u32)0x00000001 << 24)           /*!< R/W   */
-#define IMR_LINKCHG(x)      ((u32)(((x) & 0x00000001) << 24))
-#define GET_IMR_LINKCHG(x)  ((u32)(((x >> 24) & 0x00000001)))
-#define BIT_IMR_TER         ((u32)0x00000001 << 23)           /*!< R/W   */
-#define IMR_TER(x)          ((u32)(((x) & 0x00000001) << 23))
-#define GET_IMR_TER(x)      ((u32)(((x >> 23) & 0x00000001)))
-#define BIT_IMR_TOK_TI      ((u32)0x00000001 << 22)           /*!< R/W   */
-#define IMR_TOK_TI(x)       ((u32)(((x) & 0x00000001) << 22))
-#define GET_IMR_TOK_TI(x)   ((u32)(((x >> 22) & 0x00000001)))
-#define BIT_IMR_RDU1        ((u32)0x00000001 << 21)           /*!< R/W   */
-#define IMR_RDU1(x)         ((u32)(((x) & 0x00000001) << 21))
-#define GET_IMR_RDU1(x)     ((u32)(((x >> 21) & 0x00000001)))
-#define BIT_IMR_RER_OVF     ((u32)0x00000001 << 20)           /*!< R/W   */
-#define IMR_RER_OVF(x)      ((u32)(((x) & 0x00000001) << 20))
-#define GET_IMR_RER_OVF(x)  ((u32)(((x >> 20) & 0x00000001)))
-#define BIT_IMR_RER_RUNT    ((u32)0x00000001 << 18)           /*!< R/W   */
-#define IMR_RER_RUNT(x)     ((u32)(((x) & 0x00000001) << 18))
-#define GET_IMR_RER_RUNT(x) ((u32)(((x >> 18) & 0x00000001)))
-#define BIT_IMR_CNT_WRAP    ((u32)0x00000001 << 17)           /*!< R/W   */
-#define IMR_CNT_WRAP(x)     ((u32)(((x) & 0x00000001) << 17))
-#define GET_IMR_CNT_WRAP(x) ((u32)(((x >> 17) & 0x00000001)))
-#define BIT_IMR_ROK         ((u32)0x00000001 << 16)           /*!< R/W   */
-#define IMR_ROK(x)          ((u32)(((x) & 0x00000001) << 16))
-#define GET_IMR_ROK(x)      ((u32)(((x >> 16) & 0x00000001)))
-#define BIT_ISR_RDU6        ((u32)0x00000001 << 15)           /*!< RWC   Rx Descriptor Unavailable for RING6:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU6(x)         ((u32)(((x) & 0x00000001) << 15))
-#define GET_ISR_RDU6(x)     ((u32)(((x >> 15) & 0x00000001)))
-#define BIT_ISR_RDU5        ((u32)0x00000001 << 14)           /*!< RWC   Rx Descriptor Unavailable for RING5:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU5(x)         ((u32)(((x) & 0x00000001) << 14))
-#define GET_ISR_RDU5(x)     ((u32)(((x >> 14) & 0x00000001)))
-#define BIT_ISR_RDU4        ((u32)0x00000001 << 13)           /*!< RWC   Rx Descriptor Unavailable for RING4:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU4(x)         ((u32)(((x) & 0x00000001) << 13))
-#define GET_ISR_RDU4(x)     ((u32)(((x >> 13) & 0x00000001)))
-#define BIT_ISR_RDU3        ((u32)0x00000001 << 12)           /*!< RWC   Rx Descriptor Unavailable for RING3:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU3(x)         ((u32)(((x) & 0x00000001) << 12))
-#define GET_ISR_RDU3(x)     ((u32)(((x >> 12) & 0x00000001)))
-#define BIT_ISR_RDU2        ((u32)0x00000001 << 11)           /*!< RWC   Rx Descriptor Unavailable for RING2:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU2(x)         ((u32)(((x) & 0x00000001) << 11))
-#define GET_ISR_RDU2(x)     ((u32)(((x >> 11) & 0x00000001)))
-#define BIT_ISR_SWINT       ((u32)0x00000001 << 10)           /*!< RWC   Software Interrupt pending:  When set to 1 indicates a software interrupt was forced.   Write 1 to clear.*/
-#define ISR_SWINT(x)        ((u32)(((x) & 0x00000001) << 10))
-#define GET_ISR_SWINT(x)    ((u32)(((x >> 10) & 0x00000001)))
-#define BIT_ISR_TDU         ((u32)0x00000001 << 9)            /*!< RWC   Tx Descriptor Unavailable:  When set, indicates Tx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_TDU(x)          ((u32)(((x) & 0x00000001) << 9))
-#define GET_ISR_TDU(x)      ((u32)(((x >> 9) & 0x00000001)))
-#define BIT_ISR_LINKCHG     ((u32)0x00000001 << 8)            /*!< RWC   Link Change:   Write 1 to clear.*/
-#define ISR_LINKCHG(x)      ((u32)(((x) & 0x00000001) << 8))
-#define GET_ISR_LINKCHG(x)  ((u32)(((x >> 8) & 0x00000001)))
-#define BIT_ISR_TER         ((u32)0x00000001 << 7)            /*!< RWC   Transmit (Tx) Error:  Indicates that a packet transmission was aborted, due to excessive collisions, according to the TXRR's setting.   Write 1 to clear.*/
-#define ISR_TER(x)          ((u32)(((x) & 0x00000001) << 7))
-#define GET_ISR_TER(x)      ((u32)(((x >> 7) & 0x00000001)))
-#define BIT_ISR_TOK_TI      ((u32)0x00000001 << 6)            /*!< RWC   Transmit Interrupt:   Indicates that the DMA of the last descriptor of TxIntMitigation number of Tx packet has completed and the last descriptor has been closed.  Write 1 to clear.*/
-#define ISR_TOK_TI(x)       ((u32)(((x) & 0x00000001) << 6))
-#define GET_ISR_TOK_TI(x)   ((u32)(((x >> 6) & 0x00000001)))
-#define BIT_ISR_RDU1        ((u32)0x00000001 << 5)            /*!< RWC   Rx Descriptor Unavailable for RING1:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
-#define ISR_RDU1(x)         ((u32)(((x) & 0x00000001) << 5))
-#define GET_ISR_RDU1(x)     ((u32)(((x >> 5) & 0x00000001)))
-#define BIT_ISR_RER_OVF     ((u32)0x00000001 << 4)            /*!< RWC   Rx FIFO Overflow, caused by RBO/RDU, poor system bus (Lexra bus) performance, or overloaded Lexra bus traffic.  Write 1 to clear.*/
-#define ISR_RER_OVF(x)      ((u32)(((x) & 0x00000001) << 4))
-#define GET_ISR_RER_OVF(x)  ((u32)(((x >> 4) & 0x00000001)))
-#define BIT_ISR_RER_RUNT    ((u32)0x00000001 << 2)            /*!< RWC   Rx error caused by runt error characterized by the frame length in bytes being less than 64 bytes. Write 1 to clear.*/
-#define ISR_RER_RUNT(x)     ((u32)(((x) & 0x00000001) << 2))
-#define GET_ISR_RER_RUNT(x) ((u32)(((x >> 2) & 0x00000001)))
-#define BIT_ISR_CNT_WRAP    ((u32)0x00000001 << 1)            /*!< RWC   Tx/rx counter wrap interrupt.*/
-#define ISR_CNT_WRAP(x)     ((u32)(((x) & 0x00000001) << 1))
-#define GET_ISR_CNT_WRAP(x) ((u32)(((x >> 1) & 0x00000001)))
-#define BIT_ISR_ROK         ((u32)0x00000001 << 0)            /*!< RWC   Receive (Rx) OK:  This interrupt is set either when RxIntMitigation packet is met or RxPktTimer expires. Write 1 to clear.*/
-#define ISR_ROK(x)          ((u32)(((x) & 0x00000001) << 0))
-#define GET_ISR_ROK(x)      ((u32)(((x >> 0) & 0x00000001)))
+#define BIT_ISR_RDU6        ((u16)0x00000001 << 15)           /*!< RWC   Rx Descriptor Unavailable for RING6:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU6(x)         ((u16)(((x) & 0x00000001) << 15))
+#define GET_ISR_RDU6(x)     ((u16)(((x >> 15) & 0x00000001)))
+#define BIT_ISR_RDU5        ((u16)0x00000001 << 14)           /*!< RWC   Rx Descriptor Unavailable for RING5:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU5(x)         ((u16)(((x) & 0x00000001) << 14))
+#define GET_ISR_RDU5(x)     ((u16)(((x >> 14) & 0x00000001)))
+#define BIT_ISR_RDU4        ((u16)0x00000001 << 13)           /*!< RWC   Rx Descriptor Unavailable for RING4:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU4(x)         ((u16)(((x) & 0x00000001) << 13))
+#define GET_ISR_RDU4(x)     ((u16)(((x >> 13) & 0x00000001)))
+#define BIT_ISR_RDU3        ((u16)0x00000001 << 12)           /*!< RWC   Rx Descriptor Unavailable for RING3:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU3(x)         ((u16)(((x) & 0x00000001) << 12))
+#define GET_ISR_RDU3(x)     ((u16)(((x >> 12) & 0x00000001)))
+#define BIT_ISR_RDU2        ((u16)0x00000001 << 11)           /*!< RWC   Rx Descriptor Unavailable for RING2:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU2(x)         ((u16)(((x) & 0x00000001) << 11))
+#define GET_ISR_RDU2(x)     ((u16)(((x >> 11) & 0x00000001)))
+#define BIT_ISR_SWINT       ((u16)0x00000001 << 10)           /*!< RWC   Software Interrupt pending:  When set to 1 indicates a software interrupt was forced.   Write 1 to clear.*/
+#define ISR_SWINT(x)        ((u16)(((x) & 0x00000001) << 10))
+#define GET_ISR_SWINT(x)    ((u16)(((x >> 10) & 0x00000001)))
+#define BIT_ISR_TDU         ((u16)0x00000001 << 9)            /*!< RWC   Tx Descriptor Unavailable:  When set, indicates Tx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_TDU(x)          ((u16)(((x) & 0x00000001) << 9))
+#define GET_ISR_TDU(x)      ((u16)(((x >> 9) & 0x00000001)))
+#define BIT_ISR_LINKCHG     ((u16)0x00000001 << 8)            /*!< RWC   Link Change:   Write 1 to clear.*/
+#define ISR_LINKCHG(x)      ((u16)(((x) & 0x00000001) << 8))
+#define GET_ISR_LINKCHG(x)  ((u16)(((x >> 8) & 0x00000001)))
+#define BIT_ISR_TER         ((u16)0x00000001 << 7)            /*!< RWC   Transmit (Tx) Error:  Indicates that a packet transmission was aborted, due to excessive collisions, according to the TXRR's setting.   Write 1 to clear.*/
+#define ISR_TER(x)          ((u16)(((x) & 0x00000001) << 7))
+#define GET_ISR_TER(x)      ((u16)(((x >> 7) & 0x00000001)))
+#define BIT_ISR_TOK_TI      ((u16)0x00000001 << 6)            /*!< RWC   Transmit Interrupt:   Indicates that the DMA of the last descriptor of TxIntMitigation number of Tx packet has completed and the last descriptor has been closed.  Write 1 to clear.*/
+#define ISR_TOK_TI(x)       ((u16)(((x) & 0x00000001) << 6))
+#define GET_ISR_TOK_TI(x)   ((u16)(((x >> 6) & 0x00000001)))
+#define BIT_ISR_RDU1        ((u16)0x00000001 << 5)            /*!< RWC   Rx Descriptor Unavailable for RING1:  When set, indicates Rx descriptor is unavailable.  Write 1 to clear.*/
+#define ISR_RDU1(x)         ((u16)(((x) & 0x00000001) << 5))
+#define GET_ISR_RDU1(x)     ((u16)(((x >> 5) & 0x00000001)))
+#define BIT_ISR_RER_OVF     ((u16)0x00000001 << 4)            /*!< RWC   Rx FIFO Overflow, caused by RBO/RDU, poor system bus (Lexra bus) performance, or overloaded Lexra bus traffic.  Write 1 to clear.*/
+#define ISR_RER_OVF(x)      ((u16)(((x) & 0x00000001) << 4))
+#define GET_ISR_RER_OVF(x)  ((u16)(((x >> 4) & 0x00000001)))
+#define BIT_ISR_RER_RUNT    ((u16)0x00000001 << 2)            /*!< RWC   Rx error caused by runt error characterized by the frame length in bytes being less than 64 bytes. Write 1 to clear.*/
+#define ISR_RER_RUNT(x)     ((u16)(((x) & 0x00000001) << 2))
+#define GET_ISR_RER_RUNT(x) ((u16)(((x >> 2) & 0x00000001)))
+#define BIT_ISR_CNT_WRAP    ((u16)0x00000001 << 1)            /*!< RWC   Tx/rx counter wrap interrupt.*/
+#define ISR_CNT_WRAP(x)     ((u16)(((x) & 0x00000001) << 1))
+#define GET_ISR_CNT_WRAP(x) ((u16)(((x >> 1) & 0x00000001)))
+#define BIT_ISR_ROK         ((u16)0x00000001 << 0)            /*!< RWC   Receive (Rx) OK:  This interrupt is set either when RxIntMitigation packet is met or RxPktTimer expires. Write 1 to clear.*/
+#define ISR_ROK(x)          ((u16)(((x) & 0x00000001) << 0))
+#define GET_ISR_ROK(x)      ((u16)(((x >> 0) & 0x00000001)))
+/** @} */
+
+/** @defgroup ETH_IMR
+  * @brief
+  * @{
+  */
+#define BIT_IMR_RDU6        ((u16)0x00000001 << 15)           /*!< R/W   */
+#define IMR_RDU6(x)         ((u16)(((x) & 0x00000001) << 15))
+#define GET_IMR_RDU6(x)     ((u16)(((x >> 15) & 0x00000001)))
+#define BIT_IMR_RDU5        ((u16)0x00000001 << 14)           /*!< R/W   */
+#define IMR_RDU5(x)         ((u16)(((x) & 0x00000001) << 14))
+#define GET_IMR_RDU5(x)     ((u16)(((x >> 14) & 0x00000001)))
+#define BIT_IMR_RDU4        ((u16)0x00000001 << 13)           /*!< R/W   */
+#define IMR_RDU4(x)         ((u16)(((x) & 0x00000001) << 13))
+#define GET_IMR_RDU4(x)     ((u16)(((x >> 13) & 0x00000001)))
+#define BIT_IMR_RDU3        ((u16)0x00000001 << 12)           /*!< R/W   */
+#define IMR_RDU3(x)         ((u16)(((x) & 0x00000001) << 12))
+#define GET_IMR_RDU3(x)     ((u16)(((x >> 12) & 0x00000001)))
+#define BIT_IMR_RDU2        ((u16)0x00000001 << 11)           /*!< R/W   */
+#define IMR_RDU2(x)         ((u16)(((x) & 0x00000001) << 11))
+#define GET_IMR_RDU2(x)     ((u16)(((x >> 11) & 0x00000001)))
+#define BIT_IMR_SWINT       ((u16)0x00000001 << 10)           /*!< R/W   */
+#define IMR_SWINT(x)        ((u16)(((x) & 0x00000001) << 10))
+#define GET_IMR_SWINT(x)    ((u16)(((x >> 10) & 0x00000001)))
+#define BIT_IMR_TDU         ((u16)0x00000001 << 9)            /*!< R/W   */
+#define IMR_TDU(x)          ((u16)(((x) & 0x00000001) << 9))
+#define GET_IMR_TDU(x)      ((u16)(((x >> 9) & 0x00000001)))
+#define BIT_IMR_LINKCHG     ((u16)0x00000001 << 8)            /*!< R/W   */
+#define IMR_LINKCHG(x)      ((u16)(((x) & 0x00000001) << 8))
+#define GET_IMR_LINKCHG(x)  ((u16)(((x >> 8) & 0x00000001)))
+#define BIT_IMR_TER         ((u16)0x00000001 << 7)            /*!< R/W   */
+#define IMR_TER(x)          ((u16)(((x) & 0x00000001) << 7))
+#define GET_IMR_TER(x)      ((u16)(((x >> 7) & 0x00000001)))
+#define BIT_IMR_TOK_TI      ((u16)0x00000001 << 6)            /*!< R/W   */
+#define IMR_TOK_TI(x)       ((u16)(((x) & 0x00000001) << 6))
+#define GET_IMR_TOK_TI(x)   ((u16)(((x >> 6) & 0x00000001)))
+#define BIT_IMR_RDU1        ((u16)0x00000001 << 5)            /*!< R/W   */
+#define IMR_RDU1(x)         ((u16)(((x) & 0x00000001) << 5))
+#define GET_IMR_RDU1(x)     ((u16)(((x >> 5) & 0x00000001)))
+#define BIT_IMR_RER_OVF     ((u16)0x00000001 << 4)            /*!< R/W   */
+#define IMR_RER_OVF(x)      ((u16)(((x) & 0x00000001) << 4))
+#define GET_IMR_RER_OVF(x)  ((u16)(((x >> 4) & 0x00000001)))
+#define BIT_IMR_RER_RUNT    ((u16)0x00000001 << 2)            /*!< R/W   */
+#define IMR_RER_RUNT(x)     ((u16)(((x) & 0x00000001) << 2))
+#define GET_IMR_RER_RUNT(x) ((u16)(((x >> 2) & 0x00000001)))
+#define BIT_IMR_CNT_WRAP    ((u16)0x00000001 << 1)            /*!< R/W   */
+#define IMR_CNT_WRAP(x)     ((u16)(((x) & 0x00000001) << 1))
+#define GET_IMR_CNT_WRAP(x) ((u16)(((x >> 1) & 0x00000001)))
+#define BIT_IMR_ROK         ((u16)0x00000001 << 0)            /*!< R/W   */
+#define IMR_ROK(x)          ((u16)(((x) & 0x00000001) << 0))
+#define GET_IMR_ROK(x)      ((u16)(((x >> 0) & 0x00000001)))
 /** @} */
 
 /** @defgroup ETH_TCR
@@ -530,13 +537,13 @@
 #define MASK_EEE_ABY               ((u32)0x00000003 << 8)            /*!< R 0x0  Indicates eee ability of PCS.  Eee_aby[0]: eee ability in 100M  Eee_aby[1]: eee ability in giga mode.*/
 #define EEE_ABY(x)                 (((u32)((x) & 0x00000003) << 8))
 #define GET_EEE_ABY(x)             ((u32)(((x >> 8) & 0x00000003)))
-#define BIT_REG_RMII2MII_EN        ((u32)0x00000001 << 7)            /*!< R/W 1'b0  1: transfer MII signals to RMII signals  This function is only valid in MII mode.  (default 0: for AmebaI//AmebaPro/AmebaPro2)*/
+#define BIT_REG_RMII2MII_EN        ((u32)0x00000001 << 7)            /*!< R/W 1'b1  1: transfer MII signals to RMII signals  This function is only valid in MII mode.  (default 0: for AmebaI//AmebaPro/AmebaPro2)*/
 #define REG_RMII2MII_EN(x)         ((u32)(((x) & 0x00000001) << 7))
 #define GET_REG_RMII2MII_EN(x)     ((u32)(((x >> 7) & 0x00000001)))
 #define BIT_GMAC_MD_MST            ((u32)0x00000001 << 6)            /*!< R 0x1  1: GMAC is used to be MDIO master. (When bit[13] is setting as '0')  0: GMAC is used to be MDIO slave. (When bit[13] is setting as '1')*/
 #define GMAC_MD_MST(x)             ((u32)(((x) & 0x00000001) << 6))
 #define GET_GMAC_MD_MST(x)         ((u32)(((x >> 6) & 0x00000001)))
-#define BIT_REFCLK_PHASE           ((u32)0x00000001 << 1)            /*!< R/W 0x0  1: for Tx transaction, TXEN & TXD signals are changed on the rising edge of REF_CLK; for Rx transaction, RXD signals are sampled on the rising edge of REF_CLK  0: for Tx transaction, TXEN & TXD signals are changed on the falling edge of REF_CLK; for Rx transaction, RXD signals are sampled on the falling edge of REF_CLK*/
+#define BIT_REFCLK_PHASE           ((u32)0x00000001 << 1)            /*!< R/W 0x0  1: for Tx transaction, TXEN & TXD signals are changed on the falling edge of REF_CLK; for Rx transaction, RXD signals are sampled on the falling edge of REF_CLK 0: for Tx transaction, TXEN & TXD signals are changed on the rising edge of REF_CLK; for Rx transaction, RXD signals are sampled on the rising edge of REF_CLK*/
 #define REFCLK_PHASE(x)            ((u32)(((x) & 0x00000001) << 1))
 #define GET_REFCLK_PHASE(x)        ((u32)(((x >> 1) & 0x00000001)))
 #define BIT_REFCLK_ON              ((u32)0x00000001 << 0)            /*!< R/W 0x1  1: REF_CLK on  0: REF_CLK off*/
@@ -551,7 +558,7 @@
 #define BIT_FLAG                    ((u32)0x00000001 << 31)           /*!< R/W 0x0  Flag bit, used to identify access to MII register:  1:  Write data to MII register.  Turns to 0 automatically upon completion of MAC writing to the specified MII register.  0:  Read data from MII register.  Turns to 1 automatically upon completion of MAC reading the specified MII register.    Read write turn around time I s about 64 us.*/
 #define FLAG(x)                     ((u32)(((x) & 0x00000001) << 31))
 #define GET_FLAG(x)                 ((u32)(((x >> 31) & 0x00000001)))
-#define MASK_PHYADDRESS             ((u32)0x0000001F << 26)           /*!< R/W 0x0  Defines the Phy address for the MII.*/
+#define MASK_PHYADDRESS             ((u32)0x0000001F << 26)           /*!< R/W 0x1  Defines the Phy address for the MII.*/
 #define PHYADDRESS(x)               (((u32)((x) & 0x0000001F) << 26))
 #define GET_PHYADDRESS(x)           ((u32)(((x >> 26) & 0x0000001F)))
 #define BIT_MDIO_BUSY               ((u32)0x00000001 << 25)           /*!< R   MDIO is busy*/
@@ -587,7 +594,7 @@
   * @brief
   * @{
   */
-#define MASK_STAG_PID         ((u32)0x0000FFFF << 16)           /*!< R/W 0x8  Set the s-tag protocol identifier. This field is valid only when COM_REG.TDSC_VLAN_TYPE is high.*/
+#define MASK_STAG_PID         ((u32)0x0000FFFF << 16)           /*!< R/W 0x88a8  Set the s-tag protocol identifier. This field is valid only when COM_REG.TDSC_VLAN_TYPE is high.*/
 #define STAG_PID(x)           (((u32)((x) & 0x0000FFFF) << 16))
 #define GET_STAG_PID(x)       ((u32)(((x >> 16) & 0x0000FFFF)))
 #define BIT_TDSC_VLAN_TYPE    ((u32)0x00000001 << 15)           /*!< R/W 0x0  1: tx command descriptor.tx_vlan_action is for s-tag.  0: tx command descriptor.tx_vlan_action is for c-tag.*/
@@ -1253,9 +1260,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDPx   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx xst priority Descriptor Pointer to the Tx Ring*/
-#define TXFDPx(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDPx(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDPx   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx xst priority Descriptor Pointer to the Tx Ring*/
+#define TXFDPx(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDPx(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDOx
@@ -1271,9 +1278,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDP1   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx 1st priority Descriptor Pointer to the Tx Ring*/
-#define TXFDP1(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDP1(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDP1   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx 1st priority Descriptor Pointer to the Tx Ring*/
+#define TXFDP1(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDP1(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDO1
@@ -1289,9 +1296,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDP2   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx 2st priority Descriptor Pointer to the Tx Ring*/
-#define TXFDP2(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDP2(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDP2   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx 2st priority Descriptor Pointer to the Tx Ring*/
+#define TXFDP2(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDP2(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDO2
@@ -1307,9 +1314,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDP3   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx 3st priority Descriptor Pointer to the Tx Ring*/
-#define TXFDP3(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDP3(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDP3   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx 3st priority Descriptor Pointer to the Tx Ring*/
+#define TXFDP3(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDP3(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDO3
@@ -1325,9 +1332,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDP4   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx 4st priority Descriptor Pointer to the Tx Ring*/
-#define TXFDP4(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDP4(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDP4   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx 4st priority Descriptor Pointer to the Tx Ring*/
+#define TXFDP4(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDP4(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDO4
@@ -1343,9 +1350,9 @@
   * @brief
   * @{
   */
-#define MASK_TXFDP5   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Tx 5st priority Descriptor Pointer to the Tx Ring*/
-#define TXFDP5(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_TXFDP5(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
+#define MASK_TXFDP5   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Tx 5st priority Descriptor Pointer to the Tx Ring*/
+#define TXFDP5(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_TXFDP5(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_TXCDO5
@@ -1571,18 +1578,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDPx   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDPx(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDPx(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDOx
-  * @brief
-  * @{
-  */
-#define MASK_RXCDOx   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDOx(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDOx(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDPx   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDPx(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDPx(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZEx
@@ -1592,6 +1590,15 @@
 #define MASK_RXRINGSIZEx   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZEx(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZEx(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDOx
+  * @brief
+  * @{
+  */
+#define MASK_RXCDOx   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDOx(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDOx(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESNx
@@ -1619,18 +1626,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP2   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP2(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP2(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDO2
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO2   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDO2(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO2(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP2   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP2(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP2(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZE2
@@ -1640,6 +1638,15 @@
 #define MASK_RXRINGSIZE2   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZE2(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZE2(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDO2
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO2   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDO2(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO2(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESN2
@@ -1667,18 +1674,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP3   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP3(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP3(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDO3
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO3   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDO3(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO3(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP3   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP3(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP3(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZE3
@@ -1688,6 +1686,15 @@
 #define MASK_RXRINGSIZE3   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZE3(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZE3(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDO3
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO3   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDO3(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO3(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESN3
@@ -1715,18 +1722,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP4   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP4(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP4(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDO4
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO4   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDO4(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO4(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP4   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP4(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP4(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZE4
@@ -1736,6 +1734,15 @@
 #define MASK_RXRINGSIZE4   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZE4(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZE4(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDO4
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO4   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDO4(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO4(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESN4
@@ -1763,18 +1770,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP5   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP5(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP5(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDO5
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO5   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDO5(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO5(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP5   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP5(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP5(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZE5
@@ -1784,6 +1782,15 @@
 #define MASK_RXRINGSIZE5   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZE5(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZE5(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDO5
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO5   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDO5(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO5(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESN5
@@ -1811,18 +1818,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP6   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP6(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP6(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RXCDO6
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO6   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
-#define RXCDO6(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO6(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP6   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx  queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP6(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP6(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RXRINGSIZE6
@@ -1832,6 +1830,15 @@
 #define MASK_RXRINGSIZE6   ((u16)0x00000FFF << 0)           /*!< R/W 0x0  The total number of descriptors in the Rx descriptor rings of  queue.  Act as bit mask, eg. RxRingSize [11:0]:  0000_0000_1111:  16 descriptors  0000_0001_1111:  32 descriptors  0000_0011_1111:  64 descriptors  0000_0111_1111:  128 descriptors  0000_1111_1111:  256 descriptors  0001_1111_1111:  512 descriptors  0011_1111_1111:  1024 descriptors  0111_1111_1111:  2048 descriptors  1111_1111_1111:  4096 descriptors  Any other value in this register yields undefined results.*/
 #define RXRINGSIZE6(x)     (((u16)((x) & 0x00000FFF) << 0))
 #define GET_RXRINGSIZE6(x) ((u16)(((x >> 0) & 0x00000FFF)))
+/** @} */
+
+/** @defgroup ETH_RXCDO6
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO6   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of  queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte)*/
+#define RXCDO6(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO6(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_RX_CPU_DESN6
@@ -1859,18 +1866,9 @@
   * @brief
   * @{
   */
-#define MASK_RXFDP1   ((u32)0xFFFFFFFF << 0)           /*!< R/W 0x0  Rx 1st queue Descriptor Pointer to the Rx Ring*/
-#define RXFDP1(x)     (((u32)((x) & 0xFFFFFFFF) << 0))
-#define GET_RXFDP1(x) ((u32)(((x >> 0) & 0xFFFFFFFF)))
-/** @} */
-
-/** @defgroup ETH_RX_CDO1
-  * @brief
-  * @{
-  */
-#define MASK_RXCDO1   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of 1st queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte).*/
-#define RXCDO1(x)     (((u16)((x) & 0x00000FFF) << 0))
-#define GET_RXCDO1(x) ((u16)(((x >> 0) & 0x00000FFF)))
+#define MASK_RXFDP1   ((u32)0x3FFFFFFF << 2)           /*!< R/W 0x0  Rx 1st queue Descriptor Pointer to the Rx Ring*/
+#define RXFDP1(x)     (((u32)((x) & 0x3FFFFFFF) << 2))
+#define GET_RXFDP1(x) ((u32)(((x >> 2) & 0x3FFFFFFF)))
 /** @} */
 
 /** @defgroup ETH_RX_RINGSIZE1
@@ -1883,6 +1881,15 @@
 #define MASK_RXRINGSIZE_1_HIGH   ((u16)0x0000000F << 0)           /*!< R/W 0x0  This is the bits11-8 of RxRingSize1.*/
 #define RXRINGSIZE_1_HIGH(x)     (((u16)((x) & 0x0000000F) << 0))
 #define GET_RXRINGSIZE_1_HIGH(x) ((u16)(((x >> 0) & 0x0000000F)))
+/** @} */
+
+/** @defgroup ETH_RX_CDO1
+  * @brief
+  * @{
+  */
+#define MASK_RXCDO1   ((u16)0x00000FFF << 0)           /*!< R 0x0  Rx Current Descriptor Offset of 1st queue: RxFDP+RxCDO = current descriptor pointer.  CDO increments by 16 each time (each increment is one byte).*/
+#define RXCDO1(x)     (((u16)((x) & 0x00000FFF) << 0))
+#define GET_RXCDO1(x) ((u16)(((x >> 0) & 0x00000FFF)))
 /** @} */
 
 /** @defgroup ETH_SMSA
@@ -1919,15 +1926,15 @@
   * @brief
   * @{
   */
-#define BIT_SET_D_TXC                 ((u32)0x00000001 << 21)           /*!< R/W 0x0  Add delay to gmii_txc_out. Used in clk.  Rgmii_1000: add 2nS delay.  Rgmii_100:  add 4nS delay.  Rgmii_10:   add 4nS delay.*/
-#define SET_D_TXC(x)                  ((u32)(((x) & 0x00000001) << 21))
-#define GET_SET_D_TXC(x)              ((u32)(((x >> 21) & 0x00000001)))
-#define MASK_RXC_DLY_SEL              ((u32)0x0000001F << 16)           /*!< R/W 0x0  32-tap delay chain for rxc. This field is valid when CONFIG_CLK_REG.dis_dly_mode is 0.*/
-#define RXC_DLY_SEL(x)                (((u32)((x) & 0x0000001F) << 16))
-#define GET_RXC_DLY_SEL(x)            ((u32)(((x >> 16) & 0x0000001F)))
-#define MASK_RX_PSE_DES_THRES_OFF_1   ((u32)0x0000000F << 0)            /*!< R/W 0x0  This is the Rx_Pse_Des_Thres_off1[11:8].*/
-#define RX_PSE_DES_THRES_OFF_1(x)     (((u32)((x) & 0x0000000F) << 0))
-#define GET_RX_PSE_DES_THRES_OFF_1(x) ((u32)(((x >> 0) & 0x0000000F)))
+#define MASK_RX_PSE_DES_THRES_OFF_1   ((u32)0x0000000F << 24)           /*!< R/W 0x0  This is the Rx_Pse_Des_Thres_off1[11:8].*/
+#define RX_PSE_DES_THRES_OFF_1(x)     (((u32)((x) & 0x0000000F) << 24))
+#define GET_RX_PSE_DES_THRES_OFF_1(x) ((u32)(((x >> 24) & 0x0000000F)))
+#define BIT_SET_D_TXC                 ((u32)0x00000001 << 5)            /*!< R/W 0x0  Add delay to gmii_txc_out. Used in clk.  Rgmii_1000: add 2nS delay.  Rgmii_100:  add 4nS delay.  Rgmii_10:   add 4nS delay.*/
+#define SET_D_TXC(x)                  ((u32)(((x) & 0x00000001) << 5))
+#define GET_SET_D_TXC(x)              ((u32)(((x >> 5) & 0x00000001)))
+#define MASK_RXC_DLY_SEL              ((u32)0x0000001F << 0)            /*!< R/W 0x0  32-tap delay chain for rxc. This field is valid when CONFIG_CLK_REG.dis_dly_mode is 0.*/
+#define RXC_DLY_SEL(x)                (((u32)((x) & 0x0000001F) << 0))
+#define GET_RXC_DLY_SEL(x)            ((u32)(((x >> 0) & 0x0000001F)))
 /** @} */
 
 /** @defgroup ETH_ETHRNTRXCPU_DES_NUM1
@@ -2113,24 +2120,25 @@ typedef struct {
 	__IO uint32_t ETH_IDR4                             ;  /*!< Register,  Address offset:0x004 */
 	__IO uint32_t ETH_MAR0                             ;  /*!< Register,  Address offset:0x008 */
 	__IO uint32_t ETH_MAR4                             ;  /*!< Register,  Address offset:0x00C */
-	__IO uint16_t ETH_TXOKCNT                          ;  /*!< Register,  Address offset:0x010 */
-	__IO uint16_t ETH_RXOKCNT                          ;  /*!< Register,  Address offset:0x012 */
-	__IO uint16_t ETH_TXERR                            ;  /*!< Register,  Address offset:0x014 */
-	__IO uint16_t ETH_RXERR                            ;  /*!< Register,  Address offset:0x016 */
-	__IO uint16_t ETH_MISSPKT                          ;  /*!< Register,  Address offset:0x018 */
-	__IO uint16_t ETH_FAE                              ;  /*!< Register,  Address offset:0x01A */
-	__IO uint16_t ETH_TX1COL                           ;  /*!< Register,  Address offset:0x01C */
-	__IO uint16_t ETH_TXMCOL                           ;  /*!< Register,  Address offset:0x01E */
-	__IO uint16_t ETH_RXOKPHY                          ;  /*!< Register,  Address offset:0x020 */
-	__IO uint16_t ETH_RXOKBRD                          ;  /*!< Register,  Address offset:0x022 */
-	__IO uint16_t ETH_RXOKMU1                          ;  /*!< Register,  Address offset:0x024 */
-	__IO uint16_t ETH_TXABT                            ;  /*!< Register,  Address offset:0x026 */
-	__IO uint16_t ETH_TXUNDERC                         ;  /*!< Register,  Address offset:0x028 */
-	__IO uint16_t ETH_MISSPKT_RDU                      ;  /*!< Register,  Address offset:0x02A */
+	__IO uint16_t ETH_RXOKCNT                          ;  /*!< Register,  Address offset:0x010 */
+	__IO uint16_t ETH_TXOKCNT                          ;  /*!< Register,  Address offset:0x012 */
+	__IO uint16_t ETH_RXERR                            ;  /*!< Register,  Address offset:0x014 */
+	__IO uint16_t ETH_TXERR                            ;  /*!< Register,  Address offset:0x016 */
+	__IO uint16_t ETH_FAE                              ;  /*!< Register,  Address offset:0x018 */
+	__IO uint16_t ETH_MISSPKT                          ;  /*!< Register,  Address offset:0x01A */
+	__IO uint16_t ETH_TXMCOL                           ;  /*!< Register,  Address offset:0x01C */
+	__IO uint16_t ETH_TX1COL                           ;  /*!< Register,  Address offset:0x01E */
+	__IO uint16_t ETH_RXOKBRD                          ;  /*!< Register,  Address offset:0x020 */
+	__IO uint16_t ETH_RXOKPHY                          ;  /*!< Register,  Address offset:0x022 */
+	__IO uint16_t ETH_TXABT                            ;  /*!< Register,  Address offset:0x024 */
+	__IO uint16_t ETH_RXOKMU1                          ;  /*!< Register,  Address offset:0x026 */
+	__IO uint16_t ETH_MISSPKT_RDU                      ;  /*!< Register,  Address offset:0x028 */
+	__IO uint16_t ETH_TXUNDERC                         ;  /*!< Register,  Address offset:0x02A */
 	__IO uint32_t RSVD0[2]                             ;  /*!< Reserved,  Address offset:0x02C-0x033 */
 	__I  uint32_t ETH_TRSR                             ;  /*!< Register,  Address offset:0x034 */
 	__IO uint32_t ETH_CR                               ;  /*!< Register,  Address offset:0x038 */
-	__IO uint32_t ETH_ISR_AND_IMR                      ;  /*!< Register,  Address offset:0x03C */
+	__IO uint16_t ETH_ISR                              ;  /*!< Register,  Address offset:0x03C */
+	__IO uint16_t ETH_IMR                              ;  /*!< Register,  Address offset:0x03E */
 	__IO uint32_t ETH_TCR                              ;  /*!< Register,  Address offset:0x040 */
 	__IO uint32_t ETH_RCR                              ;  /*!< Register,  Address offset:0x044 */
 	__IO uint32_t ETH_CPUTAG                           ;  /*!< Register,  Address offset:0x048 */
@@ -2194,34 +2202,34 @@ typedef struct {
 	__IO uint32_t ETH_RRING_MAP6                       ;  /*!< Register,  Address offset:0x1384 */
 	__IO uint32_t RSVD13[2]                            ;  /*!< Reserved,  Address offset:0x1388-0x138F */
 	__IO uint32_t ETH_RXFDP2                           ;  /*!< Register,  Address offset:0x1390 */
-	__I  uint16_t ETH_RXCDO2                           ;  /*!< Register,  Address offset:0x1394 */
-	__IO uint16_t ETH_RXRINGSIZE2                      ;  /*!< Register,  Address offset:0x1396 */
+	__IO uint16_t ETH_RXRINGSIZE2                      ;  /*!< Register,  Address offset:0x1394 */
+	__I  uint16_t ETH_RXCDO2                           ;  /*!< Register,  Address offset:0x1396 */
 	__IO uint32_t ETH_RX_CPU_DESN2                     ;  /*!< Register,  Address offset:0x1398 */
 	__IO uint32_t ETH_RX_DES_THRES2                    ;  /*!< Register,  Address offset:0x139C */
 	__IO uint32_t ETH_RXFDP3                           ;  /*!< Register,  Address offset:0x13A0 */
-	__I  uint16_t ETH_RXCDO3                           ;  /*!< Register,  Address offset:0x13A4 */
-	__IO uint16_t ETH_RXRINGSIZE3                      ;  /*!< Register,  Address offset:0x13A6 */
+	__IO uint16_t ETH_RXRINGSIZE3                      ;  /*!< Register,  Address offset:0x13A4 */
+	__I  uint16_t ETH_RXCDO3                           ;  /*!< Register,  Address offset:0x13A6 */
 	__IO uint32_t ETH_RX_CPU_DESN3                     ;  /*!< Register,  Address offset:0x13A8 */
 	__IO uint32_t ETH_RX_DES_THRES3                    ;  /*!< Register,  Address offset:0x13AC */
 	__IO uint32_t ETH_RXFDP4                           ;  /*!< Register,  Address offset:0x13B0 */
-	__I  uint16_t ETH_RXCDO4                           ;  /*!< Register,  Address offset:0x13B4 */
-	__IO uint16_t ETH_RXRINGSIZE4                      ;  /*!< Register,  Address offset:0x13B6 */
+	__IO uint16_t ETH_RXRINGSIZE4                      ;  /*!< Register,  Address offset:0x13B4 */
+	__I  uint16_t ETH_RXCDO4                           ;  /*!< Register,  Address offset:0x13B6 */
 	__IO uint32_t ETH_RX_CPU_DESN4                     ;  /*!< Register,  Address offset:0x13B8 */
 	__IO uint32_t ETH_RX_DES_THRES4                    ;  /*!< Register,  Address offset:0x13BC */
 	__IO uint32_t ETH_RXFDP5                           ;  /*!< Register,  Address offset:0x13C0 */
-	__I  uint16_t ETH_RXCDO5                           ;  /*!< Register,  Address offset:0x13C4 */
-	__IO uint16_t ETH_RXRINGSIZE5                      ;  /*!< Register,  Address offset:0x13C6 */
+	__IO uint16_t ETH_RXRINGSIZE5                      ;  /*!< Register,  Address offset:0x13C4 */
+	__I  uint16_t ETH_RXCDO5                           ;  /*!< Register,  Address offset:0x13C6 */
 	__IO uint32_t ETH_RX_CPU_DESN5                     ;  /*!< Register,  Address offset:0x13C8 */
 	__IO uint32_t ETH_RX_DES_THRES5                    ;  /*!< Register,  Address offset:0x13CC */
 	__IO uint32_t ETH_RXFDP6                           ;  /*!< Register,  Address offset:0x13D0 */
-	__I  uint16_t ETH_RXCDO6                           ;  /*!< Register,  Address offset:0x13D4 */
-	__IO uint16_t ETH_RXRINGSIZE6                      ;  /*!< Register,  Address offset:0x13D6 */
+	__IO uint16_t ETH_RXRINGSIZE6                      ;  /*!< Register,  Address offset:0x13D4 */
+	__I  uint16_t ETH_RXCDO6                           ;  /*!< Register,  Address offset:0x13D6 */
 	__IO uint32_t ETH_RX_CPU_DESN6                     ;  /*!< Register,  Address offset:0x13D8 */
 	__IO uint32_t ETH_RX_DES_THRES6                    ;  /*!< Register,  Address offset:0x13DC */
 	__IO uint32_t RSVD14[4]                            ;  /*!< Reserved,  Address offset:0x13E0-0x13EF */
 	__IO uint32_t ETH_RX_FDP1                          ;  /*!< Register,  Address offset:0x13F0 */
-	__I  uint16_t ETH_RX_CDO1                          ;  /*!< Register,  Address offset:0x13F4 */
-	__IO uint16_t ETH_RX_RINGSIZE1                     ;  /*!< Register,  Address offset:0x13F6 */
+	__IO uint16_t ETH_RX_RINGSIZE1                     ;  /*!< Register,  Address offset:0x13F4 */
+	__I  uint16_t ETH_RX_CDO1                          ;  /*!< Register,  Address offset:0x13F6 */
 	__IO uint32_t RSVD15                               ;  /*!< Reserved,  Address offset:0x13F8-0x13FB */
 	__IO uint32_t ETH_SMSA                             ;  /*!< Register,  Address offset:0x13FC */
 	__IO uint32_t ETH_PROBE_SELEXCT                    ;  /*!< Register,  Address offset:0x1400 */
@@ -2239,548 +2247,1107 @@ typedef struct {
 
 // Do NOT modify any AUTO_GEN code above
 /* AUTO_GEN_END */
+/// @endcond
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 // Please add your definitions here
-/* Define Ethernet Packet Field length */
-#define ETH_MAC_ADDR_LEN        (6)
-#define ETH_HEADER_LEN          (2 * ETH_MAC_ADDR_LEN + 2) /* Ethernet frame header size: Dest addr(6 Bytes) + Src addr(6 Bytes) + length/type(2 Bytes) */
-#define ETH_VLAN_TAG_LEN        (4)  /* Optional 802.1q VLAN Tag length */
-#define ETH_CRC_LEN             (4)  /* Ethernet frame CRC length */
+/* ========================================================================== */
+/*                           1. Forward Declarations                          */
+/* ========================================================================== */
+struct eth_phy_dev;
+struct eth_mdio_ops;
 
-#define ETH_PAYLOAD_MAX_LEN     (1500)     /*< Ethernet maximum payload size (bytes) */
-#define ETH_PAYLOAD_MIN_LEN     (46)       /* Minimum Ethernet payload size */
-#define ETH_JUMBO_FRAME_PAYLOAD_LEN (16*1024) /* Jumbo frame payload size */
-
-#define ETH_PKT_MAX_SIZE        (ETH_HEADER_LEN + ETH_VLAN_TAG_LEN + ETH_PAYLOAD_MAX_LEN + ETH_CRC_LEN) /* Maximum frame size (1522 Bytes) */
-
-/// Defines the delay period when checking the own bit of the Tx/Rx descriptors
-#define ETH_OWN_BIT_UPDATE_PERIOD       10
-/// Defines the max. timeout value when checking the flag of MDIO operations
-#define ETH_TIMEOUT_CNT_MAX             1000000
-/// Defines the header of vlantag (ctag)
-#define ETH_C_VLAN_HDR                  0x8100279F
-/// Defines the header of vlantag (stag)
-#define ETH_S_VLAN_HDR                  0x88A8279F
-/// Defines the size (unit: Bytes) of each Tx descriptor
-#define ETH_TX_DESC_SIZE	20  // 20 Bytes
-/// Defines the size (unit: Bytes) of each Rx descriptor
-#define ETH_RX_DESC_SIZE	16  // 16 Bytes
-/**
-  \brief  Defines PHY  register 0
-*/
-
-#define PHY_RESET 			BIT(15)
-#define EN_LOOPBACK 		BIT(14)
-#define SPEED_SELECT 		BIT(13)
-#define EN_AUTO_GEN 		BIT(12)
-#define POWER_DOWN 			BIT(11)
-#define ISOLATION			BIT(10)
-#define RESTART_AUTO_GEN 	BIT(9)
-#define DUPLEX_ON 			BIT(8)
-#define COLLISION_TEST 		BIT(7)
-
-
-
-/**
-  \brief  Defines PHY  register (0x5C)
-*/
-#define FEMAC_MIIA_SHIFT_FLAG           31
-#define FEMAC_MIIA_BIT_FLAG             ((u32)0x00000001 << 31)
-#define FEMAC_MIIA_SHIFT_PHY_ADDR       26
-#define FEMAC_MIIA_MASK_PHY_ADDR        ((u32)0x0000001F << 26)
-#define FEMAC_MIIA_SHIFT_MDIO_BUSY      25
-#define FEMAC_MIIA_BIT_MDIO_BUSY        ((u32)0x00000001 << 25)
-#define FEMAC_MIIA_SHIFT_REG_ADDR       16
-#define FEMAC_MIIA_MASK_REG_ADDR        ((u32)0x0000001F << 16)
-#define FEMAC_MIIA_SHIFT_DATA           0
-#define FEMAC_MIIA_MASK_DATA            ((u32)0x0000FFFF << 0)
-
-/**
-  \brief  Defines FEMAC IDR0 register (0x0)
-*/
-#define FEMAC_IDR0_SHIFT_IDR0           24
-#define FEMAC_IDR0_BIT_IDR0             ((u32)0x000000FF << 24)
-#define FEMAC_IDR0_SHIFT_IDR1           16
-#define FEMAC_IDR0_BIT_IDR1             ((u32)0x000000FF << 16)
-#define FEMAC_IDR0_SHIFT_IDR2           8
-#define FEMAC_IDR0_BIT_IDR2             ((u32)0x000000FF << 8)
-#define FEMAC_IDR0_SHIFT_IDR3           0
-#define FEMAC_IDR0_BIT_IDR3             ((u32)0x000000FF << 0)
-
-/**
-  \brief  Defines FEMAC IDR4 register (0x4)
-*/
-#define FEMAC_IDR4_SHIFT_IDR4           24
-#define FEMAC_IDR4_BIT_IDR4             ((u32)0x000000FF << 24)
-#define FEMAC_IDR4_SHIFT_IDR5           16
-#define FEMAC_IDR4_BIT_IDR5             ((u32)0x000000FF << 16)
-
-/**
-  \brief  Defines FEMAC Interrupt Status/Mask register (0x3C)
-*/
-#define FEMAC_IMR_SHIFT_LINKCHG         24
-#define FEMAC_IMR_BIT_LINKCHG           ((u32)0x00000001 << 24)
-#define FEMAC_IMR_SHIFT_TOK             22
-#define FEMAC_IMR_BIT_TOK               ((u32)0x00000001 << 22)
-#define FEMAC_IMR_SHIFT_RER_OVF         20
-#define FEMAC_IMR_BIT_RER_OVF           ((u32)0x00000001 << 20)
-#define FEMAC_IMR_SHIFT_ROK             16
-#define FEMAC_IMR_BIT_ROK               ((u32)0x00000001 << 16)
-#define FEMAC_ISR_SHIFT_RER_OVF         4
-#define FEMAC_ISR_BIT_RER_OVF           ((u32)0x00000001 << 4)
-
-/**
-  \brief  Defines FEMAC Receive Configuration register (0x44)
-*/
-#define FEMAC_RC_SHIFT_AER              5
-#define FEMAC_RC_MASK_AER               ((u32)0x00000001 << 5)
-#define FEMAC_RC_SHIFT_AR               4
-#define FEMAC_RC_MASK_AR                ((u32)0x00000001 << 4)
-#define FEMAC_RC_SHIFT_AB               3
-#define FEMAC_RC_MASK_AB                ((u32)0x00000001 << 3)
-#define FEMAC_RC_SHIFT_AM               2
-#define FEMAC_RC_MASK_AM                ((u32)0x00000001 << 2)
-#define FEMAC_RC_SHIFT_APM              1
-#define FEMAC_RC_MASK_APM               ((u32)0x00000001 << 1)
-#define FEMAC_RC_SHIFT_AAP              0
-#define FEMAC_RC_MASK_AAP               ((u32)0x00000001 << 0)
-
-/**
-  \brief  Defines FEMAC Media Status register (0x58)
-*/
-#define FEMAC_MS_SHIFT_SPEED            27
-#define FEMAC_MS_BIT_SPEED              ((u32)0x00000003 << 27)
-#define FEMAC_MS_SHIFT_LINKB            26
-#define FEMAC_MS_BIT_LINKB              ((u32)0x00000001 << 26)
-#define FEMAC_MS_SHIFT_FULLDUP          22
-#define FEMAC_MS_BIT_FULLDUP            ((u32)0x00000003 << 22)
-#define FEMAC_MS_SHIFT_NWCOMPLETE       21
-#define FEMAC_MS_BIT_NWCOMPLETE         ((u32)0x00000003 << 21)
-
-/**
-  \brief  Defines FEMAC MII access register (0x5C)
-*/
-#define FEMAC_MIIA_SHIFT_FLAG           31
-#define FEMAC_MIIA_BIT_FLAG             ((u32)0x00000001 << 31)
-#define FEMAC_MIIA_SHIFT_PHY_ADDR       26
-#define FEMAC_MIIA_MASK_PHY_ADDR        ((u32)0x0000001F << 26)
-#define FEMAC_MIIA_SHIFT_MDIO_BUSY      25
-#define FEMAC_MIIA_BIT_MDIO_BUSY        ((u32)0x00000001 << 25)
-#define FEMAC_MIIA_SHIFT_REG_ADDR       16
-#define FEMAC_MIIA_MASK_REG_ADDR        ((u32)0x0000001F << 16)
-#define FEMAC_MIIA_SHIFT_DATA           0
-#define FEMAC_MIIA_MASK_DATA            ((u32)0x0000FFFF << 0)
-
-/**
-  \brief  Defines FEMAC Tx command descriptor
-*/
-#define FEMAC_TX_DSC_SHIFT_OWN          31
-#define FEMAC_TX_DSC_BIT_OWN            ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_OWN)
-#define FEMAC_TX_DSC_SHIFT_EOR          30
-#define FEMAC_TX_DSC_BIT_EOR            ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_EOR)
-#define FEMAC_TX_DSC_SHIFT_FS           29
-#define FEMAC_TX_DSC_BIT_FS             ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_FS)
-#define FEMAC_TX_DSC_SHIFT_LS           28
-#define FEMAC_TX_DSC_BIT_LS             ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_LS)
-#define FEMAC_TX_DSC_SHIFT_IPCS         27
-#define FEMAC_TX_DSC_BIT_IPCS           ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_IPCS)
-#define FEMAC_TX_DSC_SHIFT_L4CS         26
-#define FEMAC_TX_DSC_BIT_L4CS           ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_L4CS)
-#define FEMAC_TX_DSC_SHIFT_CRC          23
-#define FEMAC_TX_DSC_BIT_CRC            ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_CRC)
-#define FEMAC_TX_DSC_BIT_SIZE(dw1)     ((u32)((dw1) & 0x1FFFF))
-/**
-  \brief  Defines FEMAC Rx command descriptor
-*/
-#define FEMAC_RX_DSC_SHIFT_OWN          31
-#define FEMAC_RX_DSC_BIT_OWN            ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_OWN)
-#define FEMAC_RX_DSC_SHIFT_EOR          30
-#define FEMAC_RX_DSC_BIT_EOR            ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_EOR)
-#define FEMAC_RX_DSC_LEN(dw1)           ((u32)((dw1) & 0x0FFF))
-/**
-  \brief  Defines FEPHY register page number
-*/
-
-#define FEPHY_REG_PAGE_0            0x0
-#define FEPHY_REG_PAGE_1            0x1
-#define FEPHY_REG_PAGE_2            0x2
-#define FEPHY_REG_PAGE_3            0x3
-#define FEPHY_REG_PAGE_4            0x4
-#define FEPHY_REG_PAGE_5            0x5
-#define FEPHY_REG_PAGE_6            0x6
-#define FEPHY_REG_PAGE_7            0x7
-#define FEPHY_REG_PAGE_8            0x8
-#define FEPHY_REG_PAGE_9            0x9
-#define FEPHY_REG_PAGE_A            0xA
-#define FEPHY_REG_PAGE_B            0xB
-
-/**
-  \brief  Defines FEPHY Page 0xA46 Reg 20
-*/
-#define FEPHY_REG_SHIFT_FUSE_RDY        0
-#define FEPHY_REG_MASK_FUSE_RDY         ((u32)0x00000001 << 0)
-
-#define FEPHY_IDAC_DEFAULT              0x6
-
-/** @defgroup Ethernet_Wait_Type
+/** @defgroup ETHERNET_Exported_Constants ETHERNET Exported Constants
   * @{
   */
-#define WAIT_SMI_WRITE_DONE		0
-#define WAIT_SMI_READ_DONE		1
-#define WAIT_RMII_LINKUP		2
+
+/* ========================================================================== */
+/*                       2. Packet & Frame Constants                          */
+/* ========================================================================== */
+#define ETH_MAC_ADDR_LEN            (6) /*!< Ethernet MAC address length in bytes. */
+#define ETH_HEADER_LEN              (14) /*!< Ethernet frame header length in bytes. Dest(6) + Src(6) + Type(2) */
+#define ETH_VLAN_TAG_LEN            (4) /*!< IEEE 802.1Q VLAN tag length in bytes. */
+#define ETH_CRC_LEN                 (4) /*!< CRC field length in bytes. */
+
+/* Payload sizes */
+#define ETH_PAYLOAD_MIN_LEN         (46) /*!< Minimum Ethernet payload length in bytes. */
+#define ETH_PAYLOAD_MAX_LEN         (1500) /*!< Maximum standard Ethernet payload length in bytes. */
+#define ETH_JUMBO_FRAME_PAYLOAD_LEN (16 * 1024) /*!< Maximum jumbo frame payload length in bytes. */
+
+/* Total Frame sizes */
+#define ETH_PKT_MAX_SIZE            (ETH_HEADER_LEN + ETH_VLAN_TAG_LEN + ETH_PAYLOAD_MAX_LEN + ETH_CRC_LEN) /*!< Maximum total Ethernet frame size including header, VLAN, payload, and CRC. */
+
+#define ETH_MAX_BUF_SIZE            ((ETH_PKT_MAX_SIZE + CACHE_LINE_SIZE) & ~(CACHE_LINE_SIZE - 1)) /*!< Maximum aligned buffer size for one Ethernet frame. */
+
+/* The GMAC inserts IPv4/TCP/UDP checksums on TX and validates them on RX, so
+ * lwIP can skip both passes on the ethernet netif. Deliberately not a Kconfig
+ * symbol: the hardware either has the engine or it does not, so this is not a
+ * customer knob and the control stays inside the driver. Set to 0 to fall back
+ * to software checksums if a hardware problem ever turns up -- the lwIP port
+ * reads the same macro, so both sides fall back together. */
+#define ETH_CSUM_OFFLOAD            1 /*!< Enable the MAC's TX insertion and RX validation of IPv4/TCP/UDP checksums. */
+/* The RX descriptors take a fresh buffer per frame and the received one goes up to
+ * lwIP as is, instead of being copied into a pbuf. Same reasoning as above for not
+ * being a Kconfig symbol; set to 0 to fall back to the copy path. */
+#define ETH_RX_ZERO_COPY            1 /*!< Hand RX DMA buffers to lwIP without copying. */
+/* VLAN Headers */
+#define ETH_C_VLAN_HDR              0x8100279F /*!< C-VLAN (802.1Q) header template value with TPID 0x8100. */
+#define ETH_S_VLAN_HDR              0x88A8279F /*!< S-VLAN (QinQ) header template value. */
+
+/* ========================================================================== */
+/*                       3. DMA Descriptors (FEMAC)                           */
+/* ========================================================================== */
+/* Descriptor Sizes */
+#define ETH_TX_DESC_SIZE            20 /*!< TX DMA descriptor size in bytes (5 words). */
+#define ETH_RX_DESC_SIZE            16 /*!< RX DMA descriptor size in bytes (4 words). */
+
+/// @cond
+/* ========================================================================== */
+/*                       TX Descriptor Bit Definitions                        */
+/* ========================================================================== */
+
+/* --- TX Word 0 (Offset 0x00): Command/Status --- */
+
+/* OWN: Ownership bit. 1=DMA owns (processing), 0=CPU owns (ready/done). */
+#define FEMAC_TX_DSC_SHIFT_OWN      31
+#define FEMAC_TX_DSC_BIT_OWN        ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_OWN)
+
+/* EOR: End of Descriptor Ring. 1=Last descriptor in the ring buffer. */
+#define FEMAC_TX_DSC_SHIFT_EOR      30
+#define FEMAC_TX_DSC_BIT_EOR        ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_EOR)
+
+/* FS: First Segment. 1=This descriptor contains the start of a packet. */
+#define FEMAC_TX_DSC_SHIFT_FS       29
+#define FEMAC_TX_DSC_BIT_FS         ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_FS)
+
+/* LS: Last Segment. 1=This descriptor contains the end of a packet. */
+#define FEMAC_TX_DSC_SHIFT_LS       28
+#define FEMAC_TX_DSC_BIT_LS         ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_LS)
+
+/* IPCS: IP Checksum Offload. 1=Hardware calculates IPv4 checksum. */
+#define FEMAC_TX_DSC_SHIFT_IPCS     27
+#define FEMAC_TX_DSC_BIT_IPCS       ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_IPCS)
+
+/* L4CS: L4 Checksum Offload. 1=Hardware calculates TCP/UDP/ICMP checksum. */
+#define FEMAC_TX_DSC_SHIFT_L4CS     26
+#define FEMAC_TX_DSC_BIT_L4CS       ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_L4CS)
+
+/* KEEP: Keep original packet. 1=Direct transmit, skip switch lookup. */
+#define FEMAC_TX_DSC_SHIFT_KEEP     25
+#define FEMAC_TX_DSC_BIT_KEEP       ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_KEEP)
+
+/* BLU: Bridging Lookup Only. 1=Perform L2 lookup only (if KEEP=0). */
+#define FEMAC_TX_DSC_SHIFT_BLU      24
+#define FEMAC_TX_DSC_BIT_BLU        ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_BLU)
+
+/* CRC: CRC Append. 1=Hardware appends CRC (FCS) at frame end. */
+#define FEMAC_TX_DSC_SHIFT_CRC      23
+#define FEMAC_TX_DSC_BIT_CRC        ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_CRC)
+
+/* VSEL: Vendor/VLAN Select bit (Specific hardware usage). */
+#define FEMAC_TX_DSC_SHIFT_VSEL     22
+#define FEMAC_TX_DSC_BIT_VSEL       ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_VSEL)
+
+/* DISLRN: Disable Learning. 1=Do not learn source MAC address. */
+#define FEMAC_TX_DSC_SHIFT_DISLRN   21
+#define FEMAC_TX_DSC_BIT_DISLRN     ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_DISLRN)
+
+/* CPUTAG_IPCS: IP checksum status in CPU Tag. */
+#define FEMAC_TX_DSC_SHIFT_CPUTAG_IPCS 20
+#define FEMAC_TX_DSC_BIT_CPUTAG_IPCS ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_CPUTAG_IPCS)
+
+/* CPUTAG_L4CS: L4 checksum status in CPU Tag. */
+#define FEMAC_TX_DSC_SHIFT_CPUTAG_L4CS 19
+#define FEMAC_TX_DSC_BIT_CPUTAG_L4CS ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_CPUTAG_L4CS)
+
+/* CPUTAG_PSEL: CPU tag port selection (Based on image) */
+#define FEMAC_TX_DSC_SHIFT_CPUTAG_PSEL 18
+#define FEMAC_TX_DSC_BIT_CPUTAG_PSEL   ((u32)0x00000001 << FEMAC_TX_DSC_SHIFT_CPUTAG_PSEL)
+
+/* Data Length: Length of data in the buffer pointed by this descriptor. */
+#define FEMAC_TX_DSC_SIZE_MASK      0x1FFFF
+#define FEMAC_TX_DSC_VAL_SIZE(len)  ((u32)((len) & FEMAC_TX_DSC_SIZE_MASK))
+#define FEMAC_TX_DSC_GET_SIZE(dw)   ((u32)((dw) & FEMAC_TX_DSC_SIZE_MASK))
+
+/* --- TX Word 1 (Offset 0x04): Buffer Address --- */
+/* (Directly used as pointer to the data buffer) */
+
+/* --- TX Word 2 (Offset 0x08): VLAN/PPPoE/Tags --- */
+
+/* CPU_TAG: CPU Tag Present Indicator. */
+#define FEMAC_TX_W2_SHIFT_CPU_TAG   31
+#define FEMAC_TX_W2_BIT_CPU_TAG     ((u32)0x00000001 << FEMAC_TX_W2_SHIFT_CPU_TAG)
+
+/* ASPRI: Assign Priority Enable. */
+#define FEMAC_TX_W2_SHIFT_ASPRI     30
+#define FEMAC_TX_W2_BIT_ASPRI       ((u32)0x00000001 << FEMAC_TX_W2_SHIFT_ASPRI)
+
+/* CPRI: CPU Priority value (0-7). */
+#define FEMAC_TX_W2_SHIFT_CPRI      27
+#define FEMAC_TX_W2_MASK_CPRI       ((u32)0x7 << FEMAC_TX_W2_SHIFT_CPRI)
+
+/* VLAN_ACT: C-VLAN Egress Action. 00=Nop, 01=Add, 10=Remove, 11=Remark. */
+#define FEMAC_TX_W2_SHIFT_VLAN_ACT  25
+#define FEMAC_TX_W2_WIDTH_VLAN_ACT  0x3
+#define FEMAC_TX_W2_MASK_VLAN_ACT   ((u32)FEMAC_TX_W2_WIDTH_VLAN_ACT << FEMAC_TX_W2_SHIFT_VLAN_ACT)
+#define FEMAC_TX_W2_VAL_VLAN_ACT(x) (((u32)(x) & FEMAC_TX_W2_WIDTH_VLAN_ACT) << FEMAC_TX_W2_SHIFT_VLAN_ACT)
+#define FEMAC_TX_W2_GET_VLAN_ACT(dw) (((dw) & FEMAC_TX_W2_MASK_VLAN_ACT) >> FEMAC_TX_W2_SHIFT_VLAN_ACT)
+/* PPPOE_ACT: PPPoE Egress Action. 00=Nop, 01=Add, 10=Remove, 11=Remark. */
+#define FEMAC_TX_W2_SHIFT_PPPOE_ACT 23
+#define FEMAC_TX_W2_WIDTH_PPPOE_ACT 0x3
+#define FEMAC_TX_W2_MASK_PPPOE_ACT  ((u32)FEMAC_TX_W2_WIDTH_PPPOE_ACT << FEMAC_TX_W2_SHIFT_PPPOE_ACT)
+#define FEMAC_TX_W2_VAL_PPPOE_ACT(x) (((u32)(x) & FEMAC_TX_W2_WIDTH_PPPOE_ACT) << FEMAC_TX_W2_SHIFT_PPPOE_ACT)
+#define FEMAC_TX_W2_GET_PPPOE_ACT(dw) (((dw) & FEMAC_TX_W2_MASK_PPPOE_ACT) >> FEMAC_TX_W2_SHIFT_PPPOE_ACT)
+
+/* PPPOE_IDX: PPPoE Table Index for session ID lookup. */
+#define FEMAC_TX_W2_SHIFT_PPPOE_IDX 20
+#define FEMAC_TX_W2_WIDTH_PPPOE_IDX 0x7
+#define FEMAC_TX_W2_MASK_PPPOE_IDX  ((u32)FEMAC_TX_W2_WIDTH_PPPOE_IDX << FEMAC_TX_W2_SHIFT_PPPOE_IDX)
+#define FEMAC_TX_W2_VAL_PPPOE_IDX(x) (((u32)(x) & FEMAC_TX_W2_WIDTH_PPPOE_IDX) << FEMAC_TX_W2_SHIFT_PPPOE_IDX)
+#define FEMAC_TX_W2_GET_PPPOE_IDX(dw) (((dw) & FEMAC_TX_W2_MASK_PPPOE_IDX) >> FEMAC_TX_W2_SHIFT_PPPOE_IDX)
+
+/* EFID: Enhanced Filtering ID enable. */
+#define FEMAC_TX_W2_SHIFT_EFID      19
+
+/* EN_FID: Enhanced Filtering ID value. */
+#define FEMAC_TX_W2_SHIFT_EN_FID    16
+#define FEMAC_TX_W2_WIDTH_EN_FID    0x7
+#define FEMAC_TX_W2_MASK_EN_FID     ((u32)FEMAC_TX_W2_WIDTH_EN_FID << FEMAC_TX_W2_SHIFT_EN_FID)
+#define FEMAC_TX_W2_VAL_EN_FID(x)   (((u32)(x) & FEMAC_TX_W2_WIDTH_EN_FID) << FEMAC_TX_W2_SHIFT_EN_FID)
+#define FEMAC_TX_W2_GET_EN_FID(dw)  (((dw) & FEMAC_TX_W2_MASK_EN_FID) >> FEMAC_TX_W2_SHIFT_EN_FID)
+
+/* VLAN_TAG: 16-bit VLAN Tag data (VID, PRI, CFI) to insert/remark. */
+/* Multi-bit: VLAN Tag (16 bits: VID, PRI, CFI) */
+#define FEMAC_TX_W2_SHIFT_VLAN_TAG  0
+#define FEMAC_TX_W2_WIDTH_VLAN_TAG  0xFFFF
+#define FEMAC_TX_W2_MASK_VLAN_TAG   ((u32)FEMAC_TX_W2_WIDTH_VLAN_TAG << FEMAC_TX_W2_SHIFT_VLAN_TAG)
+#define FEMAC_TX_W2_VAL_VLAN_TAG(x) (((u32)(x) & FEMAC_TX_W2_WIDTH_VLAN_TAG) << FEMAC_TX_W2_SHIFT_VLAN_TAG)
+#define FEMAC_TX_W2_GET_VLAN_TAG(dw) (((dw) & FEMAC_TX_W2_MASK_VLAN_TAG) >> FEMAC_TX_W2_SHIFT_VLAN_TAG)
+
+/* --- TX Word 3 (Offset 0x0C): Dest Port Info --- */
+
+/* SRC_EXT: Source Extension Port number. */
+#define FEMAC_TX_W3_SHIFT_SRC_EXT   29
+#define FEMAC_TX_W3_MASK_SRC_EXT    ((u32)0x7 << FEMAC_TX_W3_SHIFT_SRC_EXT)
+
+/* DST_MASK: Destination Port Mask (physical ports). Valid if KEEP=0. */
+#define FEMAC_TX_W3_SHIFT_DST_MASK  23
+#define FEMAC_TX_W3_MASK_DST_MASK   ((u32)0x3F << FEMAC_TX_W3_SHIFT_DST_MASK)
+
+/* STRM_ID: Destination Stream ID (PON). Valid if KEEP=0. */
+#define FEMAC_TX_W3_SHIFT_STRM_ID   16
+#define FEMAC_TX_W3_MASK_STRM_ID    ((u32)0x7F << FEMAC_TX_W3_SHIFT_STRM_ID)
+
+/* VCS_MASK: ATM VCs Mask. Valid if KEEP=0. */
+#define FEMAC_TX_W3_MASK_VCS_MASK   0xFFFF
+
+/* --- TX Word 4 (Offset 0x10): Large Send --- */
+
+/* LGSEN: Large Send Enable (TSO/LSO). */
+#define FEMAC_TX_W4_SHIFT_LGSEN     31
+#define FEMAC_TX_W4_BIT_LGSEN       ((u32)0x00000001 << FEMAC_TX_W4_SHIFT_LGSEN)
+
+/* LGMSS: Large Send MSS (Maximum Segment Size). */
+#define FEMAC_TX_W4_SHIFT_LGMSS     20
+#define FEMAC_TX_W4_MASK_LGMSS      ((u32)0x7FF << FEMAC_TX_W4_SHIFT_LGMSS)
+
+
+/* ========================================================================== */
+/*                       RX Descriptor Bit Definitions                        */
+/* ========================================================================== */
+
+/* --- RX Word 0 (Offset 0x00): Status --- */
+
+/* OWN: Ownership bit. 1=DMA owns (empty), 0=CPU owns (received data). */
+#define FEMAC_RX_DSC_SHIFT_OWN      31
+#define FEMAC_RX_DSC_BIT_OWN        ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_OWN)
+
+/* EOR: End of Descriptor Ring. 1=Last descriptor in the ring buffer. */
+#define FEMAC_RX_DSC_SHIFT_EOR      30
+#define FEMAC_RX_DSC_BIT_EOR        ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_EOR)
+
+/* FS: First Segment. 1=First descriptor of a frame. */
+#define FEMAC_RX_DSC_SHIFT_FS       29
+#define FEMAC_RX_DSC_BIT_FS         ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_FS)
+
+/* LS: Last Segment. 1=Last descriptor of a frame. */
+#define FEMAC_RX_DSC_SHIFT_LS       28
+#define FEMAC_RX_DSC_BIT_LS         ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_LS)
+
+/* CRCERR: CRC Error. 1=Frame has CRC/FCS error (if AER=1). */
+#define FEMAC_RX_DSC_SHIFT_CRCERR   27
+#define FEMAC_RX_DSC_BIT_CRCERR     ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_CRCERR)
+
+/* IPV4CSF: IPv4 Checksum Fail. 1=Hardware detected checksum error. */
+#define FEMAC_RX_DSC_SHIFT_IPV4CSF  26
+#define FEMAC_RX_DSC_BIT_IPV4CSF    ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_IPV4CSF)
+
+/* L4CSF: L4 (TCP/UDP) Checksum Fail. 1=Hardware detected checksum error. */
+#define FEMAC_RX_DSC_SHIFT_L4CSF    25
+#define FEMAC_RX_DSC_BIT_L4CSF      ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_L4CSF)
+
+/* IPFRAG: IP Fragment. 1=Packet is a fragmented IP packet. */
+#define FEMAC_RX_DSC_SHIFT_IPFRAG   23
+#define FEMAC_RX_DSC_BIT_IPFRAG     ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_IPFRAG)
+
+/* PPPOETAG: PPPoE Tag. 1=Packet contains PPPoE header. */
+#define FEMAC_RX_DSC_SHIFT_PPPOETAG 22
+#define FEMAC_RX_DSC_BIT_PPPOETAG   ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_PPPOETAG)
+
+/* PKTTYPE: Packet Type (0=Eth, 1=IPv4, 2=IPv4/PPTP, 3=IPv4/ICMP, 4=IPv4/IGMP,
+* 5=IPv4/TCP, 6=IPv4/UDP, 7=IPv6, 8=ICMPv6, 9=IPv6/TCP, 0xA=Ipv6/UDP).
+*/
+#define FEMAC_RX_DSC_SHIFT_PKTTYPE  17
+#define FEMAC_RX_DSC_MASK_PKTTYPE   ((u32)0xF << FEMAC_RX_DSC_SHIFT_PKTTYPE)
+
+/* L3RT: L3 Routing. 1=Packet is forwarded via L3 routing. */
+#define FEMAC_RX_DSC_SHIFT_L3RT     16
+#define FEMAC_RX_DSC_BIT_L3RT       ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_L3RT)
+
+/* ORIGFMT: Original Format. Pre-lookup packet format status. */
+#define FEMAC_RX_DSC_SHIFT_ORIGFMT  15
+#define FEMAC_RX_DSC_BIT_ORIGFMT    ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_ORIGFMT)
+
+/* PCTRL: PON Control Frame. */
+#define FEMAC_RX_DSC_SHIFT_PCTRL    14
+#define FEMAC_RX_DSC_BIT_PCTRL      ((u32)0x00000001 << FEMAC_RX_DSC_SHIFT_PCTRL)
+
+/* Data Length: Actual received byte count in this descriptor. */
+#define FEMAC_RX_DSC_LEN_MASK       0x0FFF
+#define FEMAC_RX_DSC_GET_LEN(dw)    ((u32)((dw) & FEMAC_RX_DSC_LEN_MASK))
+
+/* --- RX Word 1 (Offset 0x04): Buffer Address --- */
+/* (Directly used as pointer to the receiving buffer) */
+
+/* --- RX Word 2 (Offset 0x08): Extended Info 1 --- */
+
+/* PTP_CPU: PTP packet present in CPU tag. */
+#define FEMAC_RX_W2_SHIFT_PTP_CPU   30
+#define FEMAC_RX_W2_BIT_PTP_CPU     ((u32)0x00000001 << FEMAC_RX_W2_SHIFT_PTP_CPU)
+
+/* SVLAN: S-VLAN Tag present. */
+#define FEMAC_RX_W2_SHIFT_SVLAN     29
+#define FEMAC_RX_W2_BIT_SVLAN       ((u32)0x00000001 << FEMAC_RX_W2_SHIFT_SVLAN)
+
+/* PON_ID: PON Stream ID / PTP Sequence Number. */
+#define FEMAC_RX_W2_SHIFT_PON_ID    20
+#define FEMAC_RX_W2_MASK_PON_ID     ((u32)0x7F << FEMAC_RX_W2_SHIFT_PON_ID)
+
+/* CLAN： C-TAG of VLAN*/
+#define FEMAC_RX_W2_SHIFT_CTAVA     16
+#define FEMAC_RX_W2_BIT_CTAVA       ((u32)0x00000001 << FEMAC_RX_W2_SHIFT_CTAVA)
+#define FEMAC_RX_W2_MASK_CVLAN_TAG  0xFFFF
+/* --- RX Word 3 (Offset 0x0C): Extended Info 2 --- */
+
+/* SRC_PORT: Source Port Number (CPU Tag SPA). */
+#define FEMAC_RX_W3_SHIFT_SRC_PORT  27
+#define FEMAC_RX_W3_MASK_SRC_PORT   ((u32)0x1F << FEMAC_RX_W3_SHIFT_SRC_PORT)
+
+/* DST_MASK: Destination Port Mask (Target ports). */
+#define FEMAC_RX_W3_SHIFT_DST_MASK  21
+#define FEMAC_RX_W3_MASK_DST_MASK   ((u32)0x3F << FEMAC_RX_W3_SHIFT_DST_MASK)
+
+/* REASON: Trap/Drop Reason Code. */
+#define FEMAC_RX_W3_SHIFT_REASON    13
+#define FEMAC_RX_W3_MASK_REASON     ((u32)0xFF << FEMAC_RX_W3_SHIFT_REASON)
+
+/* INT_PRIO: Internal Priority for Rx ring map. */
+#define FEMAC_RX_W3_SHIFT_INT_PRIO  10
+#define FEMAC_RX_W3_MASK_INT_PRIO   ((u32)0x7 << FEMAC_RX_W3_SHIFT_INT_PRIO)
+
+/* EXT_TTL: Extension Port TTL-1 (IP Multicast). */
+#define FEMAC_RX_W3_SHIFT_EXT_TTL   5
+#define FEMAC_RX_W3_MASK_EXT_TTL    ((u32)0x1F << FEMAC_RX_W3_SHIFT_EXT_TTL)
+
+/// @endcond
+
+/** @}
+  */
+
+/** @addtogroup ETHERNET_Exported_Types ETHERNET Exported Types
+  * @{
+  */
+
+/**
+ * @brief Tx Descriptor Structure
+ */
+typedef struct {
+	uint32_t dw1;    /*!< Word 0: status and command flags. */
+	uint32_t addr;   /*!< Word 1: buffer address. */
+	uint32_t dw2;    /*!< Word 2: VLAN tag and timestamp info. */
+	uint32_t dw3;    /*!< Word 3: destination port info. */
+	uint32_t dw4;    /*!< Word 4: large send (LSO) configuration. */
+} ETH_TxDescTypeDef;
+
+/**
+ * @brief Rx Descriptor Structure
+ */
+typedef struct {
+	uint32_t dw1;    /*!< Word 0: receive status and frame length. */
+	uint32_t addr;   /*!< Word 1: buffer address. */
+	uint32_t dw2;    /*!< Word 2: extended receive status (VLAN, PON). */
+	uint32_t dw3;    /*!< Word 3: source/destination port and reason code. */
+} ETH_RxDescTypeDef;
+
+/** @}
+  */
+
+/** @addtogroup ETHERNET_Exported_Constants ETHERNET Exported Constants
+  * @{
+  */
+
+/* ========================================================================== */
+/*                       4. Hardware & Timing Constants                       */
+/* ========================================================================== */
+#define ETH_OWN_BIT_UPDATE_PERIOD   10 /*!< Polling interval in microseconds when checking descriptor own bit. */
+#define ETH_TIMEOUT_CNT_MAX         1000000 /*!< Maximum loop count before a hardware operation times out. */
+#define MDIO_WAIT_TIME              64 /*!< MDIO bus operation wait time in microseconds. */
+
+/* Wait Types */
+#define WAIT_SMI_WRITE_DONE         0 /*!< Wait condition: SMI write operation completed. */
+#define WAIT_SMI_READ_DONE          1 /*!< Wait condition: SMI read operation completed. */
+#define WAIT_RMII_LINKUP            2 /*!< Wait condition: RMII link up detected. */
+
+/** @}
+  */
+
+/** @addtogroup ETHERNET_Exported_Types ETHERNET Exported Types
+  * @{
+  */
+
+/* ========================================================================== */
+/*                       5. Configuration Enums                               */
+/* ========================================================================== */
+
+/* --- Link & Speed --- */
+/**
+ * @brief Ethernet link speed.
+ */
+enum eth_speed {
+	ETH_SPEED_100M       = 0, /*!< 100 Mbps link speed. */
+	ETH_SPEED_10M        = 1, /*!< 10 Mbps link speed. */
+};
+
+/**
+ * @brief Ethernet link duplex mode.
+ */
+enum eth_duplex {
+	ETH_HALF_DUPLEX     = 0, /*!< Half-duplex mode. */
+	ETH_FULL_DUPLEX     = 1, /*!< Full-duplex mode. */
+};
+
+
+/* --- Hardware Tuning (Timing/Thresholds) --- */
+/**
+ * @brief Inter-frame gap (IFG) time between consecutive transmissions.
+ */
+enum eth_ifg_time {
+	ETH_IFG_0 = 0, /*!< IFG setting 0: minimum inter-frame gap. */
+	ETH_IFG_1 = 1, /*!< IFG setting 1. */
+	ETH_IFG_2 = 2, /*!< IFG setting 2. */
+	ETH_IFG_3 = 3, /*!< IFG setting 3: standard (9.6 us for 10 Mbps, 960 ns for 100 Mbps). */
+	ETH_IFG_4 = 4, /*!< IFG setting 4. */
+	ETH_IFG_5 = 5, /*!< IFG setting 5. */
+	ETH_IFG_6 = 6, /*!< IFG setting 6. */
+	ETH_IFG_7 = 7, /*!< IFG setting 7: maximum inter-frame gap. */
+};
+
+/**
+ * @brief TX FIFO start-of-transmission threshold.
+ */
+enum eth_tx_threshold {
+	ETH_TX_THRESHOLD_128B  = 0, /*!< TX FIFO threshold: 128 bytes. */
+	ETH_TX_THRESHOLD_256B  = 1, /*!< TX FIFO threshold: 256 bytes. */
+	ETH_TX_THRESHOLD_512B  = 2, /*!< TX FIFO threshold: 512 bytes. */
+	ETH_TX_THRESHOLD_1024B = 3, /*!< TX FIFO threshold: 1024 bytes. */
+};
+
+/**
+ * @brief RX FIFO almost-full threshold.
+ */
+enum eth_rx_threshold {
+	ETH_RX_THRESHOLD_1024B = 0, /*!< RX FIFO threshold: 1024 bytes. */
+	ETH_RX_THRESHOLD_128B  = 1, /*!< RX FIFO threshold: 128 bytes. */
+	ETH_RX_THRESHOLD_256B  = 2, /*!< RX FIFO threshold: 256 bytes. */
+	ETH_RX_THRESHOLD_512B  = 3, /*!< RX FIFO threshold: 512 bytes. */
+};
+
+
+/**
+ * @brief Number of packets to accumulate before raising an interrupt.
+ */
+enum eth_trigger_level {
+	ETH_TRIGGER_LEVEL_1_PKT   = 0, /*!< Interrupt after 1 packet. */
+	ETH_TRIGGER_LEVEL_4_PKTS  = 1, /*!< Interrupt after 4 packets. */
+	ETH_TRIGGER_LEVEL_8_PKTS  = 2, /*!< Interrupt after 8 packets. */
+	ETH_TRIGGER_LEVEL_12_PKTS = 3, /*!< Interrupt after 12 packets. */
+	ETH_TRIGGER_LEVEL_16_PKTS = 4, /*!< Interrupt after 16 packets. */
+	ETH_TRIGGER_LEVEL_20_PKTS = 5, /*!< Interrupt after 20 packets. */
+	ETH_TRIGGER_LEVEL_24_PKTS = 6, /*!< Interrupt after 24 packets. */
+	ETH_TRIGGER_LEVEL_28_PKTS = 7, /*!< Interrupt after 28 packets. */
+};
+
+/* --- PHY Specific Setup --- */
+/**
+ * @brief PHY TX data setup time relative to the clock edge.
+ */
+enum eth_phy_tx_setup {
+	ETH_PHY_TX_SETUP_TIME_6NS  = 0x6, /*!< PHY TX setup time: 6 ns. */
+	ETH_PHY_TX_SETUP_TIME_8NS  = 0x5, /*!< PHY TX setup time: 8 ns. */
+	ETH_PHY_TX_SETUP_TIME_10NS = 0x4, /*!< PHY TX setup time: 10 ns (default). */
+	ETH_PHY_TX_SETUP_TIME_12NS = 0x3, /*!< PHY TX setup time: 12 ns. */
+	ETH_PHY_TX_SETUP_TIME_14NS = 0x2, /*!< PHY TX setup time: 14 ns. */
+	ETH_PHY_TX_SETUP_TIME_16NS = 0x1, /*!< PHY TX setup time: 16 ns. */
+	ETH_PHY_TX_SETUP_TIME_18NS = 0x0, /*!< PHY TX setup time: 18 ns. */
+};
+
+/**
+ * @brief PHY RX data setup time relative to the clock edge.
+ */
+enum eth_phy_rx_setup {
+	ETH_PHY_RX_SETUP_TIME_8NS  = 0x8, /*!< PHY RX setup time: 8 ns. */
+	ETH_PHY_RX_SETUP_TIME_10NS = 0x9, /*!< PHY RX setup time: 10 ns (default). */
+	ETH_PHY_RX_SETUP_TIME_12NS = 0x6, /*!< PHY RX setup time: 12 ns. */
+	ETH_PHY_RX_SETUP_TIME_14NS = 0x7, /*!< PHY RX setup time: 14 ns. */
+	ETH_PHY_RX_SETUP_TIME_16NS = 0x4, /*!< PHY RX setup time: 16 ns. */
+	ETH_PHY_RX_SETUP_TIME_18NS = 0x5, /*!< PHY RX setup time: 18 ns. */
+};
+
+/* --- Modes & Features --- */
+
+/**
+ * @brief  Supported PHY Transceivers.
+ */
+enum eth_phy_type {
+	ETH_PHY_RTL8201  = 0, /*!< Realtek RTL8201 PHY. */
+	ETH_PHY_RTL8211  = 1, /*!< Realtek RTL8211 PHY. */
+	ETH_PHY_RTL8721F = 2, /*!< Realtek RTL8721F integrated PHY. */
+	ETH_PHY_RTL8721G = 3, /*!< Realtek RTL8721G integrated PHY. */
+	ETH_PHY_LAN8720  = 4, /*!< Microchip LAN8720 PHY. */
+	ETH_PHY_KSZ8081  = 5, /*!< Microchip KSZ8081 PHY. */
+	ETH_PHY_GENERIC  = 6, /*!< Generic IEEE 802.3 compliant PHY. */
+};
+
+/**
+ * @brief Ethernet operating mode.
+ */
+enum eth_mode {
+	ETH_MAC_MODE, /*!< Operates as MAC connected to external PHY (MDIO master). */
+	ETH_PHY_MODE, /*!< Operates as PHY connected to external MAC (MDIO slave). */
+};
+
+/**
+ * @brief RMII reference clock sampling edge.
+ */
+enum eth_refclk_phase {
+	ETH_SAMPLED_ON_RISING_EDGE  = 0x00, /*!< Data sampled on REF_CLK rising edge. */
+	ETH_SAMPLED_ON_FALLING_EDGE = 0x01, /*!< Data sampled on REF_CLK falling edge. */
+};
+
+/**
+ * @brief RMII reference clock direction.
+ */
+enum eth_refclk_dir {
+	ETH_REFCLK_PHY2MAC  = 0x00, /*!< REF_CLK driven by PHY to MAC. */
+	ETH_REFCLK_MAC2PHY  = 0x01, /*!< REF_CLK driven by MAC to PHY. */
+};
+
+/**
+ * @brief Where the MAC gets its 50MHz clock.
+ */
+enum eth_mac_clk_src {
+	ETH_MAC_CLK_INT50M = 0x00, /*!< Divided down from an on-chip PLL. */
+	ETH_MAC_CLK_EXT50M   = 0x01, /*!< 50MHz from the EXT_CLK50M_IN pin. */
+};
+
+/**
+ * @brief Clock the MAC outputs to the PHY on the EXT_CLK_OUT pin.
+ */
+enum eth_phy_clk {
+	ETH_PHY_CLK_50M = 0x0b, /*!< 50MHz. */
+	ETH_PHY_CLK_25M = 0x0c, /*!< 25MHz. */
+};
+
+/**
+ * @brief  Loopback Modes for debugging.
+ */
+enum eth_loopback_mode {
+	ETH_LPB_NONE     = 0x0,  /*!< Normal operation, no loopback. */
+	ETH_LPB_R2T_EXT  = 0x1,  /*!< External line loopback: RX data echoed to TX. */
+	/* 0x2 is Reserved */
+	ETH_LPB_T2R_INT  = 0x3,  /*!< Internal loopback: TX data fed back to RX. */
+};
+
+/**
+ * @brief Auto-negotiation (NWay) enable/disable.
+ */
+enum eth_auto_nego {
+	ETH_NWAY_DISABLE   = 0,  /*!< Disable auto-negotiation; use forced mode. */
+	ETH_NWAY_ENABLE    = 1,  /*!< Enable auto-negotiation (NWay). */
+};
+
+/**
+ * @brief Ethernet flow control mode.
+ */
+enum eth_flow_ctrl_mode {
+	ETH_FLOW_OFF      = 0,  /*!< Flow control disabled. */
+	ETH_FLOW_TX_ONLY  = 1,  /*!< TX flow control only: send PAUSE frames. */
+	ETH_FLOW_RX_ONLY  = 2,  /*!< RX flow control only: respect received PAUSE frames. */
+	ETH_FLOW_FULL     = 3,  /*!< Full flow control: both TX and RX enabled. */
+};
+
+/**
+ * @brief Flow control force mode, used when auto-negotiation is disabled.
+ */
+/* Set this when NWay/Auto-Negotiation is disabled */
+enum eth_flow_force {
+	ETH_FLOW_AUTO     = 0,  /*!< Flow control from auto-negotiation result. */
+	ETH_FLOW_FORCE    = 1,  /*!< Force flow control settings regardless of NWay. */
+};
+
+/**
+ * @brief RX jumbo frame reception enable.
+ */
+enum eth_rx_jumbo_cfg {
+	ETH_RX_JUMBO_DISABLE = 0x0, /*!< Jumbo frame reception disabled. */
+	ETH_RX_JUMBO_ENABLE  = 0x1, /*!< Jumbo frame reception enabled (max 16384 bytes). */
+};
+/**
+ * @brief  VLAN Tag Type Definition for Transmit (Tx).
+ *         Controls BIT_TDSC_VLAN_TYPE (Bit 15).
+ */
+enum eth_vlan_type {
+	ETH_VLAN_TYPE_CTAG = 0, /*!< C-TAG: customer tag with TPID 0x8100. */
+	ETH_VLAN_TYPE_STAG = 1, /*!< S-TAG: service tag (QinQ) with configurable TPID. */
+};
+
+/**
+ * @brief  Rx VLAN Stripping Control.
+ *         Controls BIT_RXVLAN (Bit 2).
+ */
+enum eth_vlan_strip {
+	ETH_VLAN_STRIP_DISABLE = 0, /*!< VLAN tag preserved in received payload. */
+	ETH_VLAN_STRIP_ENABLE  = 1, /*!< VLAN tag stripped by hardware on reception. */
+};
+
+/**
+ * @brief  Defines Tx Descriptor VLAN action.
+ */
+enum eth_vlan_action {
+	ETH_VLAN_HDR_INTACT     = 0, /*!< No VLAN header modification. */
+	ETH_VLAN_HDR_INSERT     = 1, /*!< Insert VLAN tag into the frame. */
+	ETH_VLAN_HDR_REMOVE     = 2, /*!< Remove VLAN tag from the frame. */
+	ETH_VLAN_HDR_REMARK_VID = 3, /*!< Remark VLAN ID in the existing tag. */
+};
+
+/**
+ * @brief EEE Auto-Sleep Policies (Enter LPI Mode) enumeration.
+ *        These values map directly to ETH_EEE_CR1 register bits.
+ *        Multiple policies can be ORed together if supported by hardware logic.
+ */
+typedef enum {
+	ETH_EEE_SLEEP_LOW_TRAFFIC   = BIT_EEE_REQ_SET0,     /*!< Enter LPI based on low traffic rate (requires Threshold) */
+	ETH_EEE_SLEEP_QUEUE_EMPTY   = BIT_EEE_REQ_SET1,     /*!< Enter LPI immediately when TX queue is empty (Recommended) */
+	ETH_EEE_SLEEP_ON_PAUSE      = BIT_EEE_REQ_SET2,     /*!< Enter LPI when Flow Control Pause frame is received */
+
+	/* Internal mask for validation */
+	ETH_EEE_SLEEP_ALL_MASK      = (BIT_EEE_REQ_SET0 | BIT_EEE_REQ_SET1 | BIT_EEE_REQ_SET2) /*!< Mask of all sleep policy bits. */
+} ETH_EEE_SleepPolicy;
+
+/**
+ * @brief EEE Auto-Wake Policies (Exit LPI Mode) enumeration.
+ *        These values map directly to ETH_EEE_CR1 register bits.
+ *        Multiple policies can be ORed together.
+ */
+typedef enum {
+	ETH_EEE_WAKE_ANY_DATA       = BIT_EEE_WAKE_SET0,    /*!< Wake up on any new data in TX queue */
+	ETH_EEE_WAKE_HIGH_PRIO      = BIT_EEE_WAKE_SET1,    /*!< Wake up only on high priority data */
+
+	/* Internal mask for validation */
+	ETH_EEE_WAKE_ALL_MASK       = (BIT_EEE_WAKE_SET0 | BIT_EEE_WAKE_SET1) /*!< Mask of all wake policy bits. */
+} ETH_EEE_WakePolicy;
+
+
+/**
+ * @brief  ETH EEE (Energy Efficient Ethernet) Configuration Structure
+ */
+typedef struct {
+	/* --- 1. Global Enable --- */
+	u32 EnableTx;               /*!< TX LPI Enable: 1=Enable MAC to enter TX LPI, 0=Disable */
+	u32 EnableRx;               /*!< RX LPI Enable: 1=Enable MAC to respond to PHY LPI, 0=Disable */
+
+	/* --- 2. Protocol Timers (For 100M mode) --- */
+	u8  Tw_WakeTime;            /*!< Tw: Wake-up time (Unit: 1us). Must be >= PHY spec (Typ: 30us) */
+	u8  Tr_LpiInterval;         /*!< Tr: LPI refresh time (Unit: 1us). Minimum duration for LPI signal */
+	u8  Td_TxDelay;             /*!< Td: Decision delay (Unit: 8us). Idle time before entering LPI */
+	u8  Tp_PauseTime;           /*!< Tp: Pause time (Unit: 1us). Default: 10us */
+
+	/* --- 3. Decision Thresholds --- */
+	u16 TxTrafficThresh;        /*!< TX Traffic Threshold (Bytes).
+                                     Formula: Round[(10us * Rate)/8].
+                                     For 100Mbps: Set 0x7D (125 Bytes) */
+
+	/* --- 4. Policies (Using Enums) --- */
+	ETH_EEE_SleepPolicy SleepPolicy;   /*!< Auto-sleep policy selection. */
+	ETH_EEE_WakePolicy  WakePolicy;    /*!< Auto-wake policy selection. */
+
+} ETH_EEE_InitTypeDef;
+
+/**
+ * @brief  Defines the type of ethernet packet.
+ */
+enum eth_packet_type {
+	ETH_PKT_ETHERNET        = 0,  /*!< Pure Ethernet frame (non-IP). */
+	ETH_PKT_IPV4            = 1,  /*!< IPv4 packet. */
+	ETH_PKT_IPV4_PPTP       = 2,  /*!< IPv4 over PPTP. */
+	ETH_PKT_IPV4_ICMP       = 3,  /*!< IPv4 with ICMP payload. */
+	ETH_PKT_IPV4_IGMP       = 4,  /*!< IPv4 with IGMP payload. */
+	ETH_PKT_IPV4_TCP        = 5,  /*!< IPv4 with TCP payload. */
+	ETH_PKT_IPV4_UDP        = 6,  /*!< IPv4 with UDP payload. */
+	ETH_PKT_IPV6            = 7,  /*!< IPv6 packet. */
+	ETH_PKT_ICMPV6          = 8,  /*!< IPv6 with ICMPv6 payload. */
+	ETH_PKT_IPV6_TCP        = 9,  /*!< IPv6 with TCP payload. */
+	ETH_PKT_IPV6_UDP        = 10, /*!< IPv6 with UDP payload. */
+};
+
+/**
+ * @brief Ethernet packet reception filter mode.
+ */
+enum eth_packet_filter_mode {
+	/* --- Basic Operational Modes --- */
+	ETH_FILTER_DEFAULT_UNICAST = 0, /*!< Accept unicast (physical match) and broadcast. Standard mode for most applications. */
+	ETH_FILTER_WITH_MULTICAST,      /*!< Accept unicast, broadcast, and multicast. Required for IPv6, PTP, or video streaming. */
+	ETH_FILTER_STRICT_UNICAST,      /*!< Accept only packets matching this MAC address, ignoring broadcast. Used in strict security scenarios. */
+
+	/* --- Monitoring & Diagnostic Modes --- */
+	ETH_FILTER_PROMISCUOUS,         /*!< Accept all valid packets regardless of destination MAC. Used for packet sniffing or software bridging. */
+	ETH_FILTER_DIAGNOSTIC_ALL       /*!< Accept all packets including error/runt frames. For hardware debugging; WARNING: High CPU load. */
+};
+/**
+ * @brief Ethernet system-level hardware power and clock control targets.
+ */
+enum eth_sys_hw_ctrl_e {
+	ETH_SYS_HW_FEPHY_IP, /*!< FE PHY IP power control. */
+	ETH_SYS_HW_FEMAC_IP, /*!< FE MAC IP power control. */
+	ETH_SYS_HW_UABG_EN,  /*!< UABG analog block enable. */
+	ETH_SYS_HW_UAHV_EN,  /*!< UAHV analog block enable. */
+	ETH_SYS_HW_FEPHY_EN,  /*!< FE PHY enable. */
+	ETH_SYS_HW_LX_EN,    /*!< Lexra bus clock enable. */
+};
+
+/** @}
+  */
+
+/* ========================================================================== */
+/*                   6. Modern Driver Interface (MDIO)                        */
+/* ========================================================================== */
+
+/**
+ * @cond INTERNAL_HIDDEN
+ *
+ * These definitions are for internal driver implementation use only.
+ * Application code should use the inline helper functions defined below.
+ */
+struct eth_mdio_ops {
+	/**
+	 * @brief Read data from MDIO bus (Clause 22).
+	 *
+	 * @note Renamed from 'read' to 'mdio_read' to avoid conflicts with LwIP macros.
+	 *
+	 * @param bus       Pointer to the MDIO bus instance.
+	 * @param phy_addr  PHY address (0-31).
+	 * @param reg_addr  Register address (0-31).
+	 * @param data      Pointer to store the read value.
+	 *
+	 * @return RTK_SUCCESS on success, negative RTK error code on failure.
+	 */
+	int (*mdio_read)(uint8_t phy_addr, uint8_t reg_addr, uint16_t *data);
+
+	/**
+	 * @brief Write data to MDIO bus (Clause 22).
+	 *
+	 * @note Renamed from 'write' to 'mdio_write' to avoid conflicts with LwIP macros.
+	 *
+	 * @param bus       Pointer to the MDIO bus instance.
+	 * @param phy_addr  PHY address (0-31).
+	 * @param reg_addr  Register address (0-31).
+	 * @param data      Data to write.
+	 *
+	 * @return RTK_SUCCESS on success, negative RTK error code on failure.
+	 */
+	int (*mdio_write)(uint8_t phy_addr, uint8_t reg_addr, uint16_t data);
+
+	/**
+	 * @brief Read data from MDIO bus using Clause 45 access.
+	 *
+	 * @param bus       Pointer to the MDIO bus instance.
+	 * @param phy_addr  PHY address (0-31).
+	 * @param dev_addr  MMD (MDIO Manageable Device) address (0-31).
+	 * @param reg_addr  Register address (16-bit).
+	 * @param data      Pointer to store the read value.
+	 *
+	 * @return RTK_SUCCESS on success, negative RTK error code on failure.
+	 */
+	int (*mdio_read_c45)(uint8_t phy_addr, uint8_t dev_addr, uint16_t reg_addr, uint16_t *data);
+
+	/**
+	 * @brief Write data to MDIO bus using Clause 45 access.
+	 *
+	 * @param bus       Pointer to the MDIO bus instance.
+	 * @param phy_addr  PHY address (0-31).
+	 * @param dev_addr  MMD (MDIO Manageable Device) address (0-31).
+	 * @param reg_addr  Register address (16-bit).
+	 * @param data      Data to write.
+	 *
+	 * @return RTK_SUCCESS on success, negative RTK error code on failure.
+	 */
+	int (*mdio_write_c45)(uint8_t phy_addr, uint8_t dev_addr, uint16_t reg_addr, uint16_t data);
+
+};
+/**
+ * @endcond INTERNAL_HIDDEN end
+ */
+
+/** @addtogroup ETHERNET_Exported_Types ETHERNET Exported Types
+  * @{
+  */
+
+/* ========================================================================== */
+/*                            PHY Driver Operations                           */
+/* ========================================================================== */
+
+/**
+ * @brief PHY Link Speed
+ */
+typedef enum {
+	PHY_SPEED_10M   = 10,   /*!< PHY link speed 10 Mbps. */
+	PHY_SPEED_100M  = 100,  /*!< PHY link speed 100 Mbps. */
+	PHY_SPEED_1000M = 1000  /*!< PHY link speed 1000 Mbps. */
+} phy_speed_t;
+
+/**
+ * @brief PHY Duplex Mode
+ */
+typedef enum {
+	PHY_DUPLEX_HALF = 0, /*!< PHY half-duplex mode. */
+	PHY_DUPLEX_FULL = 1  /*!< PHY full-duplex mode. */
+} phy_duplex_t;
+
+/**
+ * @brief PHY Clock Source (Platform Specific)
+ */
+typedef enum {
+	PHY_CLK_XTAL = 0,       /*!< Uses external crystal oscillator. */
+	PHY_CLK_OSC_25M,        /*!< Uses 25 MHz oscillator. */
+	PHY_CLK_OSC_50M,        /*!< Uses 50 MHz oscillator as RMII reference clock. */
+} phy_clock_source_t;
+
+/**
+ * @brief EEE (Energy Efficient Ethernet) Modes
+ */
+typedef enum {
+	PHY_EEE_DISABLE = 0,    /*!< EEE disabled. */
+	PHY_EEE_ENABLE_AN,      /*!< Enable EEE via auto-negotiation. */
+	PHY_EEE_ENABLE_LPI,     /*!< Enable LPI (low power idle) signaling only. */
+} phy_eee_mode_t;
+
+/**
+ * @brief PHY Link Configuration (For forcing mode)
+ */
+typedef struct {
+	bool autoneg_en;        /**< true: Auto-Negotiation, false: Fixed Mode */
+	phy_speed_t speed;      /**< Speed (valid only if autoneg_en == false) */
+	phy_duplex_t duplex;    /**< Duplex (valid only if autoneg_en == false) */
+	bool advertise_100m;    /**< Advertise 100M ability */
+	bool advertise_10m;     /**< Advertise 10M ability */
+	bool advertise_pause;   /**< Advertise Pause frame capability */
+	bool advertise_asym_pause; /**< Advertise Asymmetric Pause capability */
+} phy_link_config_t;
+
+/**
+ * @brief PHY Link Status
+ */
+typedef struct {
+	bool link_up;           /**< Link is Up */
+	phy_speed_t speed;      /**< Current Speed */
+	phy_duplex_t duplex;    /**< Current Duplex */
+	bool pause_tx;          /**< Flow Control: TX Pause enabled */
+	bool pause_rx;          /**< Flow Control: RX Pause enabled */
+} phy_link_state_t;
+
+/**
+ * @brief Link State Change Callback
+ * @param dev Pointer to the PHY device
+ * @param state Current link state
+ * @param user_data User provided data
+ */
+typedef void (*phy_link_cb_t)(struct eth_phy_dev *dev, phy_link_state_t state, void *user_data);
+
+/**
+ * @brief PHY Driver Operation Table (VTable)
+ */
+struct eth_phy_ops {
+	/**
+	 * @brief Initialize the PHY (Check ID, basic setup)
+	 */
+	int (*init)(struct eth_phy_dev *dev);
+
+	/**
+	 * @brief Perform Software Reset (Register reset)
+	 */
+	int (*reset)(struct eth_phy_dev *dev);
+
+	/**
+	 * @brief Configure Link Parameters (Speed, Duplex, Auto-Neg, Pause)
+	 */
+	int (*cfg_link)(struct eth_phy_dev *dev, const phy_link_config_t *cfg);
+
+	/**
+	 * @brief Get Current Link Status
+	 */
+	int (*get_link)(struct eth_phy_dev *dev, phy_link_state_t *state);
+
+	/**
+	 * @brief Restart Auto-Negotiation
+	 */
+	int (*autoneg_restart)(struct eth_phy_dev *dev);
+
+	/**
+	 * @brief Configure reference clock(REF_CLK) direction
+	 */
+	int (*cfg_refclock)(struct eth_phy_dev *dev, enum eth_refclk_dir dir);
+
+	/**
+	 * @brief Configure EEE (Energy Efficient Ethernet)
+	 */
+	int (*cfg_eee)(struct eth_phy_dev *dev, uint32_t new_state);
+
+	/**
+	 * @brief Get PHY EEE Capabilities
+	 */
+	int (*get_eee_cap)(struct eth_phy_dev *dev, phy_eee_capability_t *cap);
+
+	/**
+	 * @brief Enable/Disable Loopback Mode
+	 */
+	int (*set_loopback)(struct eth_phy_dev *dev, bool enable);
+
+	/**
+	 * @brief Register Link State Callback
+	 */
+	int (*set_link_callback)(struct eth_phy_dev *dev, phy_link_cb_t cb, void *user_data);
+};
+
+/**
+ * @brief PHY Device Instance
+ */
+struct eth_phy_dev {
+	const struct eth_mdio_ops *bus; /**< Associated MDIO Bus */
+	const struct eth_phy_ops *ops;  /**< Driver operations */
+	phy_link_config_t link_cfg;     /**< Current Link Configuration */
+	uint8_t addr;                   /**< PHY Address (0-31) */
+
+	/* Internal State for Callback management */
+	phy_link_cb_t link_cb;       /**< Registered link state change callback, NULL if not set. */
+	void *cb_user_data;          /**< User-supplied context pointer passed to link_cb. */
+};
+
+/* ========================================================================== */
+/*                       7. Main Initialization Structures                    */
+/* ========================================================================== */
+
+/* Callback types */
+/** @brief Function pointer type for the ETH event callback. */
+typedef void (*eth_callback_t)(u32 event, u32 data);
+/** @brief Function pointer type for the ETH task yield handler. */
+typedef void (*eth_task_yield)(void);
+
+/**
+ * @brief  ETH Init Structure.
+ *         Contains configuration for both MAC and PHY, plus runtime buffers.
+ */
+typedef struct {
+	struct eth_phy_dev  *phy_dev;  /*!< Pointer to the associated PHY device instance. */
+	/* MAC Core & Flow Control */
+	union eth_mac_config_u {
+		uint32_t Raw;              /*!< Raw 32-bit value for MAC configuration register. */
+		struct eth_mac_config_bits {
+			/* Basic Config */
+			uint32_t MacMode        : 1; /*!< Operating mode (see @ref eth_mode). */
+			uint32_t Loopback       : 2; /*!< Loopback mode (see @ref eth_loopback_mode). */
+			uint32_t IFGTime        : 3; /*!< Inter-frame gap setting (see @ref eth_ifg_time). */
+			uint32_t RefClkDir      : 1; /*!< Reference clock direction (see @ref eth_refclk_dir). */
+			uint32_t RefClkPhase    : 1; /*!< Reference clock sampling phase (see @ref eth_refclk_phase). */
+			uint32_t RxJumbo        : 1; /*!< Jumbo frame RX enable (see @ref eth_rx_jumbo_cfg). */
+			uint32_t PktFilterConfig: 3; /*!< Packet filter mode (see @ref eth_packet_filter_mode). */
+			/* Flow Control / Auto-Negotiation-NWay */
+			uint32_t AutoNego       : 1; /*!< Auto-negotiation enable (see @ref eth_auto_nego). */
+			uint32_t Speed          : 1; /*!< Forced link speed when AutoNego=0 (see @ref eth_speed). */
+			uint32_t Duplex         : 1; /*!< Forced duplex mode when AutoNego=0 (see @ref eth_duplex). */
+			uint32_t FlowCtrl       : 2; /*!< Flow control mode (see @ref eth_flow_ctrl_mode). */
+			uint32_t FlowForce      : 1; /*!< Force flow control settings (see @ref eth_flow_force). */
+			uint32_t EEEEnable      : 1; /*!< 1 = enable Energy Efficient Ethernet (EEE). */
+			uint32_t Reserved       : 13;/*!< Reserved. */
+		} Bits;                    /*!< Named bitfield access for MAC configuration. */
+	} MacConfig;                   /*!< MAC core and flow control configuration. */
+	/* VLAN Config */
+	union eth_vlan_config_u {
+		uint32_t Raw;              /*!< Raw 32-bit value for VLAN configuration register. */
+		struct eth_vlan_config_bits {
+			/* Hardware Action */
+			uint32_t RxStrip        : 1; /*!< RX VLAN tag stripping enable (see @ref eth_vlan_strip). */
+			uint32_t TxTagType      : 1; /*!< TX VLAN tag type: 0=C-TAG, 1=S-TAG (see @ref eth_vlan_type). */
+			uint32_t STagPID        : 16; /*!< S-TAG Protocol ID for QinQ frames (default 0x88A8). */
+			uint32_t Reserved       : 14; /*!< Reserved. */
+		} Bits;                    /*!< Named bitfield access for VLAN configuration. */
+	} VlanConfig;                  /*!< VLAN tag handling configuration. */
+	/* EEE Configuration --- */
+	ETH_EEE_InitTypeDef *EEE_Config; /*!< Pointer to EEE configuration structure, NULL to disable EEE. */
+	/* Packet Filter */
+	uint32_t PktFilter;            /*!< Additional packet filter control word. */
+	/* DMA Thresholds & Tuning */
+	uint8_t DMA_TxThreshold;       /*!< TX FIFO start-of-transmission threshold (see @ref eth_tx_threshold). */
+	uint8_t DMA_RxThreshold;       /*!< RX FIFO almost-full threshold (see @ref eth_rx_threshold). */
+	uint8_t DMA_TxTriggerLevel;    /*!< TX interrupt trigger packet count (see @ref eth_trigger_level). */
+	uint8_t DMA_RxTriggerLevel;    /*!< RX interrupt trigger packet count (see @ref eth_trigger_level). */
+	/* Hardware Resources */
+	uint16_t ETH_IntMask;          /*!< Interrupt mask, written to ETH_IMR. */
+	uint8_t  ETH_MacAddr[6];       /*!< Local MAC address (6 bytes). */
+
+	/* Descriptor */
+	uint8_t             *ETH_TxPktBuf;              /*!< Pointer to TX packet buffer memory. */
+	uint8_t             *ETH_RxPktBuf;              /*!< Pointer to RX packet buffer memory. */
+	volatile ETH_TxDescTypeDef   *ETH_TxDesc;       /*!< Pointer to TX descriptor ring. */
+	volatile ETH_RxDescTypeDef   *ETH_RxDesc;       /*!< Pointer to RX descriptor ring. */
+	uint16_t ETH_TxDescNum;                         /*!< Number of TX descriptors (1-4096). */
+	uint16_t ETH_RxDescNum;                         /*!< Number of RX descriptors (1-4096). */
+
+	uint16_t ETH_TxDescCurrentNum;       /*!< Index of the TX descriptor currently in use. */
+	uint16_t ETH_RxDescCurrentNum;       /*!< Index of the RX descriptor currently in use. */
+	uint16_t ETH_RxFrameStartDescIdx;    /*!< Descriptor index of the first segment of the current RX frame. */
+	u32     ETH_RxFrameLen;              /*!< Total length of the current received frame in bytes. */
+	u32     ETH_TxFrameLen;              /*!< Length of the last transmitted frame in bytes. */
+	u32     ETH_RxSegmentCount;          /*!< Number of descriptors used by the current received frame. */
+	u16     ETH_TxBufSize;               /*!< Size of each TX buffer in bytes. */
+	u16     ETH_RxBufSize;               /*!< Size of each RX buffer in bytes. */
+} ETH_InitTypeDef, *PETH_InitTypeDef;
+
+/**
+ * @brief  Ethernet packet metadata structure covering all TX/RX descriptor features.
+ * @note  Strictly 4-byte aligned to prevent compiler padding and optimize cache.
+ *        Currently only length and VLAN features are implemented in TX/RX functions.
+ */
+typedef struct {
+	/* --- Word 0 --- */
+	u32 pkt_len;         /*!< TX/RX: Packet length in bytes. */
+
+	/* --- Word 1 --- */
+	u8  tx_keep;         /*!< TX: 1 = skip switch lookup, transmit directly. */
+	u8  tx_blu;          /*!< TX: 1 = L2 bridging lookup only (when tx_keep=0). */
+	u8  tx_dislrn;       /*!< TX: 1 = disable source MAC address learning. */
+	u8  tx_lgsen;        /*!< TX: 1 = enable large send offload (TSO/LSO). */
+
+	/* --- Word 2 --- */
+	u16 tx_lgmss;        /*!< TX: Maximum segment size for large send offload. */
+	u8  csum_ip;         /*!< TX/RX: IP checksum offload control (TX) or error status (RX). */
+	u8  csum_l4;         /*!< TX/RX: L4 (TCP/UDP) checksum offload control (TX) or error status (RX). */
+
+	/* --- Word 3 --- */
+	u8  cpu_tag_en;      /*!< TX/RX: 1 = CPU tag present or to be inserted. */
+	u8  cputag_psel;     /*!< TX: CPU tag port selection. */
+	u8  cputag_pri;      /*!< TX: CPU tag priority value (0-7). */
+	u8  vlan_valid;      /*!< TX/RX: 1 = VLAN info in this descriptor is valid. */
+
+	/* --- Word 4 --- */
+	u16 vlan_tci;        /*!< TX/RX: VLAN tag control information (PCP, DEI, VID). */
+	u8  vlan_act;        /*!< TX: VLAN egress action (see @ref eth_vlan_action). */
+	u8  pppoe_valid;     /*!< TX/RX: 1 = PPPoE info in this descriptor is valid. */
+
+	/* --- Word 5 --- */
+	u8  pppoe_act;       /*!< TX: PPPoE egress action. */
+	u8  pppoe_idx;       /*!< TX: PPPoE session table index. */
+	u8  src_ext_port;    /*!< TX/RX: Source extension port number. */
+	u8  dst_port_mask;   /*!< TX/RX: Destination port mask for multicast/forwarding. */
+
+	/* --- Word 6 --- */
+	u8  strm_id;         /*!< TX/RX: PON stream ID. */
+	u8  rx_pkt_type;     /*!< RX: Received packet type (see @ref eth_packet_type). */
+	u8  rx_reason;       /*!< RX: Trap or drop reason code. */
+	u8  rx_int_prio;     /*!< RX: Internal priority assigned by the switch. */
+
+	/* --- Word 7 --- */
+	u8  rx_crc_err;      /*!< RX: 1 = CRC error detected in received frame. */
+	u8  reserved[3];     /*!< Padding for 4-byte alignment. */
+
+} __attribute__((aligned(4))) ETH_PktMetaDef;
+
+
+
+/**
+ * @brief Ethernet hardware loopback test control and status.
+ */
+struct ETH_LoopBackTest {
+	uint32_t DataPattern    : 8;  /*!< Test data pattern byte value. */
+	uint32_t DisableTxCRC   : 1;  /*!< 1 = disable CRC insertion on TX. */
+	uint32_t PktNumSel      : 2;  /*!< Packet count select: 0=100 packets, 1=1 packet, 2=5 packets. */
+	uint32_t PktLenSel      : 1;  /*!< Packet length select: 0=random, 1=64B fixed. */
+	uint32_t Status_Fail    : 1;  /*!< Test status: 1 = failure detected. */
+	uint32_t Status_Done    : 1;  /*!< Test status: 1 = test finished. */
+	uint32_t DataPatSel     : 1;  /*!< Data pattern source: 0=random, 1=fixed. */
+	uint32_t Enable         : 1;  /*!< 1 = enable loopback test function. */
+	uint32_t Reserved       : 16; /*!< Reserved. */
+};
+
+/** @}
+  */
+
+/* ========================================================================== */
+/*                       8. HAL Function Prototypes                           */
+/* ========================================================================== */
+
+/** @defgroup ETHERNET_Exported_Functions ETHERNET Exported Functions
+  * @{
+  */
+
+/* Initialization & Control */
+void Ethernet_StructInit(ETH_InitTypeDef *ETH_InitStruct, struct eth_phy_dev *PHY_Dev);
+int Ethernet_Init(ETH_InitTypeDef *ETH_InitStruct);
+void Ethernet_SetMacAddr(u8 *ETH_MacAddr);
+void Ethernet_SetRefclkDirec(u32 refclk_mode);
+void Ethernet_UseExtClk(u32 pin);
+int Ethernet_MacClkConfig(enum eth_mac_clk_src src, u32 ext_pin);
+void Ethernet_PhyClkConfig(u32 pin, enum eth_phy_clk clk);
+void Ethernet_AutoPolling(u32 opt);
+
+/* Interrupts */
+u16 Ethernet_GetPendingINT(void);
+void Ethernet_ClearINT(u16 status);
+
+/* DMA & Packet Handling */
+void Ethernet_SetDescAddr(ETH_InitTypeDef *ETH_InitStruct);
+u8 *Ethernet_GetTXPktInfo(ETH_InitTypeDef *ETH_InitStruct);
+void Ethernet_UpdateTXDESCAndSend(ETH_InitTypeDef *ETH_InitStruct, ETH_PktMetaDef *meta);
+u8 *Ethernet_GetRXPktInfo(ETH_InitTypeDef *ETH_InitStruct, ETH_PktMetaDef *meta);
+u32 Ethernet_SwapRXSegBuf(ETH_InitTypeDef *ETH_InitStruct, u32 seg, u32 new_buf, u32 *seg_len);
+void Ethernet_ReleaseRXDesc(ETH_InitTypeDef *ETH_InitStruct, u32 n);
+
+/* PHY / Link Helper */
+int Ethernet_ReadPhyReg(uint8_t phy_id, uint8_t reg_addr, uint16_t *data);
+int Ethernet_WritePhyReg(uint8_t phy_id, uint8_t reg_addr, uint16_t data);
+u32 Ethernet_GetLinkStatus(void);
+void Ethernet_GetSpeedDuplex(u32 *speed, u32 *duplex);
 /**
   * @}
   */
 
-/**
-  \brief  Defines MDIO Wait Time(us)
-*/
-#define MDIO_WAIT_TIME (64)
-
-/**
-  \brief  Defines the FEPHY register address
-*/
-enum fephy_reg_addr {
-	FEPHY_REG_ADDR_0        = 0,
-	FEPHY_REG_ADDR_1        = 1,
-	FEPHY_REG_ADDR_2        = 2,
-	FEPHY_REG_ADDR_3        = 3,
-	FEPHY_REG_ADDR_4        = 4,
-	FEPHY_REG_ADDR_5        = 5,
-	FEPHY_REG_ADDR_6        = 6,
-	FEPHY_REG_ADDR_7        = 7,
-	FEPHY_REG_ADDR_8        = 8,
-	FEPHY_REG_ADDR_9        = 9,
-	FEPHY_REG_ADDR_10       = 10,
-	FEPHY_REG_ADDR_11       = 11,
-	FEPHY_REG_ADDR_12       = 12,
-	FEPHY_REG_ADDR_13       = 13,
-	FEPHY_REG_ADDR_14       = 14,
-	FEPHY_REG_ADDR_15       = 15,
-	FEPHY_REG_ADDR_16       = 16,
-	FEPHY_REG_ADDR_17       = 17,
-	FEPHY_REG_ADDR_18       = 18,
-	FEPHY_REG_ADDR_19       = 19,
-	FEPHY_REG_ADDR_20       = 20,
-	FEPHY_REG_ADDR_21       = 21,
-	FEPHY_REG_ADDR_22       = 22,
-	FEPHY_REG_ADDR_23       = 23,
-	FEPHY_REG_ADDR_24       = 24,
-	FEPHY_REG_ADDR_25       = 25,
-	FEPHY_REG_ADDR_26       = 26,
-	FEPHY_REG_ADDR_27       = 27,
-	FEPHY_REG_ADDR_28       = 28,
-	FEPHY_REG_ADDR_29       = 29,
-	FEPHY_REG_ADDR_30       = 30,
-	FEPHY_REG_ADDR_31       = 31,
-};
-
-/**
-  \brief  Defines Ethernet interrupt event.
-*/
-enum  eth_int_event_e {
-	EthTxDone       = 0,
-	EthRxDone       = 1,
-	EthLinkUp       = 2,
-	EthLinkDown     = 3,
-	EthRx_RDU       = 4,
-};
-
-/**
-  \brief  Defines the InterFrameGap time.
-*/
-enum  eth_ifg_time_e {
-	eth_ifg_time_0     = 0,
-	eth_ifg_time_1     = 1,
-	eth_ifg_time_2     = 2,
-	eth_ifg_time_3     = 3,  // 9.6 us for 10 Mbps, 960 ns for 100 Mbps
-	eth_ifg_time_4     = 4,
-	eth_ifg_time_5     = 5,
-	eth_ifg_time_6     = 6,
-	eth_ifg_time_7     = 7,
-};
-
-/**
-  \brief  Defines the type of loopback function.
-*/
-enum  eth_lbk_fun_e {
-	eth_normal_op       = 0,
-	eth_r2t_lbk         = 1,
-	eth_t2r_lbk         = 3,
-};
-
-/**
-  \brief  Defines the link speed.
-*/
-enum  eth_link_speed_e {
-	eth_speed_100       = 0,
-	eth_speed_10        = 1,
-};
-
-/**
-  \brief  Defines the link status.
-*/
-enum  eth_link_status_e {
-	eth_link_up         = 0,
-	eth_link_down       = 1,
-};
-
-/**
-  \brief  Defines the duplex mode.
-*/
-enum  eth_duplex_mode_e {
-	eth_half_duplex     = 0,
-	eth_full_duplex     = 1,
-};
-
-/**
-  \brief  Defines the n-way status.
-*/
-enum  eth_nway_status_e {
-	eth_nway_incompleted    = 0,
-	eth_nway_completed      = 1,
-};
-
-/**
-  \brief  Defines the operation for PHY's register.
-*/
-enum  eth_phy_reg_op_e {
-	eth_phy_reg_read    = 0,
-	eth_phy_reg_write   = 1,
-};
-
-/**
-  \brief  Defines Tx VLAN action.
-*/
-enum  eth_vlan_action_e {
-	eth_vlan_hdr_intact     = 0,
-	eth_vlan_hdr_insert     = 1,
-	eth_vlan_hdr_remove     = 2,
-	eth_vlan_hdr_remark_vid = 3,
-};
-
-/**
-  \brief  Defines the type of ethernet packet.
-*/
-enum  eth_packet_type_e {
-	eth_pkt_ethernet        = 0,
-	eth_pkt_ipv4            = 1,
-	eth_pkt_ipv4_pptp       = 2,
-	eth_pkt_ipv4_icmp       = 3,
-	eth_pkt_ipv4_igmp       = 4,
-	eth_pkt_ipv4_tcp        = 5,
-	eth_pkt_ipv4_udp        = 6,
-	eth_pkt_ipv6            = 7,
-	eth_pkt_icmpv6          = 8,
-	eth_pkt_ipv6_tcp        = 9,
-	eth_pkt_ipv6_udp        = 10,
-};
-
-enum  eth_sys_hw_ctrl_e {
-	eth_sys_hw_fephy_ip,
-	eth_sys_hw_femac_ip,
-	eth_sys_hw_uabg_en,
-	eth_sys_hw_uahv_en,
-	eth_sys_hw_fephy_en,
-	eth_sys_hw_lx_en,
-};
-
-
-/**
-  \brief  Ethernet callback function for interrupt event.
-*/
-typedef void (*eth_callback_t)(u32 event, u32 data);
-/**
-  \brief  Callback function to make OS do a context-switch while waiting.
-*/
-typedef void (*eth_task_yield)(void);
-
-
-/**
-  \brief  The structure of Tx descriptor.
-*/
-typedef struct {
-	uint32_t dw1;    // offset 0
-	uint32_t addr;   // offset 4
-	uint32_t dw2;    // offset 8
-	uint32_t dw3;    // offset 12
-	uint32_t dw4;    // offset 16
-} ETH_TxDescTypeDef;
-
-/**
-  \brief  The structure of Rx descriptor.
-*/
-typedef struct {
-	uint32_t dw1;    // offset 0
-	uint32_t addr;   // offset 4
-	uint32_t dw2;    // offset 8
-	uint32_t dw3;   // offset 12
-} ETH_RxDescTypeDef;
-
-
-enum eth_refclk_phase {
-	ETH_SAMPLED_ON_RISING_EDGE = 0x00,
-	ETH_SAMPLED_ON_FALLING_EDGE = 0x01,/*Falling edge is not a common usage*/
-};
-
-enum eth_refclk_on {
-	ETH_REFCLK_OFF = 0x00,
-	ETH_REFCLK_ON = 0x01,
-};
-
-enum eth_phy_lpb {
-	ETH_PHY_NORMAL_MODE = 0x0,
-	ETH_PHY_LOOPBACK_MODE = 0x1,
-};
-
-enum eth_mac_lpb {
-	ETH_NORMAL_MODE = 0,
-	ETH_LOOPBACK_R2T_MODE = 1,
-	ETH_LOOPBACK_T2R_MODE = 3,
-};
-
-
-enum eth_ifg_time {
-	ETH_IFG_0 = 0,
-	ETH_IFG_1 = 1,
-	ETH_IFG_2 = 2,
-	ETH_IFG_3 = 3,// 9.6 us for 10 Mbps, 960 ns for 100 Mbps
-	ETH_IFG_4 = 4,
-	ETH_IFG_5 = 5,
-	ETH_IFG_6 = 6,
-	ETH_IFG_7 = 7,
-};
-
-enum eth_rx_jumbo_cfg {
-	ETH_RX_JUMBO_DISABLE = 0x0,
-	ETH_RX_JUMBO_ENABLE = 0x1,
-};
-
-enum eth_tx_threshold {
-	ETH_TX_THRESHOLD_128B = 0,
-	ETH_TX_THRESHOLD_256B = 1,
-	ETH_TX_THRESHOLD_512B = 2,
-	ETH_TX_THRESHOLD_1024B = 3,
-};
-
-enum eth_rx_threshold {
-	ETH_RX_THRESHOLD_1024B = 0,
-	ETH_RX_THRESHOLD_128B = 1,
-	ETH_RX_THRESHOLD_256B = 2,
-	ETH_RX_THRESHOLD_512B = 3,
-};
-
-enum eth_trigger_level {
-	ETH_TRIGGER_LEVEL_1_PKT = 0,
-	ETH_TRIGGER_LEVEL_4_PKTS = 1,
-	ETH_TRIGGER_LEVEL_8_PKTS = 2,
-	ETH_TRIGGER_LEVEL_12_PKTS = 3,
-	ETH_TRIGGER_LEVEL_16_PKTS = 4,
-	ETH_TRIGGER_LEVEL_20_PKTS = 5,
-	ETH_TRIGGER_LEVEL_24_PKTS = 6,
-	ETH_TRIGGER_LEVEL_28_PKTS = 7,
-};
-
-//RTL8201FR TX Setup time
-enum eth_phy_tx_setup {
-	ETH_PHY_TX_SETUP_TIME_6NS = 0x6,
-	ETH_PHY_TX_SETUP_TIME_8NS = 0x5,
-	ETH_PHY_TX_SETUP_TIME_10NS = 0x4, //default 10ns_0x1111
-	ETH_PHY_TX_SETUP_TIME_12NS = 0x3,
-	ETH_PHY_TX_SETUP_TIME_14NS = 0x2,
-	ETH_PHY_TX_SETUP_TIME_16NS = 0x1,
-	ETH_PHY_TX_SETUP_TIME_18NS = 0x0,
-};
-
-//RTL8201FR RX Setup time
-enum eth_phy_rx_setup {
-	ETH_PHY_RX_SETUP_TIME_8NS = 0x8,
-	ETH_PHY_RX_SETUP_TIME_10NS = 0x9, //default 10ns_0x1111
-	ETH_PHY_RX_SETUP_TIME_12NS = 0x6,
-	ETH_PHY_RX_SETUP_TIME_14NS = 0x7,
-	ETH_PHY_RX_SETUP_TIME_16NS = 0x4,
-	ETH_PHY_RX_SETUP_TIME_18NS = 0x5,
-};
-
-
-
-/**
- * \brief       ETH init structure definition.
- *
- * \ingroup     ETH_Exported_Types
- */
-typedef struct {
-	enum eth_phy_type 		ETH_Phy_Type;
-	enum eth_mode 			ETH_Phy_mode;
-	enum eth_refclk_phase 	ETH_RefClkPhase;
-	enum eth_refclk_on 		ETH_RefClkDirec;
-	enum eth_mac_lpb 		ETH_Mac_LoopBackMode;
-	enum eth_phy_lpb 		ETH_Phy_LooPBackMode;
-	enum eth_ifg_time 		ETH_IFGTime;
-	enum eth_rx_jumbo_cfg 	ETH_RxJumbo;
-	enum eth_tx_threshold 	ETH_TxThreshold;
-	enum eth_rx_threshold 	ETH_RxThreshold;
-	enum eth_trigger_level 	ETH_TxTriggerLevel;
-	enum eth_trigger_level 	ETH_RxTriggerLevel;
-	enum eth_phy_tx_setup	ETH_PhyTxSetupTime;
-	enum eth_phy_rx_setup 	ETH_PhyRxSetupTime;
-	u8 		ETH_MacAddr[6];
-	u32 	ETH_RCR; //offset 0x44 RCR ReceiveConfigReg
-	u8 		ETH_TxDescNum;
-	u8 		ETH_RxDescNum;
-	u32 	ETH_IntMaskAndStatus;
-	ETH_TxDescTypeDef *ETH_TxDesc;
-	ETH_RxDescTypeDef *ETH_RxDesc;
-	u8 *ETH_TxPktBuf;
-	u8 *ETH_RxPktBuf;
-	u8 		ETH_TxDescCurrentNum;
-	u8 		ETH_RxDescCurrentNum;
-	u8 		ETH_RxFrameStartDescIdx;
-	u32 	ETH_RxFrameLen;
-	u32		ETH_TxFrameLen;
-	u32 	ETH_RxSegmentCount;
-	u16 	ETH_TxAllocBufSize;
-	u16 	ETH_RxAllocBufSize;
-	u16 	ETH_TxBufSize;
-	u16 	ETH_RxBufSize;
-	u32 	ETH_PHY_EEE_EN;
-	eth_callback_t callback;
-	eth_task_yield task_yield;
-} ETH_InitTypeDef, *PETH_InitTypeDef;
-
-/**
- * @addtogroup hs_hal_ethernet_rom_func ETHERNET HAL ROM APIs.
- * @ingroup hs_hal_ethernet
- * @{
- */
-u32 Ethernet_GetINT(void);
-u32 Ethernet_ClearINT(u32 INTrBit);
-u32 RMII_IRQHandler(ETH_InitTypeDef *ETH_InitStruct);
-void Ethernet_AutoPolling(u32 opt);
-void Ethernet_ResetPHY(void);
-void Ethernet_SetDescAddr(ETH_InitTypeDef *ETH_InitStruct);
-void Ethernet_SetMacAddr(u8 *ETH_MacAddr);
-void Ethernet_StructInit(ETH_InitTypeDef *ETH_InitStruct);
-u32 Ethernet_init(ETH_InitTypeDef *ETH_InitStruct);
-int Ethernet_ReadPhyReg(uint8_t phy_id, uint8_t reg_addr, uint16_t *data);
-int Ethernet_WritePhyReg(uint8_t phy_id, uint8_t reg_addr, uint16_t data);
-u32 Ethernet_GetLinkStatus(void);
-void Ethernet_SetRefclkDirec(u32 refclk_mode);
-void Ethernet_OutputClk2Phy(u32 pin);
-void Ethernet_UseExtClk(u32 pin);
-u8 *Ethernet_GetRXPktInfo(ETH_InitTypeDef *ETH_InitStruct, u32 *rx_len);
-void Ethernet_UpdateRXDESC(ETH_InitTypeDef *ETH_InitStruct);
-u8 *Ethernet_GetTXPktInfo(ETH_InitTypeDef *ETH_InitStruct);
-void Ethernet_UpdateTXDESCAndSend(ETH_InitTypeDef *ETH_InitStruct, u32 size);
-
-extern void ethernet_mii_init(void);
-extern int link_is_up;
-
-//#define  ENABLE_EEE_FUNCTION
-
-#define  PHY_TYPE_SELECT RTL_8721F
+#ifdef __cplusplus
+}
+#endif
 
 /* MANUAL_GEN_END */
 

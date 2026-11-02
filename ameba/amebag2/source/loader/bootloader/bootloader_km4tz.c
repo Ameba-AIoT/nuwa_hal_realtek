@@ -120,7 +120,9 @@ int BOOT_PSRAM_Init(void)
 
 	/* psram calibration */
 	if ((SYSCFG_CHIPType_Get() == CHIP_TYPE_ASIC_POSTSIM) || (SYSCFG_CHIPType_Get() == CHIP_TYPE_FPGA)) {
-		PSRAM_calibration();
+		if (PSRAM_calibration() == FALSE) {
+			RTK_LOGE(TAG, "PSRAM calibration fail\n");
+		}
 	}
 
 	return RTK_SUCCESS;
@@ -132,6 +134,10 @@ void BOOT_SCBConfig_HP(void)
 	SCB->SHCSR |= SCB_SHCSR_SECUREFAULTENA_Msk | SCB_SHCSR_USGFAULTENA_Msk | SCB_SHCSR_BUSFAULTENA_Msk | SCB_SHCSR_MEMFAULTENA_Msk;
 
 	SCB_NS->SHCSR |= SCB_SHCSR_USGFAULTENA_Msk | SCB_SHCSR_BUSFAULTENA_Msk | SCB_SHCSR_MEMFAULTENA_Msk;
+
+	/* Enable divide-by-zero fault for both S and NS worlds */
+	SCB->CCR |= SCB_CCR_DIV_0_TRP_Msk;
+	SCB_NS->CCR |= SCB_CCR_DIV_0_TRP_Msk;
 
 	/* Enable all access to FPU */
 	SCB->CPACR |= 0x00f00000;
@@ -167,7 +173,7 @@ u32 BOOT_LoadImages(void)
 void BOOT_ReasonSet(void)
 {
 	u32 temp = HAL_READ32(SYSTEM_CTRL_BASE, REG_AON_BOOT_REASON_HW);
-	u32 BOOT_REASON_MASK = (AON_BIT_RSTF_THM < 1) - 1;
+	u32 BOOT_REASON_MASK = (AON_BIT_RSTF_THM << 1) - 1;
 
 	/*Clear the wake up reason*/
 	HAL_WRITE32(SYSTEM_CTRL_BASE, REG_AON_BOOT_REASON_HW, temp);
@@ -262,6 +268,9 @@ __weak void BOOT_WakeFromPG(void)
 		goto exit;
 	}
 
+	/* Enable Secure/Usage/Mem/Bus/DivByZero Fault again, they are lost in PG */
+	BOOT_SCBConfig_HP();
+
 	/* Set non-secure main stack (MSP_NS) */
 	__TZ_set_MSP_NS(MSP_RAM_HP_NS);
 
@@ -354,7 +363,10 @@ __weak void BOOT_Image1(void)
 
 	_memset((void *)__image1_bss_start__, 0, (__image1_bss_end__ - __image1_bss_start__));
 
-#ifdef CONFIG_WHC_INTF_SDIO
+	/* Enable FPU and Secure/Usage/Mem/Bus/DivByZero Fault */
+	BOOT_SCBConfig_HP();
+
+#ifdef CONFIG_WHC_INTF_SPDIO
 	Boot_SDIO_Pinmux_init();
 #endif
 
@@ -372,10 +384,6 @@ __weak void BOOT_Image1(void)
 		_memset(RRAM_DEV, 0, sizeof(RRAM_TypeDef));
 		RRAM_DEV->MAGIC_NUMBER = 0x6969A5A5;
 	}
-
-	/* Enable divide-by-zero fault for both S and NS worlds */
-	SCB->CCR    |= SCB_CCR_DIV_0_TRP_Msk;
-	SCB_NS->CCR |= SCB_CCR_DIV_0_TRP_Msk;
 
 	BOOT_VerCheck();
 
@@ -402,13 +410,12 @@ __weak void BOOT_Image1(void)
 		LDO_MemSetInSleep(MLDO_SLEEP);
 	}
 
-	u32 Temp = SYSCFG_OTP_BOOTSEL();
-	if ((Temp == BOOT_FROM_FLASH) || (Temp == BOOT_FROM_FLASH1)) {
-		BOOT_Data_Flash_Init();
+#ifndef CONFIG_WHC_DEV_HCI_BOOT
+	BOOT_Data_Flash_Init();
 
-		flash_highspeed_setup();
-		BOOT_LoadImages();
-	}
+	flash_highspeed_setup();
+	BOOT_LoadImages();
+#endif
 
 	/* it will switch shell control to NP, disable loguart interrupt to avoid loguart irq not assigned in non-secure world.
 	 it should switch before BOOT_RAM_TZCfg to avoid crash when loguart intr occur but it has been set to ns intr. */
@@ -429,18 +436,12 @@ __weak void BOOT_Image1(void)
 	BOOT_Enable_NP();
 #else
 	BOOT_Share_Cache_To_TCM();
-	Temp = SYSCFG_OTP_BOOTSEL();
-	if ((Temp != BOOT_FROM_FLASH) && (Temp != BOOT_FROM_FLASH1)) {
-		Boot_Fullmac_LoadIMGAll();
-	}
+	Boot_Fullmac_LoadIMGAll();
 #endif
 
 	// vector_table = (u32 *)Image2EntryFun->VectorNS;
 	// vector_table[1] = (u32)Image2EntryFun->RamStartFun;
 	SCB_NS->VTOR = (u32)Image2EntryFun->VectorNS;
-
-	/* Enable FPU and Secure/Usage/Mem/Bus Fault */
-	BOOT_SCBConfig_HP();
 
 	/* Set non-secure main stack (MSP_NS) */
 	__TZ_set_MSP_NS(MSP_RAM_HP_NS);

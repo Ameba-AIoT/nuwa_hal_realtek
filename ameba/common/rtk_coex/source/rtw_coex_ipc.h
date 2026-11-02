@@ -66,6 +66,13 @@ static inline void coex_ipc_entry(void)
 #if defined(CONFIG_COEXIST_DEV) && (!defined(CONFIG_WHC_NONE))
 	coex_ipc_dev_init();
 #endif
+#elif defined(CONFIG_BT_SDN) // SDN@NS + COEX@TZ
+#if defined(CONFIG_COEXIST_HOST) && defined(CONFIG_SDN_DEV)
+	coex_ipc_host_init();
+#endif
+#if defined(CONFIG_COEXIST_DEV) && (!defined(CONFIG_SDN_DEV))
+	coex_ipc_dev_init();
+#endif
 #endif
 
 #if !defined(CONFIG_PLATFORM_ZEPHYR)
@@ -77,7 +84,6 @@ static inline void coex_ipc_entry(void)
 #if defined(CONFIG_COEXIST_DEV)
 	extern struct extchip_para_t g_extchip_para;
 	extern void rtk_coex_extc_set_enable(bool enable);
-	//RTK_LOGS(NOTAG, RTK_LOG_ALWAYS, "[COEX][Dev] Ext paras init.\r\n");
 	coex_extc_paras_config(&g_extchip_para, true);
 	rtk_coex_extc_set_enable(true);
 #endif
@@ -87,7 +93,6 @@ static inline void coex_ipc_entry(void)
 #if defined(CONFIG_WHC_INTF_IPC)
 #if defined(CONFIG_COEXIST_HOST)
 	extern struct extchip_para_t g_extchip_para_ap;
-	//RTK_LOGS(NOTAG, RTK_LOG_ALWAYS, "[COEX][Host] Ext paras init.\r\n");
 #if defined(CONFIG_COEX_EXT_CHIP_SUPPORT)
 	coex_extc_paras_config(&g_extchip_para_ap, true);
 #else
@@ -96,7 +101,6 @@ static inline void coex_ipc_entry(void)
 #endif
 #if defined(CONFIG_COEXIST_DEV)
 	// #1. case ap/np: whole bin@np, get paras start np from ap later
-	//RTK_LOGS(NOTAG, RTK_LOG_ALWAYS, "[COEX][Dev][Zephyr] Ext paras init.\r\n");
 	extern void rtk_coex_extc_set_enable(bool enable);
 #if defined(CONFIG_WHC_NONE)
 	// #2. case singlecore: ext-paras init start from np

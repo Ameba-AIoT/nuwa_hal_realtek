@@ -6,6 +6,21 @@
 
 #include "ameba_soc.h"
 
+/** @addtogroup Ameba_Periph_Driver
+  * @{
+  */
+
+/** @defgroup SPDIO SPDIO
+  *
+  * @brief  SPDIO driver modules
+  * @{
+  */
+
+/* Exported functions --------------------------------------------------------*/
+/** @defgroup SPDIO_Exported_Functions SPDIO Exported Functions
+  * @{
+  */
+
 static const char *const TAG = "SPDIO";
 
 #define SDIO_INCR_RING_IDX(idx, range)   \
@@ -16,6 +31,13 @@ static const char *const TAG = "SPDIO";
         }                         \
     } while(0)
 
+/**
+  * @brief Initialize TX buffer descriptor handle array.
+  * @param g_TXBDHdl Pointer to the TX BD handle array to be initialized.
+  * @param SPDIO_TXBDAddr Pointer to the TX BD buffer, must be 4-byte aligned.
+  * @param spdio_dev_rx_buf Pointer to the pre-allocated device receive buffer array.
+  * @param host_tx_bd_num Number of TX buffer descriptors.
+  */
 void SDIO_TxBdHdl_Init(SPDIO_TX_BD_HANDLE *g_TXBDHdl, SPDIO_TX_BD *SPDIO_TXBDAddr, struct spdio_buf_t *spdio_dev_rx_buf, u16 host_tx_bd_num)
 {
 	SPDIO_TX_BD_HANDLE *pTxBdHdl;
@@ -28,32 +50,41 @@ void SDIO_TxBdHdl_Init(SPDIO_TX_BD_HANDLE *g_TXBDHdl, SPDIO_TX_BD *SPDIO_TXBDAdd
 		pTxBdHdl->dev_rx_buf = &spdio_dev_rx_buf[i];
 		pTxBdHdl->pTXBD->Address = spdio_dev_rx_buf[i].buf_addr;
 		assert_param(spdio_dev_rx_buf[i].buf_addr != 0);
-		assert_param(spdio_dev_rx_buf[i].buf_addr % SPDIO_DMA_ALIGN_4 == 0);
+		/* Avoid DCacheInvalid affect other data */
+		assert_param(spdio_dev_rx_buf[i].buf_addr % CACHE_LINE_SIZE == 0);
 		DCache_CleanInvalidate(spdio_dev_rx_buf[i].buf_allocated, spdio_dev_rx_buf[i].size_allocated);
 
 		pTxBdHdl->isFree = TRUE;
-		RTK_LOGS(TAG, RTK_LOG_INFO, "TX_BD%d @ 0x%x 0x%x\n", i, pTxBdHdl, pTxBdHdl->pTXBD);
+		RTK_LOGS(TAG, RTK_LOG_DEBUG, "TX_BD%d @ 0x%x 0x%x\n", i, pTxBdHdl, pTxBdHdl->pTXBD);
 	}
 	DCache_Clean((u32)SPDIO_TXBDAddr, host_tx_bd_num * sizeof(SPDIO_TX_BD));
 }
 
-void SDIO_RxBdHdl_Init(SPDIO_RX_BD_HANDLE *g_RXBDHdl, SPDIO_RX_BD *SPDIO_RXBDAddr, INIC_RX_DESC *g_RXDESCAddr, u16 host_rx_bd_num)
+/**
+  * @brief Initialize RX buffer descriptor handle array.
+  * @param g_RXBDHdl Pointer to the RX BD handle array to be initialized.
+  * @param SPDIO_RXBDAddr Pointer to the RX BD buffer, must be 4-byte aligned.
+  * @param host_rx_bd_num Number of RX buffer descriptors.
+  */
+void SDIO_RxBdHdl_Init(SPDIO_RX_BD_HANDLE *g_RXBDHdl, SPDIO_RX_BD *SPDIO_RXBDAddr, u16 host_rx_bd_num)
 {
 	SPDIO_RX_BD_HANDLE *pRxBdHdl;
 	u32 i;
 
-	_memset(g_RXDESCAddr, 0, sizeof(INIC_RX_DESC) * host_rx_bd_num);
-
 	for (i = 0; i < host_rx_bd_num; i++) {
 		pRxBdHdl = &g_RXBDHdl[i];
 		pRxBdHdl->pRXBD = &SPDIO_RXBDAddr[i];
-		pRxBdHdl->pRXDESC = &g_RXDESCAddr[i];
 		pRxBdHdl->isFree = TRUE;
 		pRxBdHdl->isPktEnd = FALSE;
 	}
 	DCache_Clean((u32)SPDIO_RXBDAddr, host_rx_bd_num * sizeof(SPDIO_RX_BD));
 }
 
+/**
+  * @brief Handle SDIO interrupt status notification.
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @param IntStatus Interrupt status bits to be handled.
+  */
 void SPDIO_Notify_INT(SDIO_TypeDef *SDIO, u16 IntStatus)
 {
 	assert_param(IS_SDIO_DEVICE(SDIO));
@@ -106,6 +137,12 @@ void SPDIO_Notify_INT(SDIO_TypeDef *SDIO, u16 IntStatus)
 	}
 }
 
+/**
+  * @brief Recycle SDIO RX buffer descriptors after host DMA is done.
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @param pSPDIODev Pointer to SPDIO adapter structure.
+  * @param spdio_device_tx_done_cb Callback function called when RX BD is recycled.
+  */
 void SPDIO_Recycle_Rx_BD(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, spdio_device_tx_done_cb_ptr spdio_device_tx_done_cb)
 {
 	SPDIO_RX_BD_HANDLE *pRxBdHdl;
@@ -124,7 +161,6 @@ void SPDIO_Recycle_Rx_BD(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, spdio_dev
 			}
 			pRxBdHdl->isPktEnd = FALSE;
 			pRxBdHdl->isFree = TRUE;
-			_memset((void *)(pRxBdHdl->pRXDESC), 0, sizeof(INIC_RX_DESC));
 			_memset((void *)pRXBD, 0, sizeof(SPDIO_RX_BD));
 		} else {
 			RTK_LOGS(TAG, RTK_LOG_ERROR, "Recycle a Free RX_BD, RXBDRPtr=%d\n", pSPDIODev->RXBDRPtr);
@@ -140,16 +176,18 @@ void SPDIO_Recycle_Rx_BD(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, spdio_dev
 }
 
 /**
- * @brief Spdio write function.
- * @param obj Pointer to a initialized spdio_t structure.
- * @param pbuf Pointer to a spdio_buf_t structure which carries the payload.
- * @retval RTK_SUCCESS or RTK_FAIL.
- */
+  * @brief  Transmit data from device to host via SPDIO RX BD ring.
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @param pSPDIODev Pointer to SPDIO adapter structure.
+  * @param pbuf Pointer to a @ref spdio_buf_t structure which carries the payload.
+  * @return Operation result:
+  *         - TRUE: Success
+  *         - FALSE: Fail
+  */
 u8 SPDIO_DeviceTx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, struct spdio_buf_t *pbuf)
 {
 	SPDIO_RX_BD_HANDLE *pRxBdHdl;
 	SPDIO_RX_BD *pRXBD;
-	INIC_RX_DESC *pRxDesc;
 	u16 RxBdRdPtr = pSPDIODev->RXBDRPtr; // RX_BD read pointer
 	u16 pkt_size = pbuf->buf_size;
 	u16 pkt_offset = 0;
@@ -157,16 +195,11 @@ u8 SPDIO_DeviceTx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, struct spdio_buf
 
 	assert_param(IS_SDIO_DEVICE(SDIO));
 
-	/* check if RX_BD available */
-	if (SDIO_WIFI == SDIO) {
 #if defined(SDIO_RX_PKT_SIZE_OVER_16K) && SDIO_RX_PKT_SIZE_OVER_16K
-		needed_rxbd_num = ((pkt_size - 1) / SPDIO_MAX_RX_BD_BUF_SIZE) + SPDIO_MIN_RX_BD_SEND_PKT;
+	needed_rxbd_num = (SDIO_WIFI == SDIO) ? ((pkt_size - 1) / SPDIO_MAX_RX_BD_BUF_SIZE) + 1 : 1;
 #else
-		needed_rxbd_num = SPDIO_MIN_RX_BD_SEND_PKT;
+	needed_rxbd_num = 1;
 #endif
-	} else {
-		needed_rxbd_num = 0x1;
-	}
 
 	if (RxBdRdPtr == pSPDIODev->RXBDWPtr) {
 		/* Idle */
@@ -182,31 +215,6 @@ u8 SPDIO_DeviceTx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, struct spdio_buf
 		}
 	}
 
-	if (SDIO_WIFI == SDIO) {
-		/* a SDIO RX packet will use at least 2 RX_BD, the 1st one is for RX_Desc, other RX_BDs are for packet payload */
-		pRxBdHdl = pSPDIODev->pRXBDHdl + pSPDIODev->RXBDWPtr;
-		pRXBD = pRxBdHdl->pRXBD;
-		if (!pRxBdHdl->isFree) {
-			RTK_LOGS(TAG, RTK_LOG_ERROR, "Allocated a non-free RX_BD\n");
-			assert_param(FALSE);
-		}
-
-		pRxDesc = pRxBdHdl->pRXDESC;
-		pRxDesc->type = pbuf->type;
-		pRxDesc->pkt_len = pkt_size;
-		pRxDesc->offset = sizeof(INIC_RX_DESC);
-		DCache_CleanInvalidate((u32)pRxDesc, sizeof(INIC_RX_DESC));
-
-		pRxBdHdl->isFree = FALSE;
-		pRXBD->FS = 1;
-		pRXBD->LS = 0;
-		pRXBD->PhyAddr = (u32)pRxDesc;
-		pRXBD->BuffSize = sizeof(INIC_RX_DESC);
-		DCache_CleanInvalidate((u32)pRXBD, sizeof(SPDIO_RX_BD));
-		pRxBdHdl->isPktEnd = 0;
-		SDIO_INCR_RING_IDX(pSPDIODev->RXBDWPtr, pSPDIODev->host_rx_bd_num);
-	}
-
 	assert_param(pbuf->buf_addr % SPDIO_DMA_ALIGN_4 == 0);
 	DCache_CleanInvalidate((u32)pbuf->buf_addr, pbuf->buf_size);
 	/* Take RX_BD to transmit packet payload */
@@ -215,10 +223,11 @@ u8 SPDIO_DeviceTx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, struct spdio_buf
 		pRXBD = pRxBdHdl->pRXBD;
 		pRxBdHdl->isFree = FALSE;
 
-		if (SDIO_WIFI == SDIO) {
-			pRXBD->FS = 0;
-		} else {
+		/* first BD of the packet carries FS=1 (no separate RX_Desc BD) */
+		if (pkt_offset == 0) {
 			pRXBD->FS = 1;
+		} else {
+			pRXBD->FS = 0;
 		}
 
 		pRXBD->PhyAddr = (u32)((u8 *)pbuf->buf_addr + pkt_offset);
@@ -254,13 +263,15 @@ u8 SPDIO_DeviceTx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, struct spdio_buf
 	return TRUE;
 }
 
+/// @cond
 /**
- * @brief Handle the SDIO FIFO data ready interrupt, including
- * 		- Send those data to target driver via callback func, like WLan.
- * 		- Allocate a buffer for the TX BD
- * @param pSPDIODev Pointer to a SDIO device data structure.
- * @return None
- */
+  * @brief Handle the SDIO FIFO data ready interrupt, including
+  *         - Send those data to target driver via callback func, like WLan.
+  *         - Allocate a buffer for the TX BD
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @param pSPDIODev Pointer to SPDIO adapter structure.
+  * @param spdio_device_rx_done_cb Callback function called when device receives data.
+  */
 void SPDIO_TxBd_DataReady_DeviceRx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev, spdio_device_rx_done_cb_ptr spdio_device_rx_done_cb)
 {
 	SPDIO_TX_BD_HANDLE *pTxBdHdl;
@@ -292,7 +303,7 @@ void SPDIO_TxBd_DataReady_DeviceRx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev,
 			RTK_LOGS(TAG, RTK_LOG_DEBUG, "SPDIO_DeviceRx: PktSz=%d Offset=%d\n", pTxDesc->txpktsize, pTxDesc->offset);
 
 			if ((pTxDesc->txpktsize + pTxDesc->offset) <= pSPDIODev->device_rx_bufsz) {
-				// use the callback function to fordward this packet to target(WLan) driver
+				// use the callback function to forward this packet to target(WLan) driver
 				RxDataAddr = pTXBD->Address + pTxDesc->offset;
 				DCache_Invalidate(RxDataAddr, pTxDesc->txpktsize);
 				ret = spdio_device_rx_done_cb(pSPDIODev, pTxBdHdl->dev_rx_buf, (u8 *)(RxDataAddr), pTxDesc->txpktsize, pTxDesc->type);
@@ -333,7 +344,7 @@ void SPDIO_TxBd_DataReady_DeviceRx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev,
 		}
 
 		if (RTK_SUCCESS != ret) {
-			// may be is caused by TX queue is full, so we skip it and try again later
+			// May be caused by a full TX queue; skip and retry later.
 			RTK_LOGS(TAG, RTK_LOG_DEBUG, "SDIO_TX Force Break: TXBDWP=0x%x TXBDRP=0x%x\n", TxBDWPtr, pSPDIODev->TXBDRPtr);
 			break; // break the while loop
 		} else {
@@ -345,6 +356,11 @@ void SPDIO_TxBd_DataReady_DeviceRx(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev,
 	}
 }
 
+/**
+  * @brief Initialize SPDIO device, including configuring BD rings and enabling interrupts.
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @param pSPDIODev Pointer to SPDIO adapter structure.
+  */
 void SPDIO_Device_Init(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev)
 {
 	SDIO_InitTypeDef SDIO_InitStruct;
@@ -383,10 +399,10 @@ void SPDIO_Device_Init(SDIO_TypeDef *SDIO, PSPDIO_ADAPTER pSPDIODev)
 }
 
 /**
- * @brief Free SDIO device, including freeing TX FIFO buffer.
- * @return None
- * @note This function should be called in a task.
- */
+  * @brief Free SDIO device, including freeing TX FIFO buffer.
+  * @param SDIO SDIO device, refer to IS_SDIO_DEVICE() for valid values.
+  * @note This function should be called in a task.
+  */
 void SPDIO_Device_DeInit(SDIO_TypeDef *SDIO)
 {
 	assert_param(IS_SDIO_DEVICE(SDIO));
@@ -394,6 +410,16 @@ void SPDIO_Device_DeInit(SDIO_TypeDef *SDIO)
 	SDIO_INTConfig(SDIO, 0xffff, DISABLE);
 	SDIO_INTClearAll(SDIO);
 
-	// Reset SDIO DMA
+	/* step1: abort rx request */
+	SDIO_AbortRxReq(SDIO);
+	/* step2: reset SDIO DMA */
 	SDIO_DMA_Reset(SDIO);
+	/* step3: disable fen & cke */
+	RCC_PeriphClockCmd(APBPeriph_SDD, APBPeriph_SDD_CLOCK, DISABLE);
 }
+/// @endcond
+/** @} */
+
+/** @} */
+
+/** @} */

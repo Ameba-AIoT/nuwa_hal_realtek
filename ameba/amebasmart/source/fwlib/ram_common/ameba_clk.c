@@ -443,10 +443,12 @@ void CLK_SWITCH_XTAL(u32 State)
 }
 
 /**
- * @brief  Check whether the APB peripheral's clock has been enabled or not
- * @param  APBPeriph_Clock_in: specifies the APB peripheral to check.
- * @retval TRUE if clock is enabled, FALSE otherwise
- */
+  * @brief  Check whether the APB peripheral's clock has been enabled or not.
+  * @param  APBPeriph_Clock_in: specifies the APB peripheral to check.
+  *		This parameter can be one of @ref APBPeriph_UART0_CLOCK, APBPeriph_ATIM_CLOCK and etc.
+  * @retval TRUE: The APB peripheral's clock has been enabled
+  * 		FALSE: The APB peripheral's clock has not been enabled
+  */
 u32 RCC_PeriphClockEnableChk(u32 APBPeriph_Clock_in)
 {
 	u32 CkeRegVal, CkeBitMask;
@@ -483,4 +485,3 @@ u32 RCC_PeriphClockEnableChk(u32 APBPeriph_Clock_in)
 	 */
 	return ((CkeRegVal & CkeBitMask) == CkeBitMask) ? TRUE : FALSE;
 }
-

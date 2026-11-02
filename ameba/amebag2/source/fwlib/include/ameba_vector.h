@@ -46,6 +46,11 @@
 /** @defgroup IRQ_Exported_Types IRQ Exported Types
   * @{
   */
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef void (*HAL_VECTOR_FUN)(void);
 typedef u32(*IRQ_FUN)(void *Data);
 typedef u32(*Fault_Patch)(uint32_t *MSP, uint32_t lr, uint32_t fault_id);
@@ -57,12 +62,8 @@ typedef u32(*Fault_Patch)(uint32_t *MSP, uint32_t lr, uint32_t fault_id);
 /** @defgroup IRQ_Exported_Functions IRQ Exported Functions
   * @{
   */
-#ifndef irq_enable
-extern _LONG_CALL_ void irq_enable(IRQn_Type   IrqNum);
-#endif
-#ifndef irq_disable
-extern _LONG_CALL_ void irq_disable(IRQn_Type   IrqNum);
-#endif
+extern _LONG_CALL_ void (irq_enable)(IRQn_Type IrqNum);
+extern _LONG_CALL_ void (irq_disable)(IRQn_Type IrqNum);
 extern _LONG_CALL_ void irq_set_priority(IRQn_Type irqn, uint32_t priority);
 extern _LONG_CALL_ uint32_t irq_get_priority(IRQn_Type irqn);
 extern _LONG_CALL_ void irq_set_pending(IRQn_Type irqn);
@@ -70,7 +71,8 @@ extern _LONG_CALL_ uint32_t irq_get_pending(IRQn_Type irqn);
 extern _LONG_CALL_ void irq_clear_pending(IRQn_Type irqn);
 extern _LONG_CALL_ bool irq_register(IRQ_FUN IrqFun, IRQn_Type IrqNum, u32 Data, u32 Priority);
 extern _LONG_CALL_ bool irq_unregister(IRQn_Type IrqNum);
-extern _LONG_CALL_ bool FaultPatch_register(Fault_Patch PatchFun);
+extern _LONG_CALL_ bool PreFaultPatch_register(Fault_Patch PatchFun);
+extern _LONG_CALL_ bool PostFaultPatch_register(Fault_Patch PatchFun);
 extern _LONG_CALL_ void SVCall_irqfunc_set(void (*pfunc)(void));
 extern _LONG_CALL_ void *SVCall_irqfunc_get(void);
 extern _LONG_CALL_ void PendSV_irqfunc_set(void (*pfunc)(void));
@@ -96,4 +98,8 @@ extern IRQ_FUN UserIrqFunTable[];
 extern u32 UserIrqDataTable[];
 extern HAL_VECTOR_FUN  RomVectorTable[];
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif //_AMEBA_VECTOR_H_

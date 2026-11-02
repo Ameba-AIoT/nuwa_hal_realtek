@@ -101,11 +101,20 @@
 #include "ameba_pmctimer.h"
 #include "ameba_thermal.h"
 #include "ameba_nandflash.h"
+#include "ameba_gspi.h"
 
 #include "ameba_rcc.h"
 #include "ameba_usrcfg.h"
 #include "rom/log.h"
 #include "rom/sscanf_minimal.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* APP image pattern, can't be modified */
+#define APP_IMAGE_PATTERN_1 	0x35393138U
+#define APP_IMAGE_PATTERN_2 	0x31313738U
 
 #define IMAGE_HEADER_LEN		0x20
 typedef struct {
@@ -117,6 +126,19 @@ typedef struct {
 	u32 boot_index;
 	u32 reserved[3];
 } IMAGE_HEADER;
+
+/* cert and manifest common header typedef */
+typedef struct {
+	u8 Pattern[8];
+	u8 Rsvd1[8];
+	u8 Ver;
+	u8 ImgID;
+	u8 AuthAlg;
+	u8 HashAlg;
+	u16 MajorKeyVer;
+	u16 MinorKeyVer;
+} AuthHeader_TypeDef;
+
 
 typedef enum  _HAL_Status {
 	HAL_OK            = 0x00,
@@ -149,5 +171,9 @@ __NO_RETURN void io_assert_failed(char *function, uint32_t line);
 #else
 #define assert_param(expr) ((void)0)
 #endif /* USE_FULL_ASSERT */
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif //_HAL_AMEBA_H_

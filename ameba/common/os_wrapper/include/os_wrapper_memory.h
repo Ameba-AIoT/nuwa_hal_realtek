@@ -7,6 +7,23 @@
 #ifndef __OS_WRAPPER_MEMORY_H__
 #define __OS_WRAPPER_MEMORY_H__
 
+
+/**
+ * @brief  Define memory alignment settings. This macro will be checked during compilation to ensure
+ * that it is consistent with the configuration of the operating system.
+ */
+#if (defined CONFIG_AMEBASMART)
+#if (defined CONFIG_ARM_CORE_CM4) || (defined CONFIG_ARM_CORE_CA32)
+#define RTOS_MEM_BYTE_ALIGNMENT 64
+#else
+#define RTOS_MEM_BYTE_ALIGNMENT 32
+#endif
+#else
+#ifndef RTOS_MEM_BYTE_ALIGNMENT
+#define RTOS_MEM_BYTE_ALIGNMENT 32
+#endif
+#endif
+
 /**
  * @brief  Initialize dynamic memory pool
  */
@@ -38,8 +55,7 @@ void *rtos_mem_zmalloc(uint32_t size);
 void *rtos_mem_calloc(uint32_t elementNum, uint32_t elementSize);
 
 /**
- * @brief  Reuse or extend memory previously allocated by the malloc(), calloc(), and realloc()
- * functions
+ * @brief  Reuse or extend memory previously allocated by the malloc(), calloc(), and realloc() functions
  * @note   The return buffer size/address is cacheline size aligned
  * @param  pbuf: Pointer containing the address
  * @param  size: The number of bytes of memory to be newly allocated.
@@ -72,15 +88,18 @@ uint32_t rtos_mem_get_minimum_ever_free_heap_size(void);
  TYPE_ALL, can malloc heap after 0x00;
 */
 typedef enum {
-	TYPE_TCM  = 0,
+	TYPE_TCM = 0,
 	TYPE_SRAM,
 	TYPE_DRAM,
 	TYPE_ALL
 } MALLOC_TYPES;
 
 void *rtos_heap_types_malloc(uint32_t size, MALLOC_TYPES type);
+
 void *rtos_heap_types_zmalloc(uint32_t size, MALLOC_TYPES type);
+
 void *rtos_heap_types_calloc(uint32_t elementNum, uint32_t elementSize, MALLOC_TYPES type);
+
 void *rtos_heap_types_realloc(void *pbuf, uint32_t size, MALLOC_TYPES type);
 
 #endif

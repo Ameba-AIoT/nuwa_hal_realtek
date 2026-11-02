@@ -7,14 +7,18 @@
 #ifndef _AMEBA_IPC_API_H
 #define _AMEBA_IPC_API_H
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 /** @addtogroup Ameba_Periph_Driver
   * @{
   */
 
-/** @defgroup IPC
+/** @defgroup IPC IPC
   * @brief IPC driver modules
-* @{
-*/
+  * @{
+  */
 /* Exported types --------------------------------------------------------*/
 /** @addtogroup IPC_Exported_Types IPC Exported Types
   * @{
@@ -23,10 +27,10 @@
   * @brief IPC Message Definition
  */
 typedef struct ipc_msg_struct {
-	u32 msg_type;
-	u32 msg;
-	u32 msg_len;
-	u32 rsvd;
+	u32 msg_type; /*!< Message type identifier. */
+	u32 msg;      /*!< Message payload or address. */
+	u32 msg_len;  /*!< Length of the message payload. */
+	u32 rsvd;     /*!< Reserved. */
 } IPC_MSG_STRUCT, *PIPC_MSG_STRUCT, ipc_msg_struct_t;
 /**
   * @}
@@ -36,14 +40,14 @@ typedef struct ipc_msg_struct {
 /** @defgroup IPC_Exported_Constants IPC Exported Constants
   * @{
   */
-/** @defgroup IPC_RETURN_VALUE
+/** @defgroup IPC_RETURN_VALUE IPC Return Value
   * @{
   */
-#define IPC_SEMA_TIMEOUT 3
-#define IPC_REQ_TIMEOUT  2
-#define IPC_SEND_SUCCESS 0
-#define IPC_SEND_TIMEOUT 1
-#define IPC_SEMA_MAX_DELAY			0xFFFFFFFF
+#define IPC_SEMA_TIMEOUT 3 /*!< IPC semaphore timeout error code. */
+#define IPC_REQ_TIMEOUT  2 /*!< IPC request timeout error code. */
+#define IPC_SEND_SUCCESS 0 /*!< IPC message sent successfully. */
+#define IPC_SEND_TIMEOUT 1 /*!< IPC send timeout error code. */
+#define IPC_SEMA_MAX_DELAY 0x10000 /*!< IPC semaphore maximum delay in ms (65536ms). */
 
 /**
   * @}
@@ -52,16 +56,26 @@ typedef struct ipc_msg_struct {
   * @}
   */
 
-/** @} */
 
-/** @} */
 
 /* Exported functions --------------------------------------------------------*/
-
+/** @defgroup IPC_Exported_Functions IPC Exported Functions
+  * @{
+  */
 void IPC_TXHandler(void *Data, u32 IrqStatus, u32 ChanNum);
 void ipc_table_init(IPC_TypeDef *IPCx);
-u32 ipc_send_message(u32 IPC_Dir, u8 IPC_ChNum, PIPC_MSG_STRUCT IPC_Msg);
-PIPC_MSG_STRUCT ipc_get_message(u32 IPC_Dir, u8 IPC_ChNum);
+u32 ipc_send_message(IPC_Direction_Mode IPC_Dir, u8 IPC_ChNum, PIPC_MSG_STRUCT IPC_Msg);
+PIPC_MSG_STRUCT ipc_get_message(IPC_Direction_Mode IPC_Dir, u8 IPC_ChNum);
+/** @} */
+
+/** @} */
+
+/** @} */
+
 extern IPC_IRQ_FUN IPC_IrqHandler[32];
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -580,8 +580,6 @@ typedef struct {
 
 #define CA32_FIP_MAX_SIZE				(0x00200000)  /* 2MB */
 
-/* Pure integer constants -- kept outside the __ASSEMBLER__ block above (unlike
- * LS_SRAM_ADDR_START/END) so linker scripts can use them directly. */
 #define HS_SRAM_S_ADDR_START		0x30000000 /* rom used, can not change */
 #define HS_SRAM_S_ADDR_END			0x30FFFFFF /* rom used, can not change */
 #define HS_BOOT_ADDR_START			(HS_SRAM_S_ADDR_START +  0x00003000)	/* rom used, can not change */

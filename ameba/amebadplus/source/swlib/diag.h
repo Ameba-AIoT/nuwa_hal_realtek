@@ -11,12 +11,17 @@
 #include "basic_types.h"
 #include <stdarg.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 u32 DiagPrintf(const char *fmt, ...);
 u32 DiagPrintfD(const char *fmt, ...);
 int DiagVprintf(const char *fmt, va_list ap);
 int DiagVSprintf(char *buf, const char *fmt, va_list ap);
 u32 DiagSPrintf(u8 *buf, const char *fmt, ...);
 int DiagSnPrintf(char *buf, size_t size, const char *fmt, ...);
+int DiagVSNprintf(char *buf, size_t maxlen, const char *fmt, va_list ap);
 u32 DiagPrintfNano(const char *fmt, ...);
 int DiagVprintfNano(const char *fmt, va_list args);
 
@@ -182,5 +187,8 @@ extern u32 ConfigDebug[];
 extern u32 ConfigDebugClose;
 extern u32 ConfigDebug[];
 
+#ifdef __cplusplus
+}
+#endif
 
 #endif //_DIAG_H_

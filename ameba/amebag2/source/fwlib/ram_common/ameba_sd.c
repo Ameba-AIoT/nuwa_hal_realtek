@@ -1884,8 +1884,10 @@ SD_RESULT SD_Erase(SD_HdlTypeDef *hsd, u32 BlockStartAdd, u32 BlockEndAdd)
 	}
 }
 
+/// @cond
 /**
  * @brief  SD Host interrupt handler.
+ * @param  pData Pointer to SD handle.
  * @return 0.
  */
 u32 SD_IRQHandler(void *pData)
@@ -1969,6 +1971,7 @@ u32 SD_IRQHandler(void *pData)
 
 	return 0;
 }
+/// @endcond
 
 /**
  * @brief  Return card identification information stored in the CID register.

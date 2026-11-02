@@ -7,13 +7,14 @@ set(LIB_PATH ${ZEPHYR_CURRENT_MODULE_DIR}/zephyr/blobs/ameba/${CONFIG_SOC_SERIES
 zephyr_link_libraries_ifdef(CONFIG_MCUBOOT ${LIB_PATH}/lib_bootloader.a)
 
 zephyr_link_libraries_ifdef(CONFIG_WIFI_AMEBA
-  ${LIB_PATH}/lib_wifi_whc_ap.a
+  ${LIB_PATH}/lib_wifi_whc_ipc_host.a
   ${LIB_PATH}/lib_wifi_api.a
   ${LIB_PATH}/lib_rtw_event.a
   ${LIB_PATH}/lib_wpa_lite.a
   ${LIB_PATH}/lib_wifi_com_sec.a
   ${LIB_PATH}/lib_coex_api.a
   ${LIB_PATH}/lib_wifi_rtk_app.a
+  ${LIB_PATH}/lib_whc_ap.a
 )
 
 zephyr_link_libraries_ifdef(CONFIG_REALTEK_AMEBA_ZEPHYR_USB

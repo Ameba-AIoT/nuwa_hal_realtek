@@ -7,7 +7,7 @@
 #ifndef __OS_WRAPPER_TIMER_H__
 #define __OS_WRAPPER_TIMER_H__
 
-#define RTOS_TIMER_MAX_DELAY 0xFFFFFFFFUL
+#define RTOS_TIMER_MAX_DELAY    				0xFFFFFFFFUL
 
 /**
  * @brief  timer handle type
@@ -16,51 +16,46 @@ typedef void *rtos_timer_t;
 
 /**
  * @brief  Static memory allocation implementation of rtos_timer_create
- * @param  pp_handle: The handle itself is a pointer, and the pp_handle means a pointer to
- *                    the handle.
+ * @param  pp_handle: The handle itself is a pointer, and the pp_handle means a pointer to the handle.
  * @param  p_timer_name: A descriptive name for the timer.
- * @param  timer_id: An identifier that is assigned to the timer being created. Typically this
- *                   would be used in the timer callback function to identify which timer expired
- *                   when the same callback function is assigned to more than one timer.
+ * @param  timer_id: An identifier that is assigned to the timer being created. Typically this would be used in
+ *                   the timer callback function to identify which timer expired when the same callback function is
+ *                   assigned to more than one timer.
  * @param  interval_ms: The timer period in milliseconds.
  * @param  reload: Used to set the timer as a periodic or one-shot timer.
  * @param  p_timer_callback: The function to call when the timer expires.
  * @retval The status is RTK_SUCCESS or RTK_FAIL
  */
 int rtos_timer_create_static(rtos_timer_t *pp_handle, const char *p_timer_name, uint32_t timer_id,
-							 uint32_t interval_ms, uint8_t reload,
-							 void (*p_timer_callback)(void *));
+							 uint32_t interval_ms, uint8_t reload, void (*p_timer_callback)(void *));
 
 /**
  * @brief  Static memory allocation implementation of rtos_timer_delete
  * @param  p_handle: The handle of the timer being deleted.
- * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state to
- *                  wait for the delete command to be successfully sent to the timer command queue.
+ * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state
+ *                  to wait for the delete command to be successfully sent to the timer command queue.
  * @retval The status is RTK_SUCCESS or RTK_FAIL
  */
 int rtos_timer_delete_static(rtos_timer_t p_handle, uint32_t wait_ms);
 
 /**
- * @brief  Create a new software timer instance. This allocates the storage required by the new
- *         timer, initializes the new timers internal state, and returns a handle by which the new
- *         timer can be referenced.
+ * @brief  Create a new software timer instance. This allocates the storage required by the new timer,
+ *         initializes the new timers internal state, and returns a handle by which the new timer can be referenced.
  * @note   Usage example:
  * Create:
  *          rtos_timer_t timer_handle;
- *          rtos_timer_create(&timer_handle, "timer_test", timer_id, delay_ms, is_reload,
- *                            timer_cb_function);
+ *          rtos_timer_create(&timer_handle, "timer_test", timer_id, delay_ms, is_reload, timer_cb_function);
  * Start:
  *          rtos_timer_start(timer_handle, wait_ms);
  * Stop:
  *          rtos_timer_stop(timer_handle, wait_ms);
  * Delete:
  *          rtos_timer_delete(timer_handle, wait_ms);
- * @param  pp_handle: The handle itself is a pointer, and the pp_handle means a pointer to
- *                    the handle.
+ * @param  pp_handle: The handle itself is a pointer, and the pp_handle means a pointer to the handle.
  * @param  p_timer_name: A descriptive name for the timer.
- * @param  timer_id: An identifier that is assigned to the timer being created. Typically this
- *                   would be used in the timer callback function to identify which timer expired
- *                   when the same callback function is assigned to more than one timer.
+ * @param  timer_id: An identifier that is assigned to the timer being created. Typically this would be used in
+ *                   the timer callback function to identify which timer expired when the same callback function is
+ *                   assigned to more than one timer.
  * @param  interval_ms: The timer period in milliseconds.
  * @param  reload: Used to set the timer as a periodic or one-shot timer.
  * @param  p_timer_callback: The function to call when the timer expires.
@@ -72,8 +67,8 @@ int rtos_timer_create(rtos_timer_t *pp_handle, const char *p_timer_name, uint32_
 /**
  * @brief  Delete a timer that was previously created using a call to rtos_timer_create.
  * @param  p_handle: The handle of the timer being deleted.
- * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state to
- *                  wait for the delete command to be successfully sent to the timer command queue.
+ * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state
+ *                  to wait for the delete command to be successfully sent to the timer command queue.
  * @retval The status is RTK_SUCCESS or RTK_FAIL
  */
 int rtos_timer_delete(rtos_timer_t p_handle, uint32_t wait_ms);
@@ -81,8 +76,8 @@ int rtos_timer_delete(rtos_timer_t p_handle, uint32_t wait_ms);
 /**
  * @brief  Start a timer that was previously created using a call to rtos_timer_create.
  * @param  p_handle: The handle of the created timer
- * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state to
- *                  wait for the start command to be successfully sent to the timer command queue.
+ * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state
+ *                  to wait for the start command to be successfully sent to the timer command queue.
  * @retval The status is RTK_SUCCESS or RTK_FAIL
  */
 int rtos_timer_start(rtos_timer_t p_handle, uint32_t wait_ms);
@@ -97,12 +92,11 @@ int rtos_timer_start(rtos_timer_t p_handle, uint32_t wait_ms);
 int rtos_timer_stop(rtos_timer_t p_handle, uint32_t wait_ms);
 
 /**
- * @brief  changes the period of a timer that was previously created using a call
- *         to rtos_timer_create.
+ * @brief  changes the period of a timer that was previously created using a call to rtos_timer_create.
  * @param  p_handle: The handle of the created timer
- * @param  interval_ms: The new period for the timer.
- * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state to
- *                  wait for the change command to be successfully sent to the timer command queue.
+ * @param  interval_ms: The new period for xTimer.
+ * @param  wait_ms: Specifies the time that the calling task should be held in the Blocked state
+ *                  to wait for the change command to be successfully sent to the timer command queue.
  * @retval The status is RTK_SUCCESS or RTK_FAIL
  */
 int rtos_timer_change_period(rtos_timer_t p_handle, uint32_t interval_ms, uint32_t wait_ms);
@@ -140,6 +134,9 @@ uint32_t rtos_timer_get_id(rtos_timer_t p_handle);
  * @note   This function can be called from both task and interrupt context.
  *         When called from ISR context, the wait_ms parameter is ignored.
  */
-int rtos_timer_pend_function_call(void (*p_func)(void *, uint32_t), void *pv_p1, uint32_t ul_p2, uint32_t wait_ms);
+int rtos_timer_pend_function_call(void (*p_func)(void *, uint32_t),
+								  void *pv_parameter1,
+								  uint32_t ul_parameter2,
+								  uint32_t wait_ms);
 
 #endif

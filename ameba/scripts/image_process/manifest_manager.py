@@ -730,6 +730,19 @@ class ManifestManager(ABC):
             ret = self.sboot.gen_signature(basic_manifest_part.AuthAlg, private_key, basic_manifest_part.SBPubKey, basic_manifest_part, sizeof(Manifest_TypeDef) - SIGN_MAX_LEN, basic_manifest_part.Signature)
             if ret != 0:
                 return Error(ErrorType.UNKNOWN_ERROR, f"self.sboot gen signature failed: {ret}")
+        elif image_type in [ImageType.IMAGE2, ImageType.APP_ALL]:
+            # Always populate the image hash (plain SHA-256) even when secure boot
+            # is disabled, so a boot stage that checks it can reject a flash-corrupted
+            # image. IMAGE2(app) is validated by the bootloader on every SoC that
+            # adopts the always-on hash (SDK misc_tools b654e41). IMAGE1 is left
+            # alone: a production mask ROM would misbehave on a non-0xFF IMG1
+            # HashAlg when secure boot is off.
+            self.sboot.IsHMAC = 0
+            if self.sboot.gen_hash_id(basic_manifest_part, "sha256") != 0:
+                return Error(ErrorType.UNKNOWN_ERROR, "self.sboot gen hash id failed")
+            ret = self.sboot.gen_image_hash(input_file, basic_manifest_part.ImgHash)
+            if ret != 0:
+                return Error(ErrorType.UNKNOWN_ERROR, f"self.sboot gen image hash failed: {ret}")
 
         # Handle PQC fields for extended manifest
         if use_extended_manifest:
@@ -890,6 +903,8 @@ class ManifestManager(ABC):
             sboot.ed25519_genkey(key_info)
         else:
             curve = sboot.get_supported_curve(auth_alg_id)
+            if curve == -1:
+                return Error(ErrorType.UNKNOWN_ERROR, f"Fail to create keypair for {algorithm}: unsupported algorithm")
             sboot.ecdsa_genkey(curve, key_info)
 
         with open(output_file, 'w') as f:

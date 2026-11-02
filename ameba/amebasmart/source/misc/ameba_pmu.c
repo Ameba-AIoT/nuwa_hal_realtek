@@ -6,14 +6,13 @@
 
 #include "platform_autoconf.h"
 #include "ameba_soc.h"
-#include "os_wrapper.h"
 #include "os_wrapper_specific.h"
 
 
 static uint32_t wakelock     = DEFAULT_WAKELOCK;
 static uint32_t sleepwakelock_timeout     = 0;
 uint32_t system_can_yield = 1; /* default is can */
-static uint32_t sleep_type = SLEEP_PG; /* 0 is power gate, 1 is clock gate */
+static uint8_t sleep_type = SLEEP_PG; /* 0 is power gate, 1 is clock gate */
 SLEEP_ParamDef sleep_param ALIGNMTO(32); /* cacheline aligned for lp & np */
 
 static uint32_t deepwakelock     = DEFAULT_DEEP_WAKELOCK;
@@ -29,7 +28,7 @@ static uint32_t timer_max_sleep_time = PMU_SLEEP_FOREVER;
 volatile uint32_t cpuhp_flag[configNUM_CORES];
 #endif
 
-/* ++++++++ FreeRTOS macro implementation ++++++++ */
+/* ++++++++ wakelock and sleep hook implementation ++++++++ */
 
 /* psm dd hook info */
 PSM_DD_HOOK_INFO gPsmDdHookInfo[PMU_MAX];
@@ -297,7 +296,7 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 	*tick_before_sleep = SYSTIMER_TickGet();
 	sysactive_timeout_flag = 1;
 
-	/* some function call like xTaskGetTickCount may cause IRQ ON, */
+	/* some function call may cause IRQ ON, */
 	/* so we close IRQ again here to avoid sys irq when enter or exit sleep */
 	//__asm volatile( "cpsid i" );
 
@@ -314,19 +313,23 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 }
 #endif
 
-/* -------- FreeRTOS macro implementation -------- */
+/* -------- wakelock implementation -------- */
 
 void pmu_acquire_wakelock(uint32_t nDeviceId)
 {
 	uint32_t PrevStatus = irq_disable_save();
+
 	wakelock |= BIT(nDeviceId);
+
 	irq_enable_restore(PrevStatus);
 }
 
 void pmu_release_wakelock(uint32_t nDeviceId)
 {
 	uint32_t PrevStatus = irq_disable_save();
+
 	wakelock &= ~BIT(nDeviceId);
+
 	irq_enable_restore(PrevStatus);
 }
 

@@ -1,12 +1,9 @@
-/*
- * Copyright (c) 2026 Realtek Corporation
- *
- * SPDX-License-Identifier: Apache-2.0
- */
 
 /**
  *******************************************************************************
- * Copyright(c) 2025, Realtek Semiconductor Corporation. All rights reserved.
+ * Copyright (c) 2026 Realtek Corporation
+ *
+ * SPDX-License-Identifier: Apache-2.0
  *******************************************************************************
  * @file amebasmart_bt_fw_asic_rom_patch_20250220_150538_0x0D1F_3B0A_git_438599b6.bin
  * @date 2025-02-20 15:05

@@ -22,8 +22,8 @@ u8 WB_WR_INIT_LATENCY_SPEC[8] = {
 	WB_WR_INIT_LATENCY_5CLK,
 	WB_WR_INIT_LATENCY_6CLK,
 	WB_WR_INIT_LATENCY_7CLK,
-	0, //NULL,
-	0, //NULL,
+	0, //NULL
+	0, //NULL
 	WB_WR_INIT_LATENCY_10CLK
 };
 
@@ -134,7 +134,7 @@ void ChipInfo_InitPsramInfoFromMemInfo(const MCM_MemTypeDef *meminfo, PSRAMINFO_
 	}
 	rram->PSRAM_TYPE = info->Psram_Vendor;
 	rram->PSRAM_DQ = info->Psram_DQ16;
-	RTK_LOGI(TAG, "rram->PSRAM_TYPE  = 0x%x\n", rram->PSRAM_TYPE);
+	RTK_LOGD(TAG, "rram->PSRAM_TYPE  = 0x%x\n", rram->PSRAM_TYPE);
 }
 
 /**
@@ -145,6 +145,7 @@ void ChipInfo_InitPsramInfoFromMemInfo(const MCM_MemTypeDef *meminfo, PSRAMINFO_
 void PSRAM_CLK_Update(void)
 {
 	u32 PsramClk = 0;
+	u32 psram_actual_end;
 
 	MCM_MemTypeDef meminfo = ChipInfo_MCMInfo();
 	ChipInfo_InitPsramInfoFromMemInfo(&meminfo, &PsramInfo);
@@ -238,10 +239,16 @@ void PSRAM_CLK_Update(void)
 		}
 	}
 
-	RTK_LOGI(TAG, "PSRAM Control: CLK=%-8lu Hz | DQ Width=%-2d bits | Density=0x%08X Bytes \n", \
-			 PsramClk, \
+	RTK_LOGI(TAG, "PSRAM CLK: %ldMHz, DQ%ld, Size: %ldMB\n", \
+			 PsramClk / 1000000, \
 			 PsramInfo.Psram_DQ16 == MCM_PSRAM_DQ16 ? 16 : 8, \
-			 PsramInfo.Psram_Size);
+			 PsramInfo.Psram_Size / 1024 / 1024);
+
+	psram_actual_end = PSRAM_BASE + PsramInfo.Psram_Size;
+	if ((u32)__non_secure_psram_end__ != psram_actual_end) {
+		RTK_LOGW(TAG, "PSRAM_END mismatch: layout=0x%08x, actual=0x%08x, please update ameba_layout.ld\n",
+				 (u32)__non_secure_psram_end__, psram_actual_end);
+	}
 }
 
 
@@ -293,15 +300,13 @@ void PSRAM_PHY_Init(PSPHY_InitTypeDef *PSPHY_InitStruct)
 	PSPHY_TypeDef *psram_phy = PSRAMPHY_DEV;
 
 	//0x04
-	psram_phy->PSPHY_CAL_PAR = PSPHY_PRE_CAL_PHASE(PSPHY_InitStruct->PSRAMP_PRE_CAL_PHASE) | \
-							   PSPHY_CFG_CAL_JMIN(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMIN) | \
+	psram_phy->PSPHY_CAL_PAR = PSPHY_CFG_CAL_JMIN(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMIN) | \
 							   PSPHY_CFG_CAL_JMAX(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMAX) | \
 							   PSPHY_CFG_CAL_J(PSPHY_InitStruct->PSRAMP_CFG_CAL_J) | \
 							   PSPHY_CFG_CAL_N(PSPHY_InitStruct->PSRAMP_CFG_CAL_N);
 
 	//0x24
-	psram_phy->PSPHY_SL1_CAL_PAR = PSPHY_PRE_CAL_PHASE(PSPHY_InitStruct->PSRAMP_PRE_CAL_PHASE) | \
-								   PSPHY_CFG_CAL_JMIN(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMIN) | \
+	psram_phy->PSPHY_SL1_CAL_PAR = PSPHY_CFG_CAL_JMIN(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMIN) | \
 								   PSPHY_CFG_CAL_JMAX(PSPHY_InitStruct->PSRAMP_CFG_CAL_JMAX) | \
 								   PSPHY_CFG_CAL_J(PSPHY_InitStruct->PSRAMP_CFG_CAL_J) | \
 								   PSPHY_CFG_CAL_N(PSPHY_InitStruct->PSRAMP_CFG_CAL_N);
@@ -315,89 +320,6 @@ void PSRAM_PHY_Init(PSPHY_InitTypeDef *PSPHY_InitStruct)
 								PSPHY_CAL_RWDS_PHASE(PSPHY_InitStruct->PSRAMP_CAL_RWDS_PHASE) | \
 								PSPHY_RFIFO_RDY_DLY(PSPHY_InitStruct->PSRAMP_RFIFO_RDY_DLY);
 
-}
-
-
-void PSRAM_InfoDump(void)
-{
-	SPIC_TypeDef *psram_ctrl = PSRAMC_DEV;
-	PSPHY_TypeDef *psram_phy = PSRAMPHY_DEV;
-
-//	RTK_LOGI(TAG, "BDnum is 0x%x\n", ChipInfo_BDNum());
-
-	RTK_LOGI(TAG, "SSIENR\t0x%x=0x%x\n", &psram_ctrl->SSIENR, psram_ctrl->SSIENR);
-	RTK_LOGI(TAG, "CTRLR0\t0x%x=0x%x\n", &psram_ctrl->CTRLR0, psram_ctrl->CTRLR0);
-	RTK_LOGI(TAG, "BAUDR\t0x%x=0x%x\n", &psram_ctrl->BAUDR, psram_ctrl->BAUDR);
-	RTK_LOGI(TAG, "FBAUDR\t0x%x=0x%x\n", &psram_ctrl->FBAUDR, psram_ctrl->FBAUDR);
-	RTK_LOGI(TAG, "VALID_CMD\t0x%x=0x%x\n", &psram_ctrl->VALID_CMD, psram_ctrl->VALID_CMD);
-	RTK_LOGI(TAG, "CTRLR2\t0x%x=0x%x\n", &psram_ctrl->CTRLR2, psram_ctrl->CTRLR2);
-	RTK_LOGI(TAG, "DEVICE_INFO\t0x%x=0x%x\n", &psram_ctrl->DEVICE_INFO, psram_ctrl->DEVICE_INFO);
-	RTK_LOGI(TAG, "TPR0\t0x%x=0x%x\n", &psram_ctrl->TPR0, psram_ctrl->TPR0);
-	RTK_LOGI(TAG, "TPR1\t0x%x=0x%x\n", &psram_ctrl->TPR1, psram_ctrl->TPR1);
-	RTK_LOGI(TAG, "TPR2\t0x%x=0x%x\n", &psram_ctrl->TPR2, psram_ctrl->TPR2);
-
-	RTK_LOGI(TAG, "READ_FAST_SINGLE\t0x%x=0x%x\n", &psram_ctrl->READ_FAST_SINGLE, psram_ctrl->READ_FAST_SINGLE);
-	RTK_LOGI(TAG, "WRITE_SIGNLE\t0x%x=0x%x\n", &psram_ctrl->WRITE_SIGNLE, psram_ctrl->WRITE_SIGNLE);
-	RTK_LOGI(TAG, "AUTO_LENGTH\t0x%x=0x%x\n", &psram_ctrl->AUTO_LENGTH, psram_ctrl->AUTO_LENGTH);
-	RTK_LOGI(TAG, "USER_LENGTH\t0x%x=0x%x\n", &psram_ctrl->USER_LENGTH, psram_ctrl->USER_LENGTH);
-	RTK_LOGI(TAG, "AUTO_LENGTH2\t0x%x=0x%x\n", &psram_ctrl->AUTO_LENGTH2, psram_ctrl->AUTO_LENGTH2);
-	RTK_LOGI(TAG, "SR\t0x%x=0x%x\n", &psram_ctrl->SR, psram_ctrl->SR);
-	RTK_LOGI(TAG, "PDEX_CTRL0\t0x%x=0x%x\n", &psram_ctrl->PDEX_CTRL0, psram_ctrl->PDEX_CTRL0);
-	RTK_LOGI(TAG, "PDEX_CTRL1\t0x%x=0x%x\n", &psram_ctrl->PDEX_CTRL1, psram_ctrl->PDEX_CTRL1);
-	RTK_LOGI(TAG, "PDEX_CTRL2\t0x%x=0x%x\n", &psram_ctrl->PDEX_CTRL2, psram_ctrl->PDEX_CTRL2);
-	RTK_LOGI(TAG, "SLOT_STAVRE\t0x%x=0x%x\n", &psram_ctrl->SLOT_STAVRE, psram_ctrl->SLOT_STAVRE);
-	RTK_LOGI(TAG, "WBUF_ID\t0x%x=0x%x\n", &psram_ctrl->WBUF_ID, psram_ctrl->WBUF_ID);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[0].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[0].SEC_BASE_x, psram_ctrl->SEC_REGION[0].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[0].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[0].SEC_END_x, psram_ctrl->SEC_REGION[0].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[0].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[0].SEC_NONCE_x, psram_ctrl->SEC_REGION[0].SEC_NONCE_x);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[1].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[1].SEC_BASE_x, psram_ctrl->SEC_REGION[1].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[1].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[1].SEC_END_x, psram_ctrl->SEC_REGION[1].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[1].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[1].SEC_NONCE_x, psram_ctrl->SEC_REGION[1].SEC_NONCE_x);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[2].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[2].SEC_BASE_x, psram_ctrl->SEC_REGION[2].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[2].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[2].SEC_END_x, psram_ctrl->SEC_REGION[2].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[2].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[2].SEC_NONCE_x, psram_ctrl->SEC_REGION[2].SEC_NONCE_x);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[3].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[3].SEC_BASE_x, psram_ctrl->SEC_REGION[3].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[3].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[3].SEC_END_x, psram_ctrl->SEC_REGION[3].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[3].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[3].SEC_NONCE_x, psram_ctrl->SEC_REGION[3].SEC_NONCE_x);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[4].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[4].SEC_BASE_x, psram_ctrl->SEC_REGION[4].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[4].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[4].SEC_END_x, psram_ctrl->SEC_REGION[4].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[4].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[4].SEC_NONCE_x, psram_ctrl->SEC_REGION[4].SEC_NONCE_x);
-
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[5].SEC_BASE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[5].SEC_BASE_x, psram_ctrl->SEC_REGION[5].SEC_BASE_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[5].SEC_END_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[5].SEC_END_x, psram_ctrl->SEC_REGION[5].SEC_END_x);
-	RTK_LOGI(TAG, "psram_ctrl->SEC_REGION[5].SEC_NONCE_x\t0x%x=0x%x\n", &psram_ctrl->SEC_REGION[5].SEC_NONCE_x, psram_ctrl->SEC_REGION[5].SEC_NONCE_x);
-	RTK_LOGI(TAG, "PSPHY_CAL_CTRL\t0x%x=0x%x\n", &psram_phy->PSPHY_CAL_CTRL, psram_phy->PSPHY_CAL_CTRL);
-	RTK_LOGI(TAG, "PSPHY_CAL_PAR\t0x%x=0x%x\n", &psram_phy->PSPHY_CAL_PAR, psram_phy->PSPHY_CAL_PAR);
-	RTK_LOGI(TAG, "PSPHY_PHY_CTRL\t0x%x=0x%x\n", &psram_phy->PSPHY_PHY_CTRL, psram_phy->PSPHY_PHY_CTRL);
-	RTK_LOGI(TAG, "PSPHY_DBG_SEL\t0x%x=0x%x\n", &psram_phy->PSPHY_DBG_SEL, psram_phy->PSPHY_DBG_SEL);
-	RTK_LOGI(TAG, "========================================================================\n");
-
-
-	if (PsramInfo.Psram_Vendor == MCM_PSRAM_VENDOR_WB) {
-		u8 psramir0[2] = {0, 0};
-		u8 psramcr0[2] = {0, 0};
-		u8 psramcr1[2] = {0, 0};
-
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_WB, 0x0, 2, psramir0, 0, PsramInfo.Psram_DQ16);
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_WB, 0x0, 2, psramcr0, 1, PsramInfo.Psram_DQ16);
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_WB, 0x1, 2, psramcr1, 1, PsramInfo.Psram_DQ16);
-
-		RTK_LOGI(TAG, "IR0=[0x%x, 0x%x], CR0=[0x%x, 0x%x], CR1=[0x%x, 0x%x]\n",
-				 psramir0[1], psramir0[0], psramcr0[1], psramcr0[0], psramcr1[1], psramcr1[0]);
-	} else {
-		u8 mr0 = 0, mr4 = 0, mr8 = 0;
-
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_APM, 0x0, 1, &mr0, 0, PsramInfo.Psram_DQ16);
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_APM, 0x4, 1, &mr4, 0, PsramInfo.Psram_DQ16);
-		PSRAM_REG_Read(MCM_PSRAM_VENDOR_APM, 0x8, 1, &mr8, 0, PsramInfo.Psram_DQ16);
-
-		RTK_LOGI(TAG, "MR0=0x%x, MR4=0x%x, MR8=0x%x\n", mr0, mr4, mr8);
-	}
 }
 
 /**
@@ -591,7 +513,7 @@ void PSRAM_WB_DEVIC_Init(void)
 	} else {
 		data[0] = PSRAM_BIT8_WB_BURST_LENGTH(PSRAM_BURST_BIT8_SET) | \
 				  PSRAM_WB_RESERVER | \
-				  PSRAM_WB_DRIVE_STRENGTH(WB_Drive_Strength_000) | \
+				  PSRAM_WB_DRIVE_STRENGTH(WB_Drive_Strength_010) | \
 				  PSRAM_WB_DPD_EN(WB_NORMAL_OPE);	 // keep default driving stength
 
 		data[1] = PSRAM_WB_BURST_LENGTH(WB_BURST_LEN_128B) | \
@@ -855,7 +777,7 @@ u32 PSRAM_SW_Calibration(u32 DQnum)
 		}
 	}
 
-	RTK_LOGI(TAG, "CalNmin = %x CalNmax = %x WindowSize = %x phase: %x \n", window_start, window_end, window_size, phase_cnt);
+	RTK_LOGI(TAG, "Cal win size %ld\n", window_size);
 
 	if ((window_size) < 9) {
 		return FALSE;

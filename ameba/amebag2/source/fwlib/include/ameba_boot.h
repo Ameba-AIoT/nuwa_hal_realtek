@@ -7,6 +7,10 @@
 #ifndef _AMEBA_BOOT_H_
 #define _AMEBA_BOOT_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 extern u8 __image1_validate_code__[];
 extern u8 __image1_bss_start__[];
 extern u8 __image1_bss_end__[];
@@ -27,6 +31,15 @@ extern u8 __ram_nocache_start__[];
 extern u8 __ram_nocache_end__[];
 extern u8 __image3_bss_start__[];
 extern u8 __image3_bss_end__[];
+extern u8 __image3_heap_start__[];
+extern u8 __image3_heap_size__[];
+extern u8 __image3_ram_start__[];
+extern u8 __image3_ram_end__[];
+extern u8 __image3_psram_ram_start__[];
+extern u8 __image3_psram_ram_end__[];
+extern u8 __image3_entry_func__[];
+extern u8 __ram_image3_nsc_start__[];
+extern u8 __ram_image3_nsc_end__[];
 extern u8 __ram_image2_text_end__[];
 
 extern u8 __ipc_table_start__[];
@@ -53,28 +66,54 @@ extern u8 __bdram_heap_buffer_start__[];
 extern u8 __bdram_heap_buffer_size__[];
 extern u8 __psram_heap_buffer_start__[];
 extern u8 __psram_heap_buffer_size__[];
-extern u8 __psram_heap_extend_start__[];
-extern u8 __psram_heap_extend_size__[];
 extern u8 __retrieve_ap_buffer_start__[];
 extern u8 __retrieve_ap_buffer_size__[];
 
 /* for trustzone config */
-extern u8 __km4tz_tz_nsc_start__[];
-extern u8 __km4tz_tz_entry_start__[];
-extern u8 __km4tz_tz_entry_end__[];
-extern u8 __image3_entry_func__[];  /* used when CONFIG_TRUSTZONE */
 extern u8 __km4tz_bd_ram_start__[];
 
-extern u8 __km4tz_psram_tz_nsc_start__[];
-extern u8 __km4tz_psram_tz_entry_start__[];
-extern u8 __km4tz_psram_tz_entry_end__[];
-extern u8 __km4tz_bd_psram_start__[];
-extern u8 __non_secure_psram_start__[];  /* NS PSRAM base, used by ameba_boot_trustzonecfg.c */
-extern u8 __non_secure_psram_end__[]; /* if psram is 8MB, than write 0x60800000 will write 0x60000000 */
+/* FULLMAC image2 manifest start, defined in ameba_layout.ld */
+extern u8 __fullmac_manifest_start__[];
 
-#ifdef CONFIG_WIFI_HOST_CONTROL
+extern u32 __km4tz_msp_ram_ns_limit__[];
+extern u32 __km4tz_msp_ram_ns__[];
+
+extern u32 __km4ns_msp_ram_limit__[];
+extern u32 __km4ns_msp_ram__[];
+
+extern u8 __km4tz_bd_psram_start__[];
+extern u8 __non_secure_psram_start__[]; /* start of non-secure PSRAM (first segment after TZ) */
+extern u8 __non_secure_psram_end__[]; /* if psram is 8MB, than write 0x60800000 will write 0x60000000 */
+extern u8 __rtk_fixed_addr__[];
+extern u8 __img1_sram_size__[];
+extern u8 __sram_end__[];
+
+/* for mp shrink, used in floder */
+extern u8 __km4tz_bd_ram_mp_start__[];
+extern u8 __km4ns_bd_ram_mp_start__[];
+
+/* backtrace addr */
+extern u8 __rom_text_region0_start__[];
+extern u8 __rom_text_region0_end__[];
+extern u8 __rom_text_region1_start__[];
+extern u8 __rom_text_region1_end__[];
+extern u8 __image2_backtrace_start__[];
+extern u8 __image2_backtrace_end__[];
+extern u8 __flash_text_start__[];
+extern u8 __flash_text_end__[];
+extern u8 __sram_image2_start__[];
+extern u8 __sram_image2_end__[];
+extern u8 __psram_image2_start__[];
+extern u8 __psram_image2_end__[];
+
+#if (!defined (CONFIG_WHC_INTF_IPC) && defined (CONFIG_WHC_DEV))
 extern u8 __tcm_heap_buffer_start__[];
 extern u8 __tcm_heap_buffer_size__[];
+#endif
+
+#if defined (CONFIG_UNITY_TEST) && CONFIG_UNITY_TEST
+extern u8 __unity_table_start__[];
+extern u8 __unity_table_end__[];
 #endif
 
 extern u8 __git_ver_table_start__[];
@@ -176,8 +215,43 @@ extern void BOOT_RccConfig(void);
 #define NP_BOOT_INDEX				0x02020202
 
 #define IS_FLASH_ADDR(addr)			((addr >= 0x00200000) && (addr <= 0x1FFFFFFF))
+#define IS_DATA_FLASH_ADDR(addr)	((addr >= 0x60000000) && (addr <= 0x7FFFFFFF))
+
+/**
+ * @brief   Check that [addr, addr + len) lies completely inside [region_start, region_limit).
+ * @details Immune to integer overflow: it compares len with (region_limit - addr)
+ *          instead of calculating (addr + len), which may wrap around.
+ * @param[in] addr          Start address of the buffer.
+ * @param[in] len           Length of the buffer in bytes, zero is not allowed.
+ * @param[in] region_start  Start of the region (inclusive).
+ * @param[in] region_limit  End of the region (exclusive).
+ * @return  true if the buffer is valid, false otherwise.
+ */
+__STATIC_FORCEINLINE bool is_memory_range_valid(u32 addr, size_t len, u32 region_start, u32 region_limit)
+{
+	if ((addr < region_start) || (addr >= region_limit)) {
+		return false;
+	}
+
+	if ((len == 0) || (len > (size_t)(region_limit - addr))) {
+		return false;
+	}
+
+	return true;
+}
 #define RANGE_IS_BOOTRAM(src, len)	(((src) >= BOOT_LOADER_START) && ((len) < BOOT_LOADER_LIMIT - BOOT_LOADER_START) && ((src + len) < BOOT_LOADER_LIMIT))
 #define RANGE_IS_FULLMAC(src, len)	((((src) | TZ_IDAU_SEC_OFFSET) >= (FULLMAC_ADDR_START | TZ_IDAU_SEC_OFFSET)) && ((len) < FULLMAC_ADDR_END - FULLMAC_ADDR_START) && \
 									(((src + len) | TZ_IDAU_SEC_OFFSET) < (FULLMAC_ADDR_END | TZ_IDAU_SEC_OFFSET)))
-#endif   //_AMEBA_BOOT_H_
 
+/* Enable divide-by-zero fault, shared by the cold boot and the PG wake of the NS core */
+__STATIC_INLINE void BOOT_SCBConfig_NP(void)
+{
+	/* Enable divide-by-zero fault */
+	SCB->CCR |= SCB_CCR_DIV_0_TRP_Msk;
+}
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif   //_AMEBA_BOOT_H_

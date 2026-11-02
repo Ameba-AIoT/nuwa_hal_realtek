@@ -823,7 +823,6 @@ _LONG_CALL_ void LOGUART_INTConfig(LOGUART_TypeDef *UARTLOG, u32 UART_IT, u32 ne
 _LONG_CALL_ void LOGUART_INTClear(LOGUART_TypeDef *UARTLOG, u32 UART_IT);
 _LONG_CALL_ u32 LOGUART_GetStatus(LOGUART_TypeDef *UARTLOG);
 _LONG_CALL_ u32 LOGUART_ClearRxFifo(LOGUART_TypeDef *UARTLOG);
-_LONG_CALL_ u8 LOGUART_Writable(void);
 _LONG_CALL_ void LOGUART_WaitBusy(void);
 _LONG_CALL_ void LOGUART_WaitTxComplete(void);
 
@@ -846,11 +845,12 @@ _LONG_CALL_ void LOGUART_Relay_LPSetBaud(LOGUART_TypeDef *UARTLOG, u32 RPBaudRat
 _LONG_CALL_ void LOGUART_RxMonitorCmd(LOGUART_TypeDef *UARTLOG, u32 NewState);
 _LONG_CALL_ u32 LOGUART_RxMonBaudCtrlRegGet(LOGUART_TypeDef *UARTLOG);
 _LONG_CALL_ u32 LOGUART_RxMonitorSatusGet(LOGUART_TypeDef *UARTLOG);
-
+_LONG_CALL_ u8 LOGUART_Writable(void);
 
 #define DiagPutChar		LOGUART_PutChar
 #define DiagGetChar		LOGUART_GetChar
 
+/* No NP/AP LOGUART interrupt routing to switch on AmebaSmart. */
 #define LOGUART_INT_NP2AP() (void)0
 
 #ifdef __cplusplus

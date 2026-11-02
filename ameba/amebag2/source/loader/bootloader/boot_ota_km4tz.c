@@ -21,7 +21,7 @@ s64 Ver[2] = {0};  //32-bit full version
 //static SubImgInfo_TypeDef SubImgInfo[12]; //store sub image addr and length
 
 static const u32 ImagePattern[2] = {
-	0x35393138, 0x31313738,
+	APP_IMAGE_PATTERN_1, APP_IMAGE_PATTERN_2,
 };
 
 static const u32 CompressFlag[2] = {
@@ -66,6 +66,22 @@ static s64 BOOT_OTA_GetCertRollbackVer(void)
 	return Anti_VerNum;
 }
 
+static void BOOT_OTA_ValidIMGNum(void)
+{
+	s64 VN_CERT; //32-bit full version in OTP
+	/* --------------------------------- Get bootldr version in OTP if anti-rollback --------------------------------- */
+	VN_CERT = BOOT_OTA_GetCertRollbackVer();
+
+	/* --------------------------------- Check full KeyVerion in certificate--------------------------------- */
+	if ((VN_CERT > Ver[0]) && (VN_CERT > Ver[1])) {
+		ValidIMGNum = NONEVALIDIMG;
+	} else if ((VN_CERT <= Ver[0]) && (VN_CERT <= Ver[1])) {
+		ValidIMGNum = TWOVALIDIMG;
+	} else {
+		ValidIMGNum = ONEVALIDIMG;
+	}
+}
+
 /**
   * @brief  check Certificate pattern and version
   * @param none
@@ -76,8 +92,7 @@ u8 BOOT_OTA_SlotSelect(void)
 	u16 MajorVer[2] = {0}; //16-bit major
 	u16 MinorVer[2] = {0}; //16-bit minor
 	u32 Vertemp;
-	s64 VN_CERT; //32-bit full version in OTP
-	u8 ImgIndex, i;
+	u8 i;
 
 	/* ----1 load certificate(Slot A & Slot B) from flash to SRAM, get full version and check validation---- */
 	for (i = 0; i < 2; i++) {
@@ -97,20 +112,33 @@ u8 BOOT_OTA_SlotSelect(void)
 		}
 	}
 
-	/* ---------------------------------2 Get bootldr version in OTP if anti-rollback --------------------------------- */
-	VN_CERT = BOOT_OTA_GetCertRollbackVer();
+	BOOT_OTA_ValidIMGNum();
 
-	/* ---------------------------------3 Check full KeyVerion in certificate--------------------------------- */
-	if ((VN_CERT > Ver[0]) && (VN_CERT > Ver[1])) {
-		ValidIMGNum = NONEVALIDIMG;
-	} else if ((VN_CERT <= Ver[0]) && (VN_CERT <= Ver[1])) {
-		ValidIMGNum = TWOVALIDIMG;
-	} else {
-		ValidIMGNum = ONEVALIDIMG;
+	return (Ver[0] >= Ver[1]) ? BOOT_FROM_OTA1 : BOOT_FROM_OTA2;
+}
+
+/* The address and the size in a sub-image header are not authenticated before the image is copied.
+ * Only the memory space and the bootloader's own memory are checked, not how the layout divides it.
+ * A copy may go anywhere in SRAM or PSRAM, in the non-secure or the secure alias, whose limits are
+ * SRAM_END and PSRAM_END of the layout. Peripherals are outside of both. It must not overlap the RAM
+ * that is fixed for the CPUs, from SRAM_BASE to the end of the IMG1 slot: ROM BSS, MSP, the NP IPC RAM
+ * and the bootloader. */
+static bool BOOT_SubImgDstValid(u32 DstAddr, u32 Len)
+{
+	u32 FixedEnd = (u32)__rtk_fixed_addr__ + (u32)__img1_sram_size__;
+	u32 Alias;
+
+	for (Alias = 0; Alias <= TZ_IDAU_SEC_OFFSET; Alias += TZ_IDAU_SEC_OFFSET) {
+		/* the range overlaps [SRAM_BASE, FixedEnd) if it starts inside it, or starts below it and reaches it */
+		if ((DstAddr >= SRAM_BASE + Alias) && (DstAddr < FixedEnd + Alias)) {
+			return false;
+		}
 	}
 
-	ImgIndex = (Ver[0] >= Ver[1]) ? BOOT_FROM_OTA1 : BOOT_FROM_OTA2;
-	return ImgIndex;
+	return is_memory_range_valid(DstAddr, Len, SRAM_BASE, (u32)__sram_end__)
+		   || is_memory_range_valid(DstAddr, Len, SRAM_BASE + TZ_IDAU_SEC_OFFSET, (u32)__sram_end__ + TZ_IDAU_SEC_OFFSET)
+		   || is_memory_range_valid(DstAddr, Len, PSRAM_BASE, (u32)__non_secure_psram_end__)
+		   || is_memory_range_valid(DstAddr, Len, PSRAM_BASE_S, (u32)__non_secure_psram_end__ + TZ_IDAU_SEC_OFFSET);
 }
 
 u8 BOOT_LoadSubImage(SubImgInfo_TypeDef *SubImgInfo, u32 StartAddr, u8 Num, char **ImgName, u8 ErrLog)
@@ -120,6 +148,11 @@ u8 BOOT_LoadSubImage(SubImgInfo_TypeDef *SubImgInfo, u32 StartAddr, u8 Num, char
 	u32 i;
 
 	for (i = 0; i < Num; i++) {
+		/* StartAddr moves by the unauthenticated size of the previous sub-image, keep it in flash */
+		if (!IS_FLASH_ADDR(StartAddr)) {
+			RTK_LOGD(TAG, "%s invalid\n", ImgName[i]);
+			return FALSE;
+		}
 		BOOT_ImgCopy((void *)&ImgHdr, (void *)StartAddr, IMAGE_HEADER_LEN);
 		if (_memcmp(ImgHdr.signature, ImagePattern, sizeof(ImagePattern)) != 0) {
 			if (ErrLog == TRUE) {
@@ -130,6 +163,12 @@ u8 BOOT_LoadSubImage(SubImgInfo_TypeDef *SubImgInfo, u32 StartAddr, u8 Num, char
 
 		DstAddr = ImgHdr.image_addr - IMAGE_HEADER_LEN;
 		Len = ImgHdr.image_size + IMAGE_HEADER_LEN;
+
+		/* anything but flash has to be memory outside of the bootloader, this also refuses a wrapped DstAddr */
+		if (!IS_FLASH_ADDR(DstAddr) && !BOOT_SubImgDstValid(DstAddr, Len)) {
+			RTK_LOGD(TAG, "%s invalid\n", ImgName[i]);
+			return FALSE;
+		}
 
 		/* np rom code jump address is from NP_BOOT_INDEX */
 		if (ImgHdr.boot_index == NP_BOOT_INDEX) {
@@ -192,34 +231,31 @@ void BOOT_OTF_GCM_Set(u32 start_addr, u32 tag_addr, u8 tag_len)
 #endif
 }
 
-/* start addr --> logical addr */
-fih_ret BOOT_OTFCheck(u32 start_addr, u32 end_addr, u32 IV_index, u32 OTF_index)
+/* start addr --> logical addr.
+ * IMG2 RSIP mode is taken from the manifest (per-image), so image2 can use a
+ * different mode than image1 (whose mode comes from OTP, read by ROM). */
+fih_ret BOOT_OTFCheck(u32 start_addr, u32 end_addr, u32 IV_index, u32 OTF_index, u8 RSIP_KEY_ID, u8 RSIPConfig, u8 img_index)
 {
-	u32 mode = SYSCFG_OTP_RSIPMode();
+	u32 manifest_value, mode;
 
 	/* 1. check if RSIP enable */
 	if (FIH_EQ(FALSE, SYSCFG_OTP_RSIPEn())) {
 		FIH_RET(FIH_SUCCESS);
 	}
 
-	switch (mode) {
-	case RSIP_CTR_MODE:
+	/* 2. prefer per-image manifest mode, fall back to OTP if not CTR/XTS */
+	manifest_value = MANIFEST_RSIP_GET_IMG_MODE(img_index, RSIPConfig);
+	if (manifest_value == MANIFEST_RSIP_CTR_MODE) {
 		mode = OTF_CTR_MODE;
-		break;
-#ifndef AMEBAGREEN2_TODO //Cannot get GCM mode from OTP
-	case RSIP_GCM_MODE:
-		mode = OTF_GCM_MODE;
-		break;
-#endif
-	case RSIP_XTS_MODE:
-	default:
+	} else if (manifest_value == MANIFEST_RSIP_XTS_MODE) {
 		mode = OTF_XTS_MODE;
-		break;
+	} else {
+		mode = (SYSCFG_OTP_RSIPMode() == RSIP_CTR_MODE) ? OTF_CTR_MODE : OTF_XTS_MODE;
 	}
 
-	RSIP_OTF_Enable(OTF_index, start_addr, end_addr, ENABLE, IV_index, RSIP_KEY_NUM1, mode);
+	RSIP_OTF_Enable(OTF_index, start_addr, end_addr, ENABLE, IV_index, RSIP_KEY_ID, mode);
 	RSIP_OTF_Cmd(ENABLE);
-	RTK_LOGI(TAG, "IMG2 OTF EN\n");
+	RTK_LOGI(TAG, "IMG%d OTF EN\n", img_index);
 
 	FIH_RET(FIH_SUCCESS);
 }
@@ -232,6 +268,8 @@ fih_ret BOOT_OTA_LoadIMGAll(u8 ImgIndex)
 	u8 Cnt, i;
 	u32 Index = 0;
 	FIH_DECLARE(fih_rc, FIH_FAILURE);
+	/* IMG2 (NP & AP) RSIP key group is selected by the manifest, defaults to Key Group 1 */
+	u8 Img2KeyGrp = MANIFEST_RSIP_IMG2_KEY_GROUP(&Manifest[ImgIndex]);
 
 	char *NpLabel[] = {"NP XIP IMG", "NP SRAM", "NP PSRAM"};
 	char *ApLabel[] = {"AP XIP IMG", "AP SRAM", "AP PSRAM"};
@@ -253,13 +291,14 @@ fih_ret BOOT_OTA_LoadIMGAll(u8 ImgIndex)
 	BOOT_OTF_GCM_Set((u32)__km4tz_flash_text_start__ - IMAGE_HEADER_LEN, SPI_FLASH_BASE + 0x100000, 4);
 
 	/*NP IMG2 RSIP configurations*/
-	FIH_CALL(BOOT_OTFCheck, fih_rc, LogAddr, (u32)__km4ns_flash_text_end__, RSIP_IV1, RSIP_REGION1);
+	FIH_CALL(BOOT_OTFCheck, fih_rc, LogAddr, (u32)__km4ns_flash_text_end__, RSIP_IV1, RSIP_REGION1, Img2KeyGrp,
+			 Manifest[ImgIndex].RSIPConfig, MANIFEST_AP_NP_IMG2_ID);
 
 	/* NP XIP & SRAM, read with virtual addr in case of encryption */
 	Cnt = sizeof(NpLabel) / sizeof(char *);
 	ImgAddr = SYSCFG_OTP_BootFromNor() ? LogAddr : PhyAddr;
 	if (BOOT_LoadSubImage(&SubImgInfo[Index], ImgAddr, Cnt, NpLabel, TRUE) == FALSE) {
-		FIH_RET(fih_rc);
+		FIH_RET(FIH_FAILURE);
 	}
 
 	for (i = 0; i < Cnt; i++) {
@@ -277,13 +316,14 @@ fih_ret BOOT_OTA_LoadIMGAll(u8 ImgIndex)
 	RSIP_MMU_Cmd(MMU_ID2, ENABLE);
 	RSIP_MMU_Cache_Clean();
 
-	FIH_CALL(BOOT_OTFCheck, fih_rc, LogAddr, (u32)__km4tz_flash_text_end__, RSIP_IV1, RSIP_REGION2);
+	FIH_CALL(BOOT_OTFCheck, fih_rc, LogAddr, (u32)__km4tz_flash_text_end__, RSIP_IV1, RSIP_REGION2, Img2KeyGrp,
+			 Manifest[ImgIndex].RSIPConfig, MANIFEST_AP_NP_IMG2_ID);
 
 	/* AP XIP & SRAM, read with virtual addr in case of encryption */
 	Cnt = sizeof(ApLabel) / sizeof(char *);
 	ImgAddr = SYSCFG_OTP_BootFromNor() ? LogAddr : PhyAddr;
 	if (BOOT_LoadSubImage(&SubImgInfo[Index], ImgAddr, Cnt, ApLabel, TRUE) == FALSE) {
-		FIH_RET(fih_rc);
+		FIH_RET(FIH_FAILURE);
 	}
 
 	/* Get RDP image Addr */
@@ -297,16 +337,11 @@ fih_ret BOOT_OTA_LoadIMGAll(u8 ImgIndex)
 	HAL_WRITE32(OTPC_REG_BASE, SEC_OTP_SYSCFG0, HAL_READ32(OTPC_REG_BASE, SEC_OTP_SYSCFG0) | SEC_BIT_LOGIC_RDP_EN);
 #endif
 
-	/* check if RDP enable */
-	if (SYSCFG_OTP_RDPEn() == TRUE) {
-		if (BOOT_DecRDPImg(PhyAddr, Manifest[ImgIndex].RsipIV, &SubImgInfo[Index], &Cnt) == FALSE) {
-			FIH_RET(fih_rc);
-		}
-		Index += Cnt;
-	} else {
-		RTK_LOGE(TAG, "RDP Shall En when TZ Configed.\n");
-		assert_param(FALSE);
+	/* Load IMG3 when TrustZone enabled */
+	if (BOOT_DecRDPImg(PhyAddr, Manifest[ImgIndex].RsipIV, &SubImgInfo[Index], &Cnt) == FALSE) {
+		FIH_RET(FIH_FAILURE);
 	}
+	Index += Cnt;
 #endif
 
 	assert_param(Index <= sizeof(SubImgInfo) / sizeof(SubImgInfo_TypeDef));
@@ -335,7 +370,6 @@ void BOOT_OTA_Region_Init(void)
 u8 BOOT_Extract_SlotSelect(void)
 {
 	u32 Vertemp;
-	s64 VN_CERT; //32-bit full version in OTP
 	u8 i, ExtractIdx;
 
 	/* 1. load manifest(Slot A & Slot B) from flash to SRAM, treat OTA1's certificate as Manifest because header 24B is same */
@@ -366,18 +400,7 @@ u8 BOOT_Extract_SlotSelect(void)
 		return 0;
 	}
 
-	/* ---------------------------------2 Get anti-rollback version in OTP --------------------------------- */
-	VN_CERT = (s64)BOOT_OTA_GetCertRollbackVer();
-
-	/* ---------------------------------3 Check full KeyVerion in certificate--------------------------------- */
-	if ((VN_CERT > Ver[0]) && (VN_CERT > Ver[1])) {
-		/* No IMG Valid, let BOOT_OTA_IMG2 handle this */
-		ValidIMGNum = NONEVALIDIMG;
-	} else if ((VN_CERT <= Ver[0]) && (VN_CERT <= Ver[1])) {
-		ValidIMGNum = TWOVALIDIMG;
-	} else {
-		ValidIMGNum = ONEVALIDIMG;
-	}
+	BOOT_OTA_ValidIMGNum();
 
 	return ExtractIdx;
 }
@@ -429,67 +452,6 @@ void BOOT_OTA_Extract(void)
 }
 #endif
 
-u32 Boot_Fullmac_XipEn(void)
-{
-	u32 LogAddr, PhyAddr, ImgAddr;
-
-	// Do not support RSIP-OTF, manifest cannot be found for image Header is encrypted.
-	assert_param(SYSCFG_OTP_BootFromNor());
-
-	/* Note: remove BOOT_OTA_Region_Init later and set PhyAddr directly */
-	BOOT_OTA_Region_Init();
-	PhyAddr = OTA_Region[IMG_CERT][0];
-	LogAddr = (u32)__km4tz_flash_text_start__ - IMAGE_HEADER_LEN;
-
-	RSIP_MMU_Config(MMU_ID2, LogAddr, (u32)__km4tz_flash_text_end__, PhyAddr);
-	RSIP_MMU_Cmd(MMU_ID2, ENABLE);
-	RSIP_MMU_Cache_Clean();
-
-	ImgAddr = SYSCFG_OTP_BootFromNor() ? LogAddr : PhyAddr;
-	return ImgAddr;
-}
-
-void Boot_Fullmac_LoadImage(void)
-{
-	SubImgInfo_TypeDef SubImgInfo[3];
-	u32 ImgAddr, TotalLen = 0;
-	u8 Cnt, i;
-	FIH_DECLARE(fih_rc, FIH_FAILURE);
-
-	char *ApLabel[] = {"AP XIP IMG", "AP SRAM", "AP PSRAM"};
-
-	// 1. for sram recycle, manifest is locate after image bin.
-	ImgAddr = Boot_Fullmac_XipEn();
-
-	Cnt = sizeof(ApLabel) / sizeof(char *);
-	if (BOOT_LoadSubImage(&SubImgInfo[0], ImgAddr, Cnt, ApLabel, TRUE) == FALSE) {
-		goto Fail;
-	}
-
-	assert_param(SubImgInfo[1].Addr == ((u32)__image2_entry_func__ - IMAGE_HEADER_LEN));
-
-	for (i = 0; i < Cnt; i++) {
-		TotalLen += SubImgInfo[i].Len;
-	}
-	/* Here LogAddr is same as PhyAddr */
-	ImgAddr += TotalLen;
-
-	/* 2. locate manifest */
-	BOOT_ImgCopy((void *)&Manifest[0], (void *)ImgAddr, sizeof(Manifest_TypeDef));
-
-	/* 3. verify signature */
-	assert_param(Cnt <= sizeof(SubImgInfo) / sizeof(SubImgInfo_TypeDef));
-	FIH_CALL(BOOT_Extract_SignatureCheck, fih_rc, &Manifest[0], &SubImgInfo[0], Cnt);
-	if (FIH_EQ(fih_rc, FIH_SUCCESS)) {
-		return;
-	}
-
-Fail:
-	RTK_LOGE(TAG, "FULLMAC IMG2 Load IMG Fail!\n");
-	/* stuck and clear msp if boot fail */
-	SBOOT_Validate_Fail_Stuck(FALSE);
-}
-
 u8 BOOT_OTA_IMG(void)
 {
 	u8 i, ImgIndex = 0;
@@ -517,7 +479,6 @@ u8 BOOT_OTA_IMG(void)
 		goto Fail;
 	}
 
-	version = (u32)(Ver[ImgIndex] & 0xFFFFFFFF);
 	/* step3: check img from selected idx */
 	for (i = 0; i < ValidIMGNum; i++) {
 
@@ -550,7 +511,13 @@ u8 BOOT_OTA_IMG(void)
 	}
 
 	version = (u32)(Ver[ImgIndex] & 0xFFFFFFFF);
-	RTK_LOGI(TAG, "IMG2 BOOT from OTA %d, Version: %ld.%ld \n", ImgIndex + 1, ((version >> 16) & 0xFFFF), (version & 0xFFFF));
+	RTK_LOGI(TAG, "IMG2 BOOT from OTA %d, Version: %x.%x \n", ImgIndex + 1, ((version >> 16) & 0xFFFF), (version & 0xFFFF));
+
+	/* Save RSIP remap regs to retention RAM so the app can query the running OTA index
+	 * (ota_get_cur_index) without accessing RSIP registers. Index by OTA_IMGID_x. */
+	RRAM_DEV->OTA_IMG_REMAP[0] = RSIP_BASE->FLASH_MMU[0].RSIP_REMAPxOR;
+	RRAM_DEV->OTA_IMG_REMAP[1] = RSIP_BASE->FLASH_MMU[1].RSIP_REMAPxOR;
+
 	return ImgIndex;
 
 Fail:
@@ -561,4 +528,3 @@ Fail:
 
 	return RTK_FAIL;
 }
-

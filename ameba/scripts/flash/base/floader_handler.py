@@ -210,9 +210,14 @@ class FloaderHandler(object):
                     self.logger.debug(
                         f"Sense response: opcode={hex(sense_status.op_code)}, status=0x{format(sense_status.status, '02x')}, data={hex(sense_status.data)}")
                     if sense_status.status != ErrType.OK.value:
-                        ret = sense_status.status
-                        self.logger.warning(
-                            f"Sense fail: opcode={hex(sense_status.op_code)}, data={sense_status.data}, status={ret}")
+                        # Map the raw device status to ErrType so callers can compare against
+                        # members (e.g. DEV_NAND_BAD_BLOCK); keep the raw int for unknown codes
+                        try:
+                            ret = ErrType(sense_status.status)
+                        except ValueError:
+                            ret = sense_status.status
+                        self.logger.debug(
+                            f"Sense fail: opcode={hex(sense_status.op_code)}, data={hex(sense_status.data)}, status={ret}")
                     elif (op_code is not None) and (sense_status.op_code != op_code):
                         ret = ErrType.SYS_PROTO
                         self.logger.error(
@@ -516,7 +521,7 @@ class FloaderHandler(object):
         if sense:
             ret, sense_status = self.sense(timeout, op_code=FS_ERASE, data=start_addr)
             if ret != ErrType.OK:
-                self.logger.error(f"FS_ERASE start_addr={hex(start_addr)}, size={size} force={force} fail: {ret}")
+                self.logger.debug(f"FS_ERASE start_addr={hex(start_addr)}, size={size} force={force} fail: {ret}")
 
         return ret
 
@@ -685,7 +690,34 @@ class FloaderHandler(object):
     def otp_write_physical_map(self, address, size, data):
         self.logger.debug(f"OTP_WRAW: addr={hex(address)}, size={size}, data={data}")
 
-        ret = self.otp_write_map(OTP_WMAP, address, size, data)
+        ret = self.otp_write_map(OTP_WRAW, address, size, data)
+        if ret == ErrType.OK:
+            self.logger.debug("OTP_WRAW done")
+        else:
+            self.logger.debug(f"OTP_WRAW fail: {ret}")
+
+        return ret
+
+    def otp_write_physical_byte(self, address, byte_value):
+        """Write a single physical-OTP byte directly (OTP_WRAW), without the
+        address-relative indexing that otp_write_map() expects of its buffer.
+        OTP programs 1->0 only, so callers wanting to change individual bits must
+        read the byte first and pass the full intended value (see
+        burn_security_enable_bit)."""
+        self.logger.debug(f"OTP_WRAW: addr={hex(address)}, byte=0x{byte_value:02x}")
+
+        request_data = [OTP_WRAW]
+        request_data.extend(list(address.to_bytes(4, byteorder="little")))
+        request_data.extend(list((1).to_bytes(4, byteorder="little")))
+        request_data.append(byte_value & 0xFF)
+
+        request_bytes = bytearray(request_data)
+        ret, _ = self.send_request(request_bytes, len(request_bytes), self.setting.async_response_timeout_in_second, is_sync=False)
+        if ret != ErrType.OK:
+            self.logger.debug(f"OTP_WRAW fail: {ret}")
+            return ret
+
+        ret, _ = self.sense(self.setting.sync_response_timeout_in_second, op_code=OTP_WRAW, data=0)
         if ret == ErrType.OK:
             self.logger.debug("OTP_WRAW done")
         else:

@@ -8,8 +8,6 @@
 
 static const char *const TAG = "NPCAP";
 
-u32 sleep_tick = 0;
-
 u32 ap_status_on(void)
 {
 	u32 Temp = HAL_READ32(SYSTEM_CTRL_BASE, REG_LSYS_CKE_GRP0);
@@ -67,7 +65,11 @@ u32 NPWAP_INTHandler(UNUSED_WARN_DIS void *Data)
 
 	InterruptDis(AP_WAKE_IRQ);
 
+#if !defined(CONFIG_WHC_INTF_USB)
+	/* Normal scenario: KM4TZ is AP, KM4NS is NP. Open the AP clock. */
 	ap_resume();
+#endif
+
 	return TRUE;
 }
 
@@ -128,7 +130,7 @@ void ap_tickless_ipc_int(void *Data, u32 IrqStatus, u32 ChanNum)
 		SOCPS_BitPermissionEntry(LSYS_BIT_BPC_ATIM, ENABLE);
 		SOCPS_PeriPermissionEntry(LSYS_BIT_BPC_SPIC | LSYS_BIT_BPC_CPU0 | LSYS_BIT_BPC_PMC, ENABLE);
 		RCC_PeriphClockCmd(APBPeriph_ATIM, APBPeriph_ATIM_CLOCK, ENABLE);
-		if (psleep_param->sleep_time) {
+		if (psleep_param->sleep_time != 0 && psleep_param->sleep_time != PMU_SLEEP_FOREVER) {
 			AONTimer_ClearINT();
 			AONTimer_Setting(psleep_param->sleep_time);
 			AONTimer_INT(ENABLE);
@@ -151,8 +153,6 @@ void ap_tickless_ipc_int(void *Data, u32 IrqStatus, u32 ChanNum)
 	default:
 		RTK_LOGW(TAG, "unknow sleep type\n");
 	}
-	sleep_tick = SYSTIMER_TickGet();
-	RTK_LOGD(TAG, "T:%lu, tms:%lu\r\n", sleep_tick, (((sleep_tick & 0xFFFF8000) / 32768) * 1000 + ((sleep_tick & 0x7FFF) * 1000) / 32768));
 }
 
 

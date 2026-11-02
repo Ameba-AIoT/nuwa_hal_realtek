@@ -8,6 +8,91 @@
 
 static const char *const TAG = "GDMA";
 
+/**
+  * @brief  Get the pending interrupt types of a GDMA channel without clearing them.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @note  Only the masked status registers are read. Pair with GDMA_ClearINTPendingBit()
+  *            to clear exactly the types that were read, so an interrupt arriving in between
+  *            stays pending for the next ISR.
+  * @return  Pending interrupt types, refer to @ref GDMA_Interrupt_Type.
+  */
+u32 GDMA_GetINTStatus(u8 GDMA_Index, u8 GDMA_ChNum)
+{
+	uint32_t temp_isr = 0;
+	GDMA_TypeDef *GDMA = ((GDMA_TypeDef *) GDMA_BASE);
+
+	(void)GDMA_Index;
+
+	if (TrustZone_IsSecure()) {
+		GDMA = ((GDMA_TypeDef *) GDMA0S_REG_BASE);
+	}
+
+	if (GDMA->STATUS_TFR & BIT(GDMA_ChNum)) {
+		temp_isr |= TransferType;
+	}
+	if (GDMA->STATUS_BLOCK & BIT(GDMA_ChNum)) {
+		temp_isr |= BlockType;
+	}
+	if (GDMA->STATUS_ERR & BIT(GDMA_ChNum)) {
+		temp_isr |= ErrType;
+	}
+
+	return temp_isr;
+}
+
+/**
+  * @brief  Clear the specified Pending Interrupt status.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 5.
+  * @param  GDMA_IT Specifies the GDMA interrupt sources whose interrupt status will be cleared.
+  *          This parameter can be one or combinations of the following values:
+  *            @arg TransferType
+  *            @arg BlockType
+  *            @arg ErrType
+  * @note  Only the types in "GDMA_IT" are cleared, nothing is read. Use GDMA_GetINTStatus()
+  *            to read the pending types first.
+  */
+void GDMA_ClearINTPendingBit(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT)
+{
+	GDMA_TypeDef *GDMA = ((GDMA_TypeDef *) GDMA_BASE);
+
+	if (TrustZone_IsSecure()) {
+		GDMA = ((GDMA_TypeDef *) GDMA0S_REG_BASE);
+	}
+
+	/* clear the selected DMA interrupts */
+	if (GDMA_IT & TransferType) {
+		GDMA->CLEAR_TFR = BIT(GDMA_ChNum);
+	}
+
+	if (GDMA_IT & BlockType) {
+		GDMA->CLEAR_BLOCK = BIT(GDMA_ChNum);
+	}
+
+	if (GDMA_IT & ErrType) {
+		GDMA->CLEAR_ERR = BIT(GDMA_ChNum);
+	}
+}
+
+/**
+  * @brief  Clear all the Pending Interrupt status.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 5.
+  * @note  Clear all the active interrupts status for the current GDMA channel.
+  * @return  Active interrupt types whose interrupt status is cleared,
+  *         refer to @ref GDMA_Interrupt_Type.
+  */
+u32 GDMA_ClearINT(u8 GDMA_Index, u8 GDMA_ChNum)
+{
+	u32 temp_isr = GDMA_GetINTStatus(GDMA_Index, GDMA_ChNum);
+
+	/* clear all types of interrupt */
+	GDMA_ClearINTPendingBit(GDMA_Index, GDMA_ChNum, TransferType | BlockType | ErrType);
+
+	return temp_isr;
+}
+
 void GDMA_Init(u8 GDMA_Index, u8 GDMA_ChNum, PGDMA_InitTypeDef GDMA_InitStruct)
 {
 	u32 CtlxLow = 0;
@@ -132,7 +217,7 @@ void GDMA_SetLLP(u8 GDMA_Index, u8 GDMA_ChNum, u32 MultiBlockCount, struct GDMA_
 		pLliEle = &pGdmaChLli->LliEle;
 
 		/* Clear the last element llp enable bit */
-		if ((1 == MultiBlockCount) & (~round)) {
+		if ((MultiBlockCount == 1) && (round == 0)) {
 			CtlxLow &= ~(BIT_CTLX_LO_LLP_DST_EN |
 						 BIT_CTLX_LO_LLP_SRC_EN);
 		}
@@ -244,36 +329,29 @@ u8 GDMA_Abort(u8 GDMA_Index, u8 GDMA_ChNum)
 	if (TrustZone_IsSecure()) {
 		GDMA = ((GDMA_TypeDef *) GDMA0S_REG_BASE);
 	}
-	/* Check the parameters */
-	assert_param(IS_GDMA_Index(GDMA_Index));
-	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
 
 	GDMA_Suspend(GDMA_Index, GDMA_ChNum);
-	/*If ChEnReg[GDMA_ChNum] is not equal to 0, it means that
-	  the channel is working and the Suspend status must be checked.*/
+	/* A channel can only be disabled once INACTIVE is set, a write of 0 to CH_EN is ignored
+	 * before that. A channel that is not enabled is inactive. */
 	while (timeout--) {
-		if ((GDMA->ChEnReg & BIT(GDMA_ChNum)) == 0 || \
-			(GDMA->CH[GDMA_ChNum].CFG_LOW & BIT_CFGx_L_INACTIVE)) {
-			break;
+		if (GDMA->CH[GDMA_ChNum].CFG_LOW & BIT_CFGx_L_INACTIVE) {
+			GDMA_Cmd(GDMA_Index, GDMA_ChNum, DISABLE);
+			return TRUE;
 		}
-	}
-	/*If the channel is still active after the timeout period, resume is required*/
-	if (timeout == 0) {
-		GDMA_Resume(GDMA_Index, GDMA_ChNum);
-		return FALSE;
+		DelayUs(1);
 	}
 
-	GDMA_Cmd(GDMA_Index, GDMA_ChNum, DISABLE);
-	return TRUE;
+	/* The channel did not become inactive, it stays suspended. Resuming it would let it run on
+	 * and ask for the same wait again, the caller decides what to do. */
+	return FALSE;
 }
 
 /**
- * @brief Check if the channel is active
- *
- * @param GDMA_Index 0
- * @param GDMA_ChNum 0 ~ 7
- * @retval TRUE/FALSE
- */
+  * @brief Check if the channel is active.
+  * @param GDMA_Index Always 0.
+  * @param GDMA_ChNum 0 ~ 7.
+  * @return  TRUE if the channel is active, FALSE otherwise.
+  */
 __weak
 u8 GDMA_ChannelIsActive(u8 GDMA_Index, u8 GDMA_ChNum)
 {
@@ -285,7 +363,7 @@ u8 GDMA_ChannelIsActive(u8 GDMA_Index, u8 GDMA_ChNum)
 	assert_param(IS_GDMA_Index(GDMA_Index));
 	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
 
-	if ((GDMA->ChEnReg & BIT(GDMA_ChNum)) && \
+	if ((GDMA->ChEnReg & BIT(GDMA_ChNum)) &&
 		((GDMA->CH[GDMA_ChNum].CFG_LOW & BIT_CFGx_L_INACTIVE) == 0)) {
 		return TRUE;
 	}

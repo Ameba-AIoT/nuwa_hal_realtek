@@ -14,10 +14,15 @@
 #include "section_config_rom.h"
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 // special purpose
 #define CMD_TABLE_DATA_SECTION				SECTION(".cmd.table.data")
 #define GIT_VER_TABLE_SECTION				SECTION(".git.ver.data")
 #define IPC_TABLE_DATA_SECTION				SECTION(".ipc.table.data")
+#define UNITY_TABLE_DATA_SECTION			SECTION(".unity.table.rodata")
 
 /* ATCMD section type 1: used by all cores */
 #ifdef CONFIG_SUPPORT_ATCMD
@@ -43,24 +48,29 @@
 
 // Image 3 Entry Data
 #define IMAGE3_ENTRY_SECTION				SECTION(".image3.nsc_entry.text")
+#define IMAGE3_BOOT_SECTION					SECTION(".image3.entry.data")
+
+#define _SEC_STR2(x)						#x
+#define _SEC_STR(x)							_SEC_STR2(x)
 
 // Define Non-Cacheable region
-#define SRAM_NOCACHE_DATA_SECTION			SECTION(".nocache.data")
-
-#define TIMESENSITIVE_TEXT_SECTION			SECTION(".timesensitive.text")
-#define TIMESENSITIVE_DATA_SECTION			SECTION(".timesensitive.data")
+#define SRAM_NOCACHE_DATA_SECTION			SECTION(".nocache.data." _SEC_STR(__LINE__))
 
 /* non.dram can put in Flash(No DeepPowerDown) or SRAM after psram disabled, such as pmc code */
-#define NON_DRAM_TEXT_SECTION				SECTION(".non.dram.text")
+#define NON_DRAM_TEXT_SECTION				SECTION(".non.dram.text." _SEC_STR(__LINE__))
 
 /* .sramdram.only means cannot put in Flash, such as flash api */
-#define SRAMDRAM_ONLY_TEXT_SECTION			SECTION(".sramdram.only.text")
+#define SRAMDRAM_ONLY_TEXT_SECTION			SECTION(".sramdram.only.text." _SEC_STR(__LINE__))
 
 /* sram only used in pmc flow, such as deepsleep entry when flash deep down or after psram disabled */
-#define SRAM_ONLY_TEXT_SECTION				SECTION(".sram.only.text")
-#define SRAM_ONLY_DATA_SECTION				SECTION(".sram.only.data")
+#define SRAM_ONLY_TEXT_SECTION				SECTION(".sram.only.text." _SEC_STR(__LINE__))
+#define SRAM_ONLY_DATA_SECTION				SECTION(".sram.only.data." _SEC_STR(__LINE__))
 
-#define SRAM_WLAN_CRITICAL_CODE_SECTION     SRAMDRAM_ONLY_TEXT_SECTION
+/* Wlan critical code, which could be put in sram */
+#define SRAM_WLAN_CRITICAL_CODE_SECTION		//SECTION(".wlan.critical.text")
+#define SRAM_IPERF_CRITICAL_CODE_SECTION	//SECTION(".wlan.critical.text")
+#define SRAM_LWIP_CRITICAL_CODE_SECTION_L1	//SECTION(".wlan.critical.text")
+#define SRAM_LWIP_CRITICAL_CODE_SECTION_L2
 
 // Wlan Section(Not Used)
 #define WLAN_ROM_TEXT_SECTION
@@ -68,4 +78,8 @@
 #define WLAN_RAM_MAP_SECTION
 #define WLAN_ROM_BSS_SECTION
 
+
+#ifdef __cplusplus
+}
+#endif
 #endif //_SECTION_CONFIG_H_

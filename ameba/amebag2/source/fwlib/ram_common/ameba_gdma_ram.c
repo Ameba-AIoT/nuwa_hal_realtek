@@ -22,7 +22,7 @@ static u8 GDMA_IrqNum[8] = {
   * @{
   */
 
-/** @defgroup GDMA
+/** @defgroup GDMA GDMA
   * @brief	GDMA driver modules
   * @{
   */
@@ -34,9 +34,8 @@ static u8 GDMA_IrqNum[8] = {
 
 /**
   * @brief  Fill each GDMA_InitStruct member with its default value.
-  * @param  GDMA_InitStruct: pointer to a GDMA_InitTypeDef structure which will be
+  * @param  GDMA_InitStruct Pointer to a @ref GDMA_InitTypeDef structure which will be
   *         initialized.
-  * @retval None
   */
 __weak
 void GDMA_StructInit(PGDMA_InitTypeDef GDMA_InitStruct)
@@ -54,11 +53,10 @@ void GDMA_StructInit(PGDMA_InitTypeDef GDMA_InitStruct)
 /**
   * @brief  Initialize the GDMA registers according to the specified parameters
   *         in GDMA_InitStruct.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  GDMA_InitStruct: pointer to a GDMA_InitTypeDef structure that contains
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  GDMA_InitStruct Pointer to a @ref GDMA_InitTypeDef structure that contains
   *         the configuration information for the GDMA peripheral.
-  * @retval   None
   */
 __weak
 void GDMA_Init(u8 GDMA_Index, u8 GDMA_ChNum, PGDMA_InitTypeDef GDMA_InitStruct)
@@ -157,15 +155,14 @@ void GDMA_Init(u8 GDMA_Index, u8 GDMA_ChNum, PGDMA_InitTypeDef GDMA_InitStruct)
 }
 
 /**
-  * @brief  Set LLP mode when use GDMA GDMA_LLPx_L (AmebaZ not support this mode).
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  MultiBlockCount: block counts.
-  * @param  pGdmaChLli: LLP node list, point to a Linked List Item.
-  * @param  round:
+  * @brief  Set LLP mode when use GDMA Linked List Pointer Register.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  MultiBlockCount Block counts.
+  * @param  pGdmaChLli LLP node list, point to a Linked List Item.
+  * @param  round
   *        @arg 0 Linear list, last node id last one
   *        @arg 1 Last node is not the end.
-  * @retval   None
   */
 __weak
 void GDMA_SetLLP(u8 GDMA_Index, u8 GDMA_ChNum, u32 MultiBlockCount, struct GDMA_CH_LLI *pGdmaChLli, u32 round)
@@ -197,7 +194,7 @@ void GDMA_SetLLP(u8 GDMA_Index, u8 GDMA_ChNum, u32 MultiBlockCount, struct GDMA_
 		pLliEle = &pGdmaChLli->LliEle;
 
 		/* Clear the last element llp enable bit */
-		if ((1 == MultiBlockCount) & (~round)) {
+		if ((MultiBlockCount == 1) && (round == 0)) {
 			CtlxLow &= ~(GDMA_BIT_CTLx_L_LLP_DST_EN |
 						 GDMA_BIT_CTLx_L_LLP_SRC_EN);
 		}
@@ -219,125 +216,107 @@ void GDMA_SetLLP(u8 GDMA_Index, u8 GDMA_ChNum, u32 MultiBlockCount, struct GDMA_
 }
 
 /**
-  * @brief  Clear the specidied Pending Interrupt status.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  GDMA_IT: specifies the UARTx interrupt sources whose interrupt status will be cleared.
-  *          This parameter can be one or combinations of the following values:
-  *            @arg TransferType
-  *            @arg BlockType
-  *            @arg ErrType
-  * @note  This function completes clearing the specified type interrupt status. Which type
-  *            interrupt status will be cleared, refer to the parameter "GDMA_IT".
-  * @return   Active interrupt types whose interrupt status is cleared.
-  *               This return value refers to @ref DMA_interrupts_definition
+  * @brief  Get the pending interrupt types of a GDMA channel without clearing them.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @note  Only the masked status registers are read. Pair with GDMA_ClearINTPendingBit()
+  *            to clear exactly the types that were read, so an interrupt arriving in between
+  *            stays pending for the next ISR.
+  * @return  Pending interrupt types, refer to @ref GDMA_Interrupt_Type.
   */
 __weak  u32
-GDMA_ClearINTPendingBit(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT)
+GDMA_GetINTStatus(u8 GDMA_Index, u8 GDMA_ChNum)
 {
 	GDMA_TypeDef *GDMA = ((GDMA_TypeDef *) GDMA_BASE);
 	uint32_t temp_isr = 0;
+
+	(void)GDMA_Index;
 
 	if (TrustZone_IsSecure()) {
 		GDMA = ((GDMA_TypeDef *) GDMA0_REG_BASE_S);
 	}
 
-	/* Check the parameters */
-	assert_param(IS_GDMA_Index(GDMA_Index));
-	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
-	assert_param(IS_GDMA_CONFIG_IT(GDMA_IT));
+	if (GDMA_INT_GET(GDMA->GDMA_STATUSTFR_L, GDMA_ChNum)) {
+		temp_isr |= TransferType;
+	}
+	if (GDMA_INT_GET(GDMA->GDMA_STATUSBLOCK_L, GDMA_ChNum)) {
+		temp_isr |= BlockType;
+	}
+	/*GDMA_STATUSERR_L: protocol error, GDMA_STATUSERR_H: secure error*/
+	if (GDMA_INT_GET(GDMA->GDMA_STATUSERR_L, GDMA_ChNum) || GDMA_INT_GET(GDMA->GDMA_STATUSERR_H, GDMA_ChNum)) {
+		temp_isr |= ErrType;
+	}
 
-	/* get isr */
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWTFR_L, GDMA->GDMA_STATUSTFR_L, GDMA_ChNum)) {
-		temp_isr |= (TransferType & GDMA_IT);
-	}
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWBLOCK_L, GDMA->GDMA_STATUSBLOCK_L, GDMA_ChNum)) {
-		temp_isr |= (BlockType & GDMA_IT);
-	}
-	/*GDMA_RAWERR_L: protocol error*/
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWERR_L, GDMA->GDMA_STATUSERR_L, GDMA_ChNum)) {
-		temp_isr |= (ErrType & GDMA_IT);
-	}
-	/*GDMA_RAWERR_H, secure error. If DMAC_SECURE_MODE has not been defined, it is rereserved. */
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWERR_H, GDMA->GDMA_STATUSERR_H, GDMA_ChNum)) {
-		temp_isr |= (ErrType & GDMA_IT);
+	return temp_isr;
+}
+
+/**
+  * @brief  Clear the specified Pending Interrupt status.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  GDMA_IT Specifies the GDMA interrupt sources whose interrupt status will be cleared.
+  *          This parameter can be one or combinations of the following values:
+  *            @arg TransferType
+  *            @arg BlockType
+  *            @arg ErrType
+  * @note  Only the types in "GDMA_IT" are cleared, nothing is read. Use GDMA_GetINTStatus()
+  *            to read the pending types first.
+  */
+__weak  void
+GDMA_ClearINTPendingBit(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT)
+{
+	GDMA_TypeDef *GDMA = ((GDMA_TypeDef *) GDMA_BASE);
+
+	(void)GDMA_Index;
+
+	if (TrustZone_IsSecure()) {
+		GDMA = ((GDMA_TypeDef *) GDMA0_REG_BASE_S);
 	}
 
 	/* clear the selected DMA interrupts */
 	if (GDMA_IT & TransferType) {
-		GDMA_INT_SET(GDMA->GDMA_CLEARTFR_L, GDMA_ChNum);
+		GDMA->GDMA_CLEARTFR_L = BIT(GDMA_ChNum);
 	}
 
 	if (GDMA_IT & BlockType) {
-		GDMA_INT_SET(GDMA->GDMA_CLEARBLOCK_L, GDMA_ChNum);
+		GDMA->GDMA_CLEARBLOCK_L = BIT(GDMA_ChNum);
 	}
 
 	if (GDMA_IT & ErrType) {
-		GDMA_INT_SET(GDMA->GDMA_CLEARERR_L, GDMA_ChNum);
-		GDMA_INT_SET(GDMA->GDMA_CLEARERR_H, GDMA_ChNum);
+		GDMA->GDMA_CLEARERR_L = BIT(GDMA_ChNum);
+		GDMA->GDMA_CLEARERR_H = BIT(GDMA_ChNum);
 	}
-
-	return temp_isr;
 }
 
 /**
   * @brief  Clear all the Pending Interrupt status.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @note    Clear all the active interrupts status for the current GDMA channel.
-  * @return   Active interrupt types whose interrupt status is cleared.
-  *               This return value refers to @ref DMA_interrupts_definition
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @note  Clear all the active interrupts status for the current GDMA channel.
+  * @return  Active interrupt types whose interrupt status is cleared,
+  *         refer to @ref GDMA_Interrupt_Type.
   */
 __weak  u32
 GDMA_ClearINT(u8 GDMA_Index, u8 GDMA_ChNum)
 {
-	GDMA_TypeDef *GDMA = ((GDMA_TypeDef *) GDMA_BASE);
-	uint32_t temp_isr = 0;
-
-	if (TrustZone_IsSecure()) {
-		GDMA = ((GDMA_TypeDef *) GDMA0_REG_BASE_S);
-	}
-
-	/* Check the parameters */
-	assert_param(IS_GDMA_Index(GDMA_Index));
-	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
-
-	/* get isr */
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWTFR_L, GDMA->GDMA_STATUSTFR_L, GDMA_ChNum)) {
-		temp_isr |= TransferType;
-	}
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWBLOCK_L, GDMA->GDMA_STATUSBLOCK_L, GDMA_ChNum)) {
-		temp_isr |= BlockType;
-	}
-	/*GDMA_RAWERR_L: protocol error*/
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWERR_L, GDMA->GDMA_STATUSERR_L, GDMA_ChNum)) {
-		temp_isr |= ErrType;
-	}
-	/*GDMA_RAWERR_H, secure error. If DMAC_SECURE_MODE has not been defined, it is rereserved. */
-	if (GDMA_INT_STATUS(GDMA->GDMA_RAWERR_H, GDMA->GDMA_STATUSERR_H, GDMA_ChNum)) {
-		temp_isr |= ErrType;
-	}
+	u32 temp_isr = GDMA_GetINTStatus(GDMA_Index, GDMA_ChNum);
 
 	/* clear all types of interrupt */
-	GDMA_INT_SET(GDMA->GDMA_CLEARTFR_L, GDMA_ChNum);
-	GDMA_INT_SET(GDMA->GDMA_CLEARBLOCK_L, GDMA_ChNum);
-	GDMA_INT_SET(GDMA->GDMA_CLEARERR_L, GDMA_ChNum);
-	GDMA_INT_SET(GDMA->GDMA_CLEARERR_H, GDMA_ChNum);
+	GDMA_ClearINTPendingBit(GDMA_Index, GDMA_ChNum, TransferType | BlockType | ErrType);
 
 	return temp_isr;
 }
 
 /**
-  * @brief  Enables or disables the specified GDMA interrupts.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  GDMA_IT: specifies the GDMA interrupt sources to be enabled or disabled.
+  * @brief  Enable or disable the specified GDMA interrupts.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  GDMA_IT Specifies the GDMA interrupt sources to be enabled or disabled.
   *          This parameter can be one or combinations of the following values:
   *            @arg TransferType
   *            @arg BlockType
   *            @arg ErrType
-  * @param  NewState: DISABLE/ENABLE.
-  * @retval   None
+  * @param  NewState DISABLE/ENABLE.
   */
 __weak  void
 GDMA_INTConfig(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT, u32 NewState)
@@ -392,10 +371,9 @@ GDMA_INTConfig(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT, u32 NewState)
 
 /**
   * @brief  GDMA channel Disable/Enable.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  NewState: Disable/Enable.
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  NewState Disable/Enable.
   */
 __weak  void
 GDMA_Cmd(u8 GDMA_Index, u8 GDMA_ChNum, u32 NewState)
@@ -426,13 +404,12 @@ GDMA_Cmd(u8 GDMA_Index, u8 GDMA_ChNum, u32 NewState)
 }
 
 /**
-  * @brief  GDMA AutoReload set.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  CleanType: This parameter can be any combination of the following values:
-  *		 @arg CLEAN_RELOAD_SRC
-  *		 @arg CLEAN_RELOAD_DST
-  * @retval   None
+  * @brief  Clear GDMA AutoReload bits for the specified channel.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  CleanType This parameter can be any combination of the following values:
+  *            @arg CLEAN_RELOAD_SRC
+  *            @arg CLEAN_RELOAD_DST
   */
 __weak  void
 GDMA_ChCleanAutoReload(u8 GDMA_Index, u8 GDMA_ChNum, u32 CleanType)
@@ -464,10 +441,9 @@ GDMA_ChCleanAutoReload(u8 GDMA_Index, u8 GDMA_ChNum, u32 CleanType)
 
 /**
   * @brief  Set source address.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  SrcAddr: source address
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  SrcAddr Source address.
   */
 __weak
 void GDMA_SetSrcAddr(u8 GDMA_Index, u8 GDMA_ChNum, u32 SrcAddr)
@@ -487,9 +463,9 @@ void GDMA_SetSrcAddr(u8 GDMA_Index, u8 GDMA_ChNum, u32 SrcAddr)
 
 /**
   * @brief  Get the source reading address during DMA transmission.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @return Source address
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  Source address.
   */
 __weak
 u32 GDMA_GetSrcAddr(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -509,9 +485,9 @@ u32 GDMA_GetSrcAddr(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Get the destination writing address during DMA transmission.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @return Destination address
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  Destination address.
   */
 __weak
 u32 GDMA_GetDstAddr(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -531,10 +507,9 @@ u32 GDMA_GetDstAddr(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Set destination address.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  DstAddr: destination address
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  DstAddr Destination address.
   */
 __weak
 void GDMA_SetDstAddr(u8 GDMA_Index, u8 GDMA_ChNum, u32 DstAddr)
@@ -553,11 +528,10 @@ void GDMA_SetDstAddr(u8 GDMA_Index, u8 GDMA_ChNum, u32 DstAddr)
 }
 
 /**
-  * @brief  Set GDMA block size
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @param  BlkSize:
-  * @retval   None
+  * @brief  Set GDMA block size.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  BlkSize Block transfer size.
   */
 __weak
 void GDMA_SetBlkSize(u8 GDMA_Index, u8 GDMA_ChNum, u32 BlkSize)
@@ -582,10 +556,10 @@ void GDMA_SetBlkSize(u8 GDMA_Index, u8 GDMA_ChNum, u32 BlkSize)
 }
 
 /**
-  * @brief  Get the total number of data bytes written to the target memory or peripheral device during DMA transmission.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @return   Block size configured for the current GDMA channel
+  * @brief  Get the block transfer size configured for the specified GDMA channel.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  Block size configured for the current GDMA channel.
   */
 __weak
 u32 GDMA_GetBlkSize(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -602,14 +576,16 @@ u32 GDMA_GetBlkSize(u8 GDMA_Index, u8 GDMA_ChNum)
 	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
 
 	BlkSize = GDMA->CH[GDMA_ChNum].GDMA_CTLx_H;
-	return 	BlkSize;
+	return BlkSize;
 }
 
 /**
   * @brief  Register channel if this channel is used.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  IrqFun IRQ handler function.
+  * @param  IrqData IRQ handler data.
+  * @param  IrqPriority IRQ priority.
   */
 static void GDMA_ChnlRegister(u8 GDMA_Index, u8 GDMA_ChNum, IRQ_FUN IrqFun, u32 IrqData, u32 IrqPriority)
 {
@@ -633,9 +609,8 @@ static void GDMA_ChnlRegister(u8 GDMA_Index, u8 GDMA_ChNum, IRQ_FUN IrqFun, u32 
 
 /**
   * @brief  Unregister channel if this channel is not used.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
   */
 static void GDMA_ChnlUnRegister(u8 GDMA_Index, u8 GDMA_ChNum)
 {
@@ -656,11 +631,11 @@ static void GDMA_ChnlUnRegister(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Allocate a free channel.
-  * @param  GDMA_Index: 0 .
-  * @param  IrqFun: GDMA IRQ callback function.
-  * @param  IrqData: GDMA IRQ callback data.
-  * @param  IrqPriority: GDMA IrqPriority.
-  * @retval GDMA_ChNum
+  * @param  GDMA_Index Always 0.
+  * @param  IrqFun GDMA IRQ callback function.
+  * @param  IrqData GDMA IRQ callback data.
+  * @param  IrqPriority GDMA IrqPriority.
+  * @return  Allocated GDMA channel number, or 0xFF if no free channel is available.
   */
 __weak  u8
 GDMA_ChnlAlloc(u32 GDMA_Index, IRQ_FUN IrqFun, u32 IrqData, u32 IrqPriority)
@@ -698,9 +673,9 @@ GDMA_ChnlAlloc(u32 GDMA_Index, IRQ_FUN IrqFun, u32 IrqData, u32 IrqPriority)
 
 /**
   * @brief  Free a channel, this channel will not be used.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval TRUE/FLASE
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  TRUE if the channel is successfully freed, FALSE otherwise.
   */
 __weak  u8
 GDMA_ChnlFree(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -729,12 +704,12 @@ GDMA_ChnlFree(u8 GDMA_Index, u8 GDMA_ChNum)
 	return ret;
 }
 /**
- * @brief Get whether the fifo is empty
- *
- * @param  GDMA_Index: 0.
- * @param  GDMA_ChNum: 0 ~ 7.
- * @retval TRUE/FALSE
- */
+  * @brief  Get whether the FIFO is empty.
+  *
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  TRUE if the channel FIFO is empty, FALSE otherwise.
+  */
 __weak u8
 GDMA_ChnlFIFOIsEmpty(u8 GDMA_Index, u8 GDMA_ChNum)
 {
@@ -755,10 +730,10 @@ GDMA_ChnlFIFOIsEmpty(u8 GDMA_Index, u8 GDMA_ChNum)
 	return ret;
 }
 /**
-  * @brief  Get irq number for a channel.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval   IrqNum
+  * @brief  Get IRQ number for a channel.
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  IRQ number for the specified GDMA channel.
   */
 __weak  u8
 GDMA_GetIrqNum(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -775,9 +750,9 @@ GDMA_GetIrqNum(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Set channel priority.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval   IrqNum
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @param  ChnlPriority Channel priority to set.
   */
 __weak  void
 GDMA_SetChnlPriority(u8 GDMA_Index, u8 GDMA_ChNum, u32 ChnlPriority)
@@ -803,9 +778,8 @@ GDMA_SetChnlPriority(u8 GDMA_Index, u8 GDMA_ChNum, u32 ChnlPriority)
 
 /**
   * @brief  Suspend a channel.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
   */
 __weak  void
 GDMA_Suspend(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -823,9 +797,8 @@ GDMA_Suspend(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Resume a channel.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
   */
 __weak  void
 GDMA_Resume(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -843,9 +816,9 @@ GDMA_Resume(u8 GDMA_Index, u8 GDMA_ChNum)
 
 /**
   * @brief  Abort a channel.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 7.
-  * @retval TRUE/FALSE
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 7.
+  * @return  TRUE if the channel is successfully aborted, FALSE otherwise.
   */
 __weak  u8
 GDMA_Abort(u8 GDMA_Index, u8 GDMA_ChNum)
@@ -855,40 +828,32 @@ GDMA_Abort(u8 GDMA_Index, u8 GDMA_ChNum)
 	if (TrustZone_IsSecure()) {
 		GDMA = ((GDMA_TypeDef *) GDMA0_REG_BASE_S);
 	}
-	/* Check the parameters */
-	assert_param(IS_GDMA_Index(GDMA_Index));
-	assert_param(IS_GDMA_ChannelNum(GDMA_ChNum));
 
 	GDMA_Suspend(GDMA_Index, GDMA_ChNum);
-	/*If ChEnReg[GDMA_ChNum] is not equal to 0, it means that
-	  the channel is working and the Suspend status must be checked.*/
+	/* CH_EN can only be cleared once INACTIVE is set (a write of 0 is ignored otherwise), so wait for INACTIVE only.
+	 * On timeout the channel is left suspended; resuming would make the caller's later disable ineffective. */
 	while (timeout--) {
-		if ((GDMA_GET_CHENREG_L_1_CH_EN(GDMA->GDMA_CHENREG_L_1) & BIT(GDMA_ChNum)) == 0 || \
-			(GDMA->CH[GDMA_ChNum].GDMA_CFGx_L & GDMA_BIT_CFGx_L_INACTIVE)) {
-			break;
+		if (GDMA->CH[GDMA_ChNum].GDMA_CFGx_L & GDMA_BIT_CFGx_L_INACTIVE) {
+			GDMA_Cmd(GDMA_Index, GDMA_ChNum, DISABLE);
+			return TRUE;
 		}
-	}
-	/*If the channel is still active after the timeout period, resume is required*/
-	if (timeout == 0) {
-		GDMA_Resume(GDMA_Index, GDMA_ChNum);
-		return FALSE;
+		DelayUs(1);
 	}
 
-	GDMA_Cmd(GDMA_Index, GDMA_ChNum, DISABLE);
-	return TRUE;
+	return FALSE;
 }
 
 /**
   * @brief  Set Source Gather.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 3.
-  * @param  Src_GatherCount: Source continuous transfer count between consecutive gather boundaries,
-  * 						  align to src data width.
-  * @param  Src_GatherInterval: Source gather interval, align to src data width.
-  * @note   1.Must be used after GDMA_Init.
-  * @note   2.Only available when the CTLx_L.SINC bit indicates an incrementing address control and
-  * 	    SARx should be aligned with SRC_TR_WIDTH
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 3.
+  * @param  Src_GatherCount Source continuous transfer count between consecutive gather boundaries,
+  *         align to src data width.
+  * @param  Src_GatherInterval Source gather interval, align to src data width.
+  * @note
+  *         - Must be used after GDMA_Init.
+  *         - Only available when the CTLx_L.SINC bit indicates an incrementing address control and
+  *           SARx should be aligned with SRC_TR_WIDTH.
   */
 __weak
 void GDMA_SourceGather(u8 GDMA_Index, u8 GDMA_ChNum, u32 Src_GatherCount, u32 Src_GatherInterval)
@@ -907,15 +872,15 @@ void GDMA_SourceGather(u8 GDMA_Index, u8 GDMA_ChNum, u32 Src_GatherCount, u32 Sr
 
 /**
   * @brief  Set destination Scatter.
-  * @param  GDMA_Index: 0.
-  * @param  GDMA_ChNum: 0 ~ 3.
-  * @param  Dst_ScatterCount: Destination contiguous transfer count between successive scatter boundaries,
-  * 						   align to dest data width.
-  * @param  Dst_ScatterInterval: Destination scatter interval, align to dest data width.
-  * @note   1.Must be used after GDMA_Init.
-  * @note 	2.Only available when CTLx_L.DINC bit indicates an incrementing address control and
-  *         DARx should be aligned with DST_TR_WIDTH.
-  * @retval   None
+  * @param  GDMA_Index Always 0.
+  * @param  GDMA_ChNum 0 ~ 3.
+  * @param  Dst_ScatterCount Destination contiguous transfer count between successive scatter boundaries,
+  *         align to dest data width.
+  * @param  Dst_ScatterInterval Destination scatter interval, align to dest data width.
+  * @note
+  *         - Must be used after GDMA_Init.
+  *         - Only available when CTLx_L.DINC bit indicates an incrementing address control and
+  *           DARx should be aligned with DST_TR_WIDTH.
   */
 __weak
 void GDMA_DestinationScatter(u8 GDMA_Index, u8 GDMA_ChNum, u32 Dst_ScatterCount, u32 Dst_ScatterInterval)
@@ -932,12 +897,11 @@ void GDMA_DestinationScatter(u8 GDMA_Index, u8 GDMA_ChNum, u32 Dst_ScatterCount,
 	GDMA->CH[GDMA_ChNum].GDMA_DSRx_L = GDMA_DSRx_L_DSC(Dst_ScatterCount) | GDMA_DSRx_L_DSI(Dst_ScatterInterval);
 }
 /**
- * @brief Check if the channel is active
- *
- * @param GDMA_Index 0
- * @param GDMA_ChNum 0 ~ 7
- * @retval TRUE/FALSE
- */
+  * @brief Check if the channel is active.
+  * @param GDMA_Index Always 0.
+  * @param GDMA_ChNum 0 ~ 7.
+  * @return  TRUE if the channel is active, FALSE otherwise.
+  */
 __weak
 u8 GDMA_ChannelIsActive(u8 GDMA_Index, u8 GDMA_ChNum)
 {
@@ -955,6 +919,7 @@ u8 GDMA_ChannelIsActive(u8 GDMA_Index, u8 GDMA_ChNum)
 	}
 	return FALSE;
 }
+
 /**
   * @}
   */

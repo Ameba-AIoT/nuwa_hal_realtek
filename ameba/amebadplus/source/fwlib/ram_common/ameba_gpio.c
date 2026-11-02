@@ -6,6 +6,42 @@
 
 #include "ameba_soc.h"
 
+/** @addtogroup Ameba_Periph_Driver
+  * @{
+  */
+
+/** @defgroup GPIO GPIO
+  * @{
+  */
+
+static GPIO_TypeDef *GPIO_PortAddrGet(u32 GPIO_Port)
+{
+	GPIO_TypeDef *GPIO = NULL;
+
+	assert_param(IS_GPIO_PORT_NUM(GPIO_Port));
+
+	if (TrustZone_IsSecure()) {
+		GPIO = GPIO_PORTx_S[GPIO_Port];
+	} else {
+		GPIO = GPIO_PORTx[GPIO_Port];
+	}
+
+	return GPIO;
+}
+
+/** @defgroup GPIO_Exported_Functions GPIO Exported Functions
+  * @{
+  */
+
+/**
+  * @brief  Initialize the GPIO registers according to the specified parameters
+  *         in GPIO_InitStruct.
+  * @param  GPIO_InitStruct Pointer to a GPIO_InitTypeDef structure that contains
+  *         the configuration information for the GPIO peripheral.
+  * @note
+  *         - OpenDrain output: on drive + OUT + GPIO[gpio_bit] = 0, pin should have pull-up resistor.
+  *         - Input HighZ: no drive + IN, user can input high or low use this pin.
+  */
 void GPIO_Init(GPIO_InitTypeDef  *GPIO_InitStruct)
 {
 	/* open gpio function and clock */
@@ -34,21 +70,11 @@ void GPIO_Init(GPIO_InitTypeDef  *GPIO_InitStruct)
 	}
 }
 
-static GPIO_TypeDef *GPIO_PortAddrGet(u32 GPIO_Port)
-{
-	GPIO_TypeDef *GPIO = NULL;
-
-	assert_param(IS_GPIO_PORT_NUM(GPIO_Port));
-
-	if (TrustZone_IsSecure()) {
-		GPIO = GPIO_PORTx_S[GPIO_Port];
-	} else {
-		GPIO = GPIO_PORTx[GPIO_Port];
-	}
-
-	return GPIO;
-}
-
+/**
+  * @brief  Get the interrupt status.
+  * @param  GPIO_Port Specifies port number, which can be any GPIO_PORT_X defined in @ref GPIO_Port_Type.
+  * @return The interrupt status of the specified port pins
+  */
 u32 GPIO_INTStatusGet(u32 GPIO_Port)
 {
 	GPIO_TypeDef *GPIO = GPIO_PortAddrGet(GPIO_Port);
@@ -56,6 +82,10 @@ u32 GPIO_INTStatusGet(u32 GPIO_Port)
 	return GPIO->GPIO_INT_STATUS;
 }
 
+/**
+  * @brief  Clear the edge interrupt status.
+  * @param  GPIO_Port Specifies port number, which can be any GPIO_PORT_X defined in @ref GPIO_Port_Type.
+  */
 void GPIO_INTStatusClearEdge(u32 GPIO_Port)
 {
 	GPIO_TypeDef *GPIO = NULL;
@@ -69,41 +99,23 @@ void GPIO_INTStatusClearEdge(u32 GPIO_Port)
 	GPIO->GPIO_INT_EOI = IntStatus;
 }
 
-u32 GPIO_DirectionGet(u32 port, u32 pin_mask)
+/**
+  * @brief  Get the data direction of a GPIO pin.
+  * @param  port Port number, which can be any GPIO_PORT_X defined in @ref GPIO_Port_Type.
+  * @param  pin_mask Bitmask with exactly one bit set, identifying the pin.
+  * @return GPIO_Mode_OUT if the pin is configured as output, GPIO_Mode_IN otherwise.
+  */
+u32 GPIO_DirectionGet(u8 port, u32 pin_mask)
 {
 	GPIO_TypeDef *GPIO = GPIO_PortAddrGet(port);
 
-	/* pin_mask must encode exactly one pin. */
 	assert_param(pin_mask != 0 && (pin_mask & (pin_mask - 1)) == 0);
 
 	return (GPIO->PORT[0].GPIO_DDR & pin_mask) ? GPIO_Mode_OUT : GPIO_Mode_IN;
 }
 
-u8 PAD_PullCtrlGet(u8 pin_name)
-{
-	u32 reg_pu = 0;
-	u32 reg_pd = 0;
-	u8 port_num = PORT_NUM(pin_name);
-	u8 pin_num = PIN_NUM(pin_name);
+/** @} */
 
-	switch (port_num) {
-	case 0: /* GPIO-A */
-		reg_pu = HAL_READ32(PINMUX_REG_BASE, REG_PAD_PU_1);
-		reg_pd = HAL_READ32(PINMUX_REG_BASE, REG_PAD_PD_1);
-		break;
-	case 1: /* GPIO-B */
-		reg_pu = HAL_READ32(PINMUX_REG_BASE, REG_PAD_PU_2);
-		reg_pd = HAL_READ32(PINMUX_REG_BASE, REG_PAD_PD_2);
-		break;
-	default:
-		return GPIO_PuPd_NOPULL;
-	}
+/** @} */
 
-	if (((reg_pu >> pin_num) & 0x1) && !((reg_pd >> pin_num) & 0x1)) {
-		return GPIO_PuPd_UP;
-	} else if (!((reg_pu >> pin_num) & 0x1) && ((reg_pd >> pin_num) & 0x1)) {
-		return GPIO_PuPd_DOWN;
-	}
-
-	return GPIO_PuPd_NOPULL;
-}
+/** @} */

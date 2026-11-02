@@ -7,8 +7,10 @@
 #include "platform_autoconf.h"
 #include "ameba_soc.h"
 
+uint32_t cur_device_id = 0;
+
 static uint32_t wakelock     = DEFAULT_WAKELOCK;
-static uint32_t sleep_type = SLEEP_PG; /* 0 is power gate, 1 is clock gate */
+static uint8_t sleep_type = SLEEP_PG; /* 0 is power gate, 1 is clock gate */
 SLEEP_ParamDef sleep_param ALIGNMTO(32); /* cacheline aligned for lp & np */
 
 static uint32_t deepwakelock     = DEFAULT_DEEP_WAKELOCK;
@@ -17,16 +19,6 @@ uint32_t system_can_yield = 1; /* default is can */
 
 static uint32_t timer_min_sleep_time = PMU_SLEEP_FOREVER;
 static uint32_t timer_max_sleep_time = PMU_SLEEP_FOREVER;
-
-#ifdef CONFIG_ARM_CORE_CM4
-#define PMC_TIMER_DEV PMCTIMER_DEV0
-#define PMC_TIMER_IRQ PMC_TIMER0_IRQ
-#define PMC_TIMER_INT_PRIO INT_PRI6
-#else
-#define PMC_TIMER_DEV PMCTIMER_DEV1
-#define PMC_TIMER_IRQ PMC_TIMER1_IRQ
-#define PMC_TIMER_INT_PRIO INT_PRI_LOWEST
-#endif
 
 /* ++++++++ FreeRTOS macro implementation ++++++++ */
 
@@ -55,7 +47,7 @@ uint32_t pmu_exec_sleep_hook_funs(void)
 	return nDeviceIdOffset;
 }
 
-void pmu_exec_wakeup_hook_funs(uint32_t nDeviceIdMax)
+void pmu_exec_wakeup_hook_funs(uint32_t nDeviceIdMax, uint32_t common_param)
 {
 	PSM_DD_HOOK_INFO *pPsmDdHookInfo = NULL;
 	uint32_t nDeviceIdOffset = 0;
@@ -65,17 +57,23 @@ void pmu_exec_wakeup_hook_funs(uint32_t nDeviceIdMax)
 
 		/*if this device register and sleep_hook_fun not NULL*/
 		if (pPsmDdHookInfo && pPsmDdHookInfo->wakeup_hook_fun) {
-			pPsmDdHookInfo->wakeup_hook_fun(0, pPsmDdHookInfo->wakeup_param_ptr);
+			pPsmDdHookInfo->wakeup_hook_fun(common_param, pPsmDdHookInfo->wakeup_param_ptr);
 		}
 	}
 }
 
 uint32_t pmu_set_sysactive_time(uint32_t timeout)
 {
-	u32 New_Cnt = 0;
+	uint32_t New_Cnt = 0;
 	PMCTIMER_TpyeDef *PMC_TIMER = PMC_TIMER_DEV;
 
-	New_Cnt = (u32)((((u64)timeout) << 15) / 1000); /*convert ms to cnt*/
+	/*convert ms to cnt:
+	  method: the ticks/ms equals 32 + 197/256 = 32.7695, and the deviation is 32.7695 - 32.768 = 0.0046%.
+	  The error is 46µs per second.The reason for using bit shift operations is to avoid division and
+	  improve the speed of operation.
+	*/
+	New_Cnt = (timeout << 5) + (((timeout << 7) + (timeout << 6) + (timeout << 2) + timeout) >> 8);
+
 	PMCTimerCnt_Set(PMC_TIMER, PMC_SLEEP_TIMER, New_Cnt);
 
 	return 0;
@@ -91,7 +89,6 @@ void pmu_register_sleep_callback(uint32_t nDeviceId, PSM_HOOK_FUN sleep_hook_fun
 	assert_param((sleep_hook_fun != NULL) || (wakeup_hook_fun != NULL));
 
 	pPsmDdHookInfo = &gPsmDdHookInfo[nDeviceId];
-	pPsmDdHookInfo->nDeviceId			= nDeviceId;
 	pPsmDdHookInfo->sleep_hook_fun		= sleep_hook_fun;
 	pPsmDdHookInfo->sleep_param_ptr		= sleep_param_ptr;
 	pPsmDdHookInfo->wakeup_hook_fun		= wakeup_hook_fun;
@@ -135,7 +132,7 @@ void aontimer_test()
 	RCC_PeriphClockCmd(APBPeriph_ATIM, APBPeriph_ATIM_CLOCK, ENABLE);
 	AONTimer_Setting(2000);
 	AONTimer_INT(ENABLE);
-	InterruptRegister(aontimer_int, AON_TIM_IRQ, NULL, 3);
+	InterruptRegister(aontimer_int, AON_TIM_IRQ, (u32)NULL, 3);
 	InterruptEn(AON_TIM_IRQ, 3);
 	SOCPS_SetAPWakeEvent(WAKE_SRC_AON_TIM, ENABLE);
 	SOCPS_SetNPWakeEvent(WAKE_SRC_KM4_WAKE_IRQ, ENABLE);
@@ -228,6 +225,14 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 	/*  Store gtimer timestamp before sleep */
 	*tick_before_sleep = SYSTIMER_TickGet();
 
+	/* exec sleep hook functions */
+	cur_device_id = pmu_exec_sleep_hook_funs();
+
+	if (cur_device_id != PMU_MAX) {
+		RTK_LOGS(NOTAG, RTK_LOG_DEBUG, "Sleep blocked because Dev %x  busy\n", cur_device_id);
+		return;
+	}
+
 	/* for test */
 #if 0
 	aontimer_test();
@@ -318,17 +323,21 @@ u32 pmc_wakeuptimer_int_hdl(UNUSED_WARN_DIS void *Data)
 
 void pmu_init_wakeup_timer(void)
 {
-	InterruptRegister(pmc_wakeuptimer_int_hdl, PMC_TIMER_IRQ, (uint32_t)NULL, PMC_TIMER_INT_PRIO);
+	InterruptRegister(pmc_wakeuptimer_int_hdl, PMC_TIMER_IRQ, (u32)NULL, PMC_TIMER_INT_PRIO);
 	InterruptEn(PMC_TIMER_IRQ, PMC_TIMER_INT_PRIO);
 	PMCTimer_INTConfig(PMC_TIMER_DEV, PMC_WAKEUP_TIMER, ENABLE);
 }
 
 void pmu_set_wakeup_timer(uint32_t timeout_ms)
 {
-	u32 timeout_cnt = 0;
+	uint32_t timeout_cnt = 0;
 	PMCTIMER_TpyeDef *PMC_TIMER = PMC_TIMER_DEV;
-
-	timeout_cnt = (timeout_ms << 15) / 1000;  /*convert ms to cnt*/
+	/*convert ms to cnt:
+	  method: the ticks/ms equals 32 + 197/256 = 32.7695, and the deviation is 32.7695 - 32.768 = 0.0046%.
+	  The error is 46µs per second.The reason for using bit shift operations is to avoid division and
+	  improve the speed of operation.
+	*/
+	timeout_cnt = (timeout_ms << 5) + (((timeout_ms << 7) + (timeout_ms << 6) + (timeout_ms << 2) + timeout_ms) >> 8);
 
 	PMCTimerCnt_Set(PMC_TIMER, PMC_WAKEUP_TIMER, timeout_cnt);
 }
@@ -342,10 +351,16 @@ void pmu_reset_wakeup_timer()
 
 void pmu_set_dsleep_active_time(uint32_t TimeOutMs)
 {
-	u32 New_Cnt = 0;
+	uint32_t New_Cnt = 0;
 	PMCTIMER_TpyeDef *PMC_TIMER = PMC_TIMER_DEV;
 
-	New_Cnt = (TimeOutMs << 15) / 1000;  /*convert ms to cnt*/
+	/*convert ms to cnt:
+	  method: the ticks/ms equals 32 + 197/256 = 32.7695, and the deviation is 32.7695 - 32.768 = 0.0046%.
+	  The error is 46µs per second.The reason for using bit shift operations is to avoid division and
+	  improve the speed of operation.
+	*/
+	New_Cnt = (TimeOutMs << 5) + (((TimeOutMs << 7) + (TimeOutMs << 6) + (TimeOutMs << 2) + TimeOutMs) >> 8);
+
 	PMCTimerCnt_Set(PMC_TIMER, PMC_DSLP_TIMER, New_Cnt);
 }
 

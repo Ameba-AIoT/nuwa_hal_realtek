@@ -41,7 +41,7 @@ struct CPU_BackUp_TypeDef {
 	u32 CPURegbackup_HP[25];
 	u32 CPUPSP_HP;
 	u32 PortSVC_Backup_HP;
-	u32 NVICbackup_HP[9];
+	u32 NVICbackup_HP[6];
 	u32 SYSTICKbackup_HP[4];
 	u32 SCBbackup_HP[4];
 	u32 BASEPRI_backup_HP;
@@ -50,17 +50,27 @@ struct CPU_BackUp_TypeDef {
 	u8 NVICIPbackup_HP[MAX_PERIPHERAL_IRQ_NUM];
 };
 
-extern struct CPU_BackUp_TypeDef PMC_BK;
 extern u32 WakeEventFlag;
+
+#if defined(CONFIG_ARM_CORE_CM4_KM4TZ)
+/* Secure core (KM4TZ/AP): NS register backup in KM4TZ's NS MSP area */
+#define PMC_BK          ((struct CPU_BackUp_TypeDef *)MSPLIM_RAM_HP_NS)
+/* Secure core (KM4TZ/AP): S register backup in KM4TZ's S MSP area */
+#define PMC_BK_S        ((struct CPU_BackUp_TypeDef *)MSPLIM_RAM_HP)
+#else
+/* Non-secure core (KM4NS/NP): backup in KM4NS's own MSP area */
+#define PMC_BK          ((struct CPU_BackUp_TypeDef *)MSPLIM_RAM_NS)
+#endif
 /*1. Sleep init*/
 void SOCPS_SleepInit(void);
 /*1.1 wake source settings.*/
 void SOCPS_SetNPWakeEvent(u32 Option, u32 NewStatus);
 void SOCPS_SetAPWakeEvent(u32 Option, u32 NewStatus);
-void SOCPS_WakeSourceSet(struct WakeEvent_TypeDef *sleep_wevent_config);
+void SOCPS_WakeSourceSet(const struct WakeEvent_TypeDef *sleep_wevent_config);
 /*1.2 Power setting*/
 void SOCPS_ReguDelayAdjust(u8 delay_count);
 void SOCPS_PowerManage(u8 regu_state);
+void SOCPS_SleepVoltRaiseTo0P9(void);
 /*1.3 Clock setting: XTAL and OSC4M. */
 void SOCPS_ClockSourceConfig(u8 regu_state, u8 xtal_mode, u8 osc_option);
 /*1.4 Peripheral clock settings. */
@@ -75,6 +85,7 @@ void SOCPS_SleepCG(void);
 void SOCPS_SleepPG_RAM_FOR_WFE(struct CPU_BackUp_TypeDef *bk);
 void SOCPS_SleepPG_RAM_FOR_WFI(struct CPU_BackUp_TypeDef *bk);
 void SOCPS_SleepCG_RAM(void);
+void SOCPS_PeriRestore(void);
 /*4. Reg backup/restore*/
 void SOCPS_NVICBackup(struct CPU_BackUp_TypeDef *bk, SysTick_Type *systick, NVIC_Type *nvic, SCB_Type *scb);
 void SOCPS_NVICReFill(struct CPU_BackUp_TypeDef *bk, SysTick_Type *systick, NVIC_Type *nvic, SCB_Type *scb);
@@ -105,7 +116,7 @@ void SOCPS_USBSuspendWakeControl(u8 status);
 void SOCPS_PowerStateSetInSleep(u8 pwr_sts);
 void SOCPS_PowerStateSetInNormal(u8 pwr_sts);
 void SOCPS_SetMemMode(u32 module, u32 mem_mode);
-
+u8 SOCPS_SDIOWakeCheck(void);
 #ifdef __cplusplus
 }
 #endif

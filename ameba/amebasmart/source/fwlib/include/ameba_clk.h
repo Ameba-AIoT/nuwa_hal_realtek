@@ -267,14 +267,6 @@ _LONG_CALL_ u32 PLL_GetHBUSClk(void);
   * @}
   */
 
-/** @defgroup RCC_CLK_Exported_Functions
-  * @{
-  */
-_LONG_CALL_ u32 RCC_PeriphClockEnableChk(u32 APBPeriph_Clock_in);
-/**
-  * @}
-  */
-
 
 /* Registers Definitions --------------------------------------------------------*/
 /**************************************************************************//**
@@ -316,6 +308,7 @@ void XTAL_PDCK(void);
 void XTAL_INIT(void);
 void XTAL_LPSDIG(u32 status);
 void CLK_SWITCH_XTAL(u32 State);
+u32 RCC_PeriphClockEnableChk(u32 APBPeriph_Clock_in);
 
 #define CA7_GET_CLKSEL(x)		((x >> 2) & 0x3)
 #define CA7_GET_CLKDIV(x)		(x & 0x3)
@@ -334,7 +327,6 @@ void CLK_SWITCH_XTAL(u32 State);
 #define APPLL_1480M			1400	// for Acut Vol when not cal
 #define APPLL_NULL			0
 
-#define CLK_LIMIT_PSRAM           (460 * MHZ_TICK_CNT)
 
 #define ISNPPLL				0
 #define ISAPPLL				0x80000000

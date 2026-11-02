@@ -73,7 +73,7 @@
   *			-InterruptEn(): Enable the NVIC interrupt and set irq priority
   *
   *
-  *      @note in SPI_Exported_Functions group, these functions below are about Interrupts
+  *      @note In SPI_Exported_Functions group, these functions below are about Interrupts
   *			and flags management:
   *			-SSI_GetIsr()
   *			-SSI_GetRawIsr()
@@ -110,7 +110,7 @@
   *
   *      7. Active the SPI  DMA TX/RX using SSI_SetDmaEnable() function.
   *
-  *      @note in SPI_Exported_Functions group, these functions below are about DMA:
+  *      @note In SPI_Exported_Functions group, these functions below are about DMA:
   *			-SSI_SetDmaEnable()
   *			-SSI_SetDmaLevel()
   *
@@ -122,11 +122,12 @@
   * @{
   */
 
-/** @defgroup SPI
+/** @defgroup SPI SPI
   * @brief SPI driver modules
   * @{
   */
 
+/// @cond
 /* AUTO_GEN_START */
 // Do NOT modify any AUTO_GEN code below
 
@@ -424,10 +425,15 @@ typedef struct {
 
 // Do NOT modify any AUTO_GEN code above
 /* AUTO_GEN_END */
+/// @endcond
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-//Please add your defination here
+
+//Please add your definition here
 
 /* Exported Types --------------------------------------------------------*/
 /** @addtogroup SPI_Exported_Types SPI Exported Types
@@ -440,34 +446,26 @@ typedef struct {
 typedef struct {
 	u32  SPI_DmaRxDataLevel;     /*!< Specifies the DMA receive data level.
 							     The dma_rx_req is generated when the number of valid data entries in the
-							     receive FIFO  is equal to or above this field value+1,and RDMAE=1.
-							     @note For Amebaz, the value range of this parameter should be 0 to 63,because
-							     the depth of Rx FIFO is 64. */
+							     receive FIFO  is equal to or above this field value+1,and RDMAE=1. */
 
 	u32  SPI_DmaTxDataLevel;    /*!< Specifies the DMA transmit data level.
 							     The dma_tx_req is generated when the number of valid data entries in the
-							     transmit FIFO is equal to or below this field value,and TDMAE=1.
-							     @note For Amebaz, the value range of this parameter should be 0 to 63,because
-							     the depth of Rx FIFO is 64. */
+							     transmit FIFO is equal to or below this field value,and TDMAE=1. */
 
 	u32  SPI_RxThresholdLevel;   /*!< Specifies the receive FIFO threshold level.
 							     This Parameter controls the level of entries(or above) at which the receive FIFO controller
 							     triggers an interrupt.When the number of receive FIFO entries is greater than or equal to this
-							     value +1,the receive FIFO full interrupt is triggered.
-							      @note For Amebaz, the value range of this parameter should be 0 to 63,because the depth
-							      of Rx FIFO is 64. */
+							     value +1,the receive FIFO full interrupt is triggered. */
 
 	u32  SPI_TxThresholdLevel;     /*!< Specifies the transmit FIFO threshold level.
 							     This Parameter controls the level of entries (or below) at which the transmit FIFO controller
 							     triggers an interrupt.When the number of transmit FIFO entries is less than or equal to this
-							     value,the transmit FIFO empty interrupt is triggered.
-							      @note For Amebaz, the value range of this parameter should be 0 to 63,because of the depth
-							      of Rx FIFO is 64. */
+							     value,the transmit FIFO empty interrupt is triggered. */
 
 	u32  SPI_SlaveSelectEnable;     /*!< Set the slave select enable flag.
 							     This Parameter controls which slave to be selected by master,each bit in SER register
 							     corresponds to a slave select line(ss_x_n) from spi master.
-							     @note The default vlaue of this parameter is 0,and one slave is selected.if more slaves to be selected,
+							     @note The default value of this parameter is 0,and one slave is selected.if more slaves to be selected,
 							     you may use SW way to do this.And this parameter is used only when the device is master. */
 
 	u32  SPI_ClockDivider;		    /*!< Specifies the SPI Baud Rate.
@@ -486,7 +484,7 @@ typedef struct {
 
 	u32   SPI_DataFrameSize;        /*!< Selects the data frame length .
 							    This parameter can be a value of @ref SPI_Data_Frame_Size.
-							    @note Need to right-justify transmit data before writting into the transmit FIFO
+							    @note Need to right-justify transmit data before writing into the transmit FIFO
 							    The transmit logic ignores the upper unused bits when transmitting the data. */
 
 	u32   SPI_InterruptMask;	     /*!< Specifies which interrupt to be enable.
@@ -517,10 +515,10 @@ typedef struct {
   * @brief  SPI Dev table Structure Definition
   */
 typedef struct {
-	SPI_TypeDef *SPIx;
-	u32 Tx_HandshakeInterface;
-	u32 Rx_HandshakeInterface;
-	IRQn_Type IrqNum;
+	SPI_TypeDef *SPIx;             /*!< SPI peripheral base address */
+	u32 Tx_HandshakeInterface;     /*!< GDMA TX handshake interface number */
+	u32 Rx_HandshakeInterface;     /*!< GDMA RX handshake interface number */
+	IRQn_Type IrqNum;              /*!< SPI interrupt request number */
 } SPI_DevTable;
 
 /**
@@ -532,96 +530,96 @@ typedef struct {
   * @{
   */
 
-/** @defgroup SPI_TMOD
+/** @defgroup SPI_TMOD SPI Transfer Mode
   * @{
   */
-#define TMOD_TR				(0)
-#define TMOD_TO				(1)
-#define TMOD_RO				(2)
+#define TMOD_TR				(0) /*!< Transmit and receive mode. */
+#define TMOD_TO				(1) /*!< Transmit only mode. */
+#define TMOD_RO				(2) /*!< Receive only mode. */
 /**
   * @}
   */
 
-/** @defgroup SPI_SC_Polarity
+/** @defgroup SPI_SC_Polarity SPI Clock Polarity
   * @{
   */
-#define SCPOL_INACTIVE_IS_LOW		(0)
-#define SCPOL_INACTIVE_IS_HIGH		(1)
+#define SCPOL_INACTIVE_IS_LOW		(0) /*!< Inactive serial clock polarity is low. */
+#define SCPOL_INACTIVE_IS_HIGH		(1) /*!< Inactive serial clock polarity is high. */
 /**
   * @}
   */
 
-/** @defgroup SPI_SC_Phase
+/** @defgroup SPI_SC_Phase SPI Clock Phase
   * @{
   */
-#define SCPH_TOGGLES_IN_MIDDLE		(0)
-#define SCPH_TOGGLES_AT_START		(1)
+#define SCPH_TOGGLES_IN_MIDDLE		(0) /*!< Clock toggles in middle of first data bit. */
+#define SCPH_TOGGLES_AT_START		(1) /*!< Clock toggles at start of first data bit. */
 /**
   * @}
   */
 
-/** @defgroup SPI_Data_Frame_Size
+/** @defgroup SPI_Data_Frame_Size SPI Data Frame Size
   * @{
   */
-#define DFS_4_BITS				(3)
-#define DFS_5_BITS				(4)
-#define DFS_6_BITS				(5)
-#define DFS_7_BITS				(6)
-#define DFS_8_BITS				(7)
-#define DFS_9_BITS				(8)
-#define DFS_10_BITS				(9)
-#define DFS_11_BITS				(10)
-#define DFS_12_BITS				(11)
-#define DFS_13_BITS				(12)
-#define DFS_14_BITS				(13)
-#define DFS_15_BITS				(14)
-#define DFS_16_BITS				(15)
+#define DFS_4_BITS				(3) /*!< 4-bit data frame size. */
+#define DFS_5_BITS				(4) /*!< 5-bit data frame size. */
+#define DFS_6_BITS				(5) /*!< 6-bit data frame size. */
+#define DFS_7_BITS				(6) /*!< 7-bit data frame size. */
+#define DFS_8_BITS				(7) /*!< 8-bit data frame size. */
+#define DFS_9_BITS				(8) /*!< 9-bit data frame size. */
+#define DFS_10_BITS				(9) /*!< 10-bit data frame size. */
+#define DFS_11_BITS				(10) /*!< 11-bit data frame size. */
+#define DFS_12_BITS				(11) /*!< 12-bit data frame size. */
+#define DFS_13_BITS				(12) /*!< 13-bit data frame size. */
+#define DFS_14_BITS				(13) /*!< 14-bit data frame size. */
+#define DFS_15_BITS				(14) /*!< 15-bit data frame size. */
+#define DFS_16_BITS				(15) /*!< 16-bit data frame size. */
 /**
   * @}
   */
 
-/** @defgroup SPI_SS_Toggle_Phase
+/** @defgroup SPI_SS_Toggle_Phase SPI Slave Select Toggle Phase
   * @{
   */
-#define SPI_SS_NOT_TOGGLE		(0)
-#define SPI_SS_TOGGLE		(1)
+#define SPI_SS_NOT_TOGGLE		(0) /*!< Slave select does not toggle between frames. */
+#define SPI_SS_TOGGLE		(1) /*!< Slave select toggles between successive frames. */
 /**
   * @}
   */
 
-/** @defgroup SPI_Role
+/** @defgroup SPI_Role SPI Role
   * @{
   */
-#define SSI_SLAVE				(0)
-#define SSI_MASTER				(1)
+#define SSI_SLAVE				(0) /*!< SPI operates as slave device. */
+#define SSI_MASTER				(1) /*!< SPI operates as master device. */
 /**
   * @}
   */
 
-/** @defgroup SPI_Frame_Format
+/** @defgroup SPI_Frame_Format SPI Frame Format
   * @{
   */
-#define FRF_MOTOROLA_SPI		(0)
+#define FRF_MOTOROLA_SPI		(0) /*!< Motorola SPI frame format. */
 /**
   * @}
   */
 
-/** @defgroup SPI_DMA_Control
+/** @defgroup SPI_DMA_Control SPI DMA Control
   * @{
   */
-#define SSI_NODMA				(0)
-#define SSI_RXDMA_ENABLE		(1)
-#define SSI_TXDMA_ENABLE		(2)
-#define SSI_TRDMA_ENABLE		(3)
+#define SSI_NODMA				(0) /*!< DMA disabled for SPI. */
+#define SSI_RXDMA_ENABLE		(1) /*!< RX DMA channel enabled. */
+#define SSI_TXDMA_ENABLE		(2) /*!< TX DMA channel enabled. */
+#define SSI_TRDMA_ENABLE		(3) /*!< Both TX and RX DMA enabled. */
 /**
   * @}
   */
 
-/** @defgroup SPI_FIFO_Depth
+/** @defgroup SPI_FIFO_Depth SPI FIFO Depth
   * @{
   */
-#define SSI_TX_FIFO_DEPTH				(64)
-#define SSI_RX_FIFO_DEPTH				(64)
+#define SSI_TX_FIFO_DEPTH				(64) /*!< SPI transmit FIFO depth in entries. */
+#define SSI_RX_FIFO_DEPTH				(64) /*!< SPI receive FIFO depth in entries. */
 /**
   * @}
   */
@@ -634,6 +632,9 @@ typedef struct {
 
 /** @} */
 
+/** @addtogroup SPI_Exported_Functions SPI Exported Functions
+  * @{
+  */
 _LONG_CALL_ void SSI_Cmd(SPI_TypeDef *spi_dev, u32 NewStaus);
 _LONG_CALL_ void SSI_SetSclkPolarity(SPI_TypeDef *spi_dev, u32 SclkPolarity);
 _LONG_CALL_ void SSI_SetSclkPhase(SPI_TypeDef *spi_dev, u32 SclkPhase);
@@ -656,6 +657,7 @@ _LONG_CALL_ u32 SSI_SendData(SPI_TypeDef *spi_dev, void *TxData, u32 Length, u32
 _LONG_CALL_ u32 SSI_GetRawIsr(SPI_TypeDef *spi_dev);
 _LONG_CALL_ u32 SSI_GetSlaveEnable(SPI_TypeDef *spi_dev);
 _LONG_CALL_ void SSI_SlaveOutputEnable(SPI_TypeDef *spi_dev, u32 Status);
+_LONG_CALL_ u32 SSI_SlaveErrRecovery(SPI_TypeDef *spi_dev);
 _LONG_CALL_ u32 SSI_GetDataFrameSize(SPI_TypeDef *spi_dev);
 _LONG_CALL_ u32 SSI_GetDataFrameNumber(SPI_TypeDef *spi_dev);
 _LONG_CALL_ void SSI_SetSampleDelay(SPI_TypeDef *spi_dev, u32 SampleDelay);
@@ -666,7 +668,6 @@ _LONG_CALL_ void SSI_SetDataFrameSize(SPI_TypeDef *spi_dev, u32 DataFrameSize);
 _LONG_CALL_ void SSI_SetDataFrameNumber(SPI_TypeDef *spi_dev, u32 DataFrameNumber);
 _LONG_CALL_ void SSI_SetSSTogglePhase(SPI_TypeDef *spi_dev, u32 TogglePhase);
 _LONG_CALL_ void SSI_SetDataSwap(SPI_TypeDef *spi_dev, u32 SwapStatus, u32 newState);
-_LONG_CALL_ void SSI_SetBaud(SPI_TypeDef *SPIx, u32 BaudRate, u32 IpClk);
 _LONG_CALL_ void SSI_SetIsrClean(SPI_TypeDef *spi_dev, u32 InterruptStatus);
 _LONG_CALL_ void SSI_SetReadLen(SPI_TypeDef *spi_dev, u32 DataFrameNumber);
 _LONG_CALL_ void SSI_SetBaudDiv(SPI_TypeDef *spi_dev, u32 ClockDivider);
@@ -679,13 +680,18 @@ _LONG_CALL_ bool SSI_RXGDMA_Init(u8 Index, GDMA_InitTypeDef *GDMA_InitStruct, vo
 								 IRQ_FUN CallbackFunc, u8  *pRxData, u32 Length);
 _LONG_CALL_ void SSI_SetDmaEnable(SPI_TypeDef *spi_dev, u32 newState, u32 Mask);
 _LONG_CALL_ void SSI_SetDmaLevel(SPI_TypeDef *spi_dev, u32 TxLeve, u32 RxLevel);
-
-
+/**
+  * @}
+  */
 
 
 /* Other Definitions --------------------------------------------------------*/
 
 extern const SPI_DevTable SPI_DEV_TABLE[2];
+
+#ifdef __cplusplus
+}
+#endif
 
 /* MANUAL_GEN_END */
 

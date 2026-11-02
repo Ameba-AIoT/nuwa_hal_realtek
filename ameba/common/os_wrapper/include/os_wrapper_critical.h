@@ -11,7 +11,11 @@
  * @brief  Define core numbers settings. This macro will be checked during compilation to ensure
  * that it is consistent with the configuration of the operating system.
  */
-#define RTOS_NUM_CORES CONFIG_MP_MAX_NUM_CPUS
+#if defined CONFIG_CPUS_NUM && (CONFIG_CPUS_NUM == 2)
+#define RTOS_NUM_CORES 2
+#else
+#define RTOS_NUM_CORES 1
+#endif
 
 /**
  * Define CA32 SMP spin lock id
@@ -27,7 +31,6 @@ typedef enum {
 	RTOS_CRITICAL_USB,
 	RTOS_CRITICAL_WPAN,
 	RTOS_CRITICAL_SEMA,
-	RTOS_CRITICAL_LOG,
 	RTOS_CRITICAL_MAX
 } RTOS_CRITICAL_LIST;
 
@@ -52,12 +55,6 @@ void rtos_critical_enter(uint32_t component_id);
 void rtos_critical_exit(uint32_t component_id);
 
 /**
- * @brief  get task enter critical state
- * @retval >0: in critical state; 0: exit critical state
- */
-uint32_t rtos_get_critical_state(void);
-
-/**
  * @brief  For OS wrapper internal use. It is generally not recommended to use this API
  * For all cores: use the same lock with the system.
  */
@@ -69,4 +66,9 @@ void __rtos_critical_enter_os(void);
  */
 void __rtos_critical_exit_os(void);
 
+/**
+ * @brief  get task enter critical state
+ * @retval >0: in critical state; 0: exit critical state
+ */
+uint32_t rtos_get_critical_state(void);
 #endif

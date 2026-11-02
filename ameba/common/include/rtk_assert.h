@@ -7,14 +7,40 @@
 #ifndef __RTK_ASSERT_
 #define __RTK_ASSERT_
 
-void vAssertCalled(const char *pcFile, uint32_t ulLine);
+#ifdef __cplusplus
+extern "C" {
+#endif
 
+__attribute__((__noreturn__)) void vAssertCalled(const char *pcInfo, uint32_t ulLine);
+
+/* Straight to LOGUART_PutChar: no lock, no engine, a small stack. For paths where nothing else can be relied on (assert, crash dump). */
+void rtk_assert_print_str(const char *s);
+void rtk_assert_print_dec(uint32_t val);
+
+/* Called by vAssertCalled after printing; weak empty by default. Unity test code overrides it to longjmp back into a test. */
+void rtk_assert_hook(void);
+
+/*
+ * rtk_assert(__e, _comp):
+ *   __e    - expression that must hold true
+ *   _comp  - short component tag string (e.g. "lwip", "freertos")
+ *
+ * Selected via the "RTK Assert Level" Kconfig choice:
+ *   CONFIG_ASSERTION_DISABLE : assertion compiled out (no-op).
+ *   CONFIG_ASSERTION_COMP    : (default) on failure print the component tag and
+ *                              line (avoids embedding the full __FILE__ path string).
+ *   CONFIG_ASSERTION_DETAIL  : on failure print the file and line.
+ */
 #if defined(CONFIG_ASSERTION_DISABLE)
-#define rtk_assert(__e) ((void)(__e))
-#elif defined(CONFIG_ASSERTION_SILENT) && CONFIG_ASSERTION_SILENT
-#define rtk_assert(__e) (__builtin_expect(!!(__e), 1) ? (void)0 : vAssertCalled(NULL, 0))
-#else
-#define rtk_assert(__e) (__builtin_expect(!!(__e), 1) ? (void)0 : vAssertCalled(__FILE__, __LINE__))
+#define rtk_assert(__e, _comp) ((void)(__e))
+#elif defined(CONFIG_ASSERTION_COMP) && CONFIG_ASSERTION_COMP
+#define rtk_assert(__e, _comp) (__builtin_expect(!!(__e), 1) ? (void)0 : vAssertCalled(_comp, __LINE__))
+#else /* CONFIG_ASSERTION_DETAIL */
+#define rtk_assert(__e, _comp) (__builtin_expect(!!(__e), 1) ? (void)0 : vAssertCalled(__FILE__, __LINE__))
+#endif
+
+#ifdef __cplusplus
+}
 #endif
 
 #endif

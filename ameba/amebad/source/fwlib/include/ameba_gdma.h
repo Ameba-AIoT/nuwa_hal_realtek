@@ -7,6 +7,11 @@
 #ifndef _AMEBA_GDMA_H_
 #define _AMEBA_GDMA_H_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 /** @addtogroup AmebaD_Periph_Driver
   * @{
   */
@@ -439,7 +444,8 @@ _LONG_CALL_ void GDMA_Init(u8 GDMA_Index, u8 GDMA_ChNum, PGDMA_InitTypeDef GDMA_
 _LONG_CALL_ void GDMA_SetLLP(u8 GDMA_Index, u8 GDMA_ChNum, u32 MultiBlockCount, struct GDMA_CH_LLI *pGdmaChLli, u32 round);
 _LONG_CALL_ void GDMA_Cmd(u8 GDMA_Index, u8 GDMA_ChNum, u32 NewState);
 _LONG_CALL_ void GDMA_INTConfig(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT, u32 NewState);
-_LONG_CALL_ u32	 GDMA_ClearINTPendingBit(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT);
+_LONG_CALL_ u32	 GDMA_GetINTStatus(u8 GDMA_Index, u8 GDMA_ChNum);
+_LONG_CALL_ void GDMA_ClearINTPendingBit(u8 GDMA_Index, u8 GDMA_ChNum, u32 GDMA_IT);
 _LONG_CALL_ u32	 GDMA_ClearINT(u8 GDMA_Index, u8 GDMA_ChNum);
 _LONG_CALL_ void GDMA_ChCleanAutoReload(u8 GDMA_Index, u8 GDMA_ChNum, u32 CleanType);
 
@@ -621,6 +627,11 @@ __STATIC_INLINE void GDMA_BurstEnable(u32 ch_num, u32 NewState)
 	GDMA->CH[ch_num].CFG_HIGH = ValTemp;
 }
 /* Other Definitions -------------------------------------------------------------------*/
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif //_AMEBA_GDMA_H_
 
 /******************* (C) COPYRIGHT 2016 Realtek Semiconductor *****END OF FILE****/

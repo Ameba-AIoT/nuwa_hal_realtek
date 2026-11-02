@@ -10,7 +10,13 @@
 uint32_t cur_device_id = 0;
 
 static uint32_t wakelock     = DEFAULT_WAKELOCK;
+
+/* WHC_DEV and WHC_HOST need CG, while SPI INTF need PG */
+#if defined (CONFIG_WHC_INTF_SPDIO) || defined (CONFIG_WHC_INTF_USB)
+static uint32_t sleep_type = SLEEP_CG; /* 0 is power gate, 1 is clock gate */
+#else
 static uint32_t sleep_type = SLEEP_PG; /* 0 is power gate, 1 is clock gate */
+#endif
 SLEEP_ParamDef sleep_param ALIGNMTO(32); /* cacheline aligned for lp & np */
 
 static uint32_t deepwakelock     = DEFAULT_DEEP_WAKELOCK;
@@ -87,7 +93,6 @@ void pmu_register_sleep_callback(uint32_t nDeviceId, PSM_HOOK_FUN sleep_hook_fun
 	assert_param((sleep_hook_fun != NULL) || (wakeup_hook_fun != NULL));
 
 	pPsmDdHookInfo = &gPsmDdHookInfo[nDeviceId];
-	pPsmDdHookInfo->nDeviceId			= nDeviceId;
 	pPsmDdHookInfo->sleep_hook_fun		= sleep_hook_fun;
 	pPsmDdHookInfo->sleep_param_ptr		= sleep_param_ptr;
 	pPsmDdHookInfo->wakeup_hook_fun		= wakeup_hook_fun;
@@ -131,7 +136,7 @@ void aontimer_test(void)
 	RCC_PeriphClockCmd(APBPeriph_ATIM, APBPeriph_ATIM_CLOCK, ENABLE);
 	AONTimer_Setting(2000);
 	AONTimer_INT(ENABLE);
-	InterruptRegister((IRQ_FUN)aontimer_int, AON_TIM_IRQ, NULL, 3);
+	InterruptRegister((IRQ_FUN)aontimer_int, AON_TIM_IRQ, (u32)NULL, 3);
 	InterruptEn(AON_TIM_IRQ, 3);
 	SOCPS_SetAPWakeEvent(WAKE_SRC_AON_TIM, ENABLE);
 	SOCPS_SetNPWakeEvent(WAKE_SRC_AP_WAKE_IRQ, ENABLE);
@@ -213,8 +218,7 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 		sleep_param.dlps_enable = ENABLE;
 	} else {
 #if defined(CONFIG_STANDARD_TICKLESS)
-#if (defined(CONFIG_KM4TZ_AS_AP) && defined(CONFIG_ARM_CORE_CM4_KM4TZ)) \
-	|| (defined(CONFIG_KM4NS_AS_AP) && defined(CONFIG_ARM_CORE_CM4_KM4NS))
+#if defined(CONFIG_WHC_HOST) || defined(CONFIG_WHC_NONE)
 		sleep_param.sleep_time = *tick_before_sleep;
 #else
 		sleep_param.sleep_time = pmu_get_sleep_time();//*expected_idle_time;
@@ -224,6 +228,7 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 #endif
 		sleep_param.dlps_enable = DISABLE;
 	}
+
 	/*  Store gtimer timestamp before sleep */
 	*tick_before_sleep = SYSTIMER_TickGet();
 	/*Disable systick interrupt to avoid interrupting sleep flow*/
@@ -232,7 +237,7 @@ void pmu_pre_sleep_processing(uint32_t *tick_before_sleep)
 	cur_device_id = pmu_exec_sleep_hook_funs();
 
 	if (cur_device_id != PMU_MAX) {
-		RTK_LOGS(NOTAG, RTK_LOG_ALWAYS, "Sleep blocked because Dev %x  busy\n", cur_device_id);
+		RTK_LOGD(NOTAG, "Sleep blocked because Dev %x  busy\n", cur_device_id);
 		return;
 	}
 

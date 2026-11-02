@@ -1235,9 +1235,10 @@ typedef struct {
 	__IO u8 SWRCALIB_PWM_10;
 	__IO u8 PSRAM_TYPE;
 	__IO u8 Memory_Type;
+	__IO u32 OTA_IMG_REMAP[2];
 
 
-	u8 RRAM_USER_RSVD[220];
+	u8 RRAM_USER_RSVD[212];
 } RRAM_TypeDef;
 
 Compile_Assert(sizeof(RRAM_TypeDef) == 512, "RRAM_TypeDef size shall be 512");

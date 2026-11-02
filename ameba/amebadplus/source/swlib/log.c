@@ -6,6 +6,7 @@
 
 #include "ameba_soc.h"
 #include "log.h"
+#include <ctype.h>
 #include <string.h>
 
 static const char *const TAG = "LOG";
@@ -20,17 +21,17 @@ static volatile uint32_t rtk_log_entry_count = 0;
 /***
 *  @brief	Print the modules' tag/level set by the rtk_log_level_set()
 *
-*  @param	rtk_log_tag_array cache array
+*  @param	log_tag_array cache array
 *
 *  @return	success,0; fail,-1
 *
 ***/
-int rtk_log_array_print(rtk_log_tag_t *rtk_log_tag_array)
+int rtk_log_array_print(rtk_log_tag_t *log_tag_array)
 {
 	uint32_t index = MIN(rtk_log_entry_count, LOG_TAG_CACHE_ARRAY_SIZE);
-	if (rtk_log_tag_array != NULL) {
+	if (log_tag_array != NULL) {
 		for (uint32_t i = 0; i < index; i++) {
-			RTK_LOGS(TAG, RTK_LOG_INFO, "[%s] level = %d\n", rtk_log_tag_array[i].tag, rtk_log_tag_array[i].level);
+			RTK_LOGS(TAG, RTK_LOG_INFO, "[%s] level = %d\n", log_tag_array[i].tag, log_tag_array[i].level);
 		}
 		return RTK_SUCCESS;
 	}
@@ -197,7 +198,6 @@ void rtk_log_memory_dump_byte(uint8_t *src, uint32_t len)
 *           2. example:
 *           [0xe005263]   7c 03 f0 7f 03 23 74 cf  e7 07 25 cd e7 a1 69 30  ||....#t...%...i0|
 ***/
-#include <ctype.h>  /* isprint */
 void rtk_log_memory_dump2char(const char *src_buff, uint32_t buff_len)
 {
 	//If src_buff length is eaqul to zero, exit.

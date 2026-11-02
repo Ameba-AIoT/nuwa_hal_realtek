@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-#ifdef CONFIG_FULLMAC
+#ifdef CONFIG_WHC_HOST_LINUX
 #include <whc_host_linux.h>
 #else
 #include "platform_autoconf.h"
@@ -31,7 +31,7 @@ _WEAK void wifi_set_user_config(void)
 	wifi_user_config.skb_num_np = 22; /* skb_num_np should >= rx_ampdu_num + skb_num_np_rsvd */
 	wifi_user_config.skb_num_ap = 8;
 #else
-#ifdef CONFIG_FULLMAC
+#ifdef CONFIG_WHC_HOST_LINUX
 	wifi_user_config.skb_num_ap = 10;
 #else
 	wifi_user_config.skb_num_ap = 8;	/*adjust to 8 for ping 10k*/
@@ -77,8 +77,13 @@ _WEAK void wifi_set_user_config(void)
 	wifi_user_config.uapsd_ac_enable = 0;
 
 	/* Softap related */
-	wifi_user_config.ap_sta_num = 12;	/*should not exceed 12 */
+#if defined(CONFIG_WIFI_AP_STA_NUM)
+	wifi_user_config.ap_sta_num = CONFIG_WIFI_AP_STA_NUM;
+#else
+	wifi_user_config.ap_sta_num = 12;	/*should not exceed 25 */
+#endif
 	wifi_user_config.ap_polling_sta = 0;
+	wifi_user_config.ap_bypass_forwarding = 0;
 
 	/* MISC */
 	wifi_user_config.en_mcc = 0;  /* must select ENABLE_MCC in menuconfig when wifi_user_config.en_mcc=1 */
@@ -97,7 +102,7 @@ _WEAK void wifi_set_user_config(void)
 	wifi_user_config.sgi = 1;
 	wifi_user_config.he_gi_ltf_cap = RTW_HE_GI_LTF_ALL;
 
-#ifdef CONFIG_FULLMAC
+#ifdef CONFIG_WHC_HOST_LINUX
 	/* Linux wifi supports cfg80211 ops. */
 	wifi_user_config.cfg80211 = 1;
 #endif
@@ -109,25 +114,28 @@ _WEAK void wifi_set_user_config(void)
 	/* wifi speaker */
 	wifi_user_config.wifi_speaker_feature = 0;
 
+	/* NAN mode */
+#if defined(CONFIG_WIFI_NAN_ENABLE)
+	wifi_user_config.nan_max_peer_num = 6;	/*should not exceed 15 */
+#endif
 	/* ensure skb_num_np >= rx_ampdu_num + skb_num_np_rsvd */
 	if (wifi_user_config.skb_num_np < wifi_user_config.rx_ampdu_num + skb_num_np_rsvd) {
 		wifi_user_config.skb_num_np = wifi_user_config.rx_ampdu_num + skb_num_np_rsvd;
-#ifndef CONFIG_FULLMAC
+#ifndef CONFIG_WHC_HOST_LINUX
 		RTK_LOGW(TAG_WLAN_DRV, "change skb_num_np to %d\n", wifi_user_config.skb_num_np);
 #endif
 	}
 
-	/* ensure ap_sta_num not exceed 12*/
-	if (wifi_user_config.ap_sta_num > 12) {
-		wifi_user_config.ap_sta_num = 12;
-#ifndef CONFIG_FULLMAC
-		RTK_LOGW(TAG_WLAN_DRV, "change ap_sta_num to 12\n");
+	if (wifi_user_config.ap_sta_num > 25) {
+		wifi_user_config.ap_sta_num = 25;
+#ifndef CONFIG_WHC_HOST_LINUX
+		RTK_LOGW(TAG_WLAN_DRV, "change ap_sta_num to 25\n");
 #endif
 	}
 
 	if (wifi_user_config.lps_enable && wifi_user_config.uapsd_enable) {
 		wifi_user_config.lps_enable = 0;
-#ifndef CONFIG_FULLMAC
+#ifndef CONFIG_WHC_HOST_LINUX
 		RTK_LOGW(TAG_WLAN_DRV, "only enable uspsd mode\n");
 #endif
 	}

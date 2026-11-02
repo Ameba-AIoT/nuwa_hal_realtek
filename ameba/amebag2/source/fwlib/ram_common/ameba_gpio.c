@@ -8,14 +8,13 @@
 
 static const char *const TAG = "GPIO";
 
-#define GPIO_IRQ_TABLE_MAX_NUM		0x4 /*!< GPIO_IRQ_TABLE_MAX_NUM */
-struct GPIO_IrqContext GPIO_IrqTable[GPIO_IRQ_TABLE_MAX_NUM] = {0};
+struct GPIO_IrqContext GPIO_IrqTable[CONFIG_GPIO_IRQ_TABLE_MAX_NUM] = {0};
 
 /** @addtogroup Ameba_Periph_Driver
   * @{
   */
 
-/** @defgroup GPIO
+/** @defgroup GPIO GPIO
 * @brief GPIO driver modules
 * @{
 */
@@ -27,8 +26,8 @@ struct GPIO_IrqContext GPIO_IrqTable[GPIO_IRQ_TABLE_MAX_NUM] = {0};
 
 /**
   * @brief  The common GPIO interrupt handler
-  * @param  pData: the data pointer from the registered IRQ handler
-  * @retval None
+  * @param  pData The data pointer from the registered IRQ handler
+  * @return 0 on success, 0xFFFFFFFF on error
   */
 u32 GPIO_INTHandler(void *pData)
 {
@@ -64,7 +63,7 @@ u32 GPIO_INTHandler(void *pData)
 		if (IsrMapPin & BIT(i)) {
 			pin_name = PinName(port_num, i);
 
-			for (idx = 0; idx < GPIO_IRQ_TABLE_MAX_NUM; idx++) {
+			for (idx = 0; idx < CONFIG_GPIO_IRQ_TABLE_MAX_NUM; idx++) {
 				/* Search UsrIrqHandler which match the IrqPinName in IrqTable */
 				if (pin_name == GPIO_IrqTable[idx].IrqPinName) {
 					if ((GPIO_IrqTable[idx].IrqIdleEntryFlag) == GPIO_IRQ_ENTRY_USED_MAGIC_NUMBER) {/* fix for entry PinName initial value is 0x0 */
@@ -90,28 +89,26 @@ u32 GPIO_INTHandler(void *pData)
 }
 
 /**
-  * @brief  To register a user interrupt handler for a specified pin
-  * @param  GPIO_Pin: GPIO pin num from PinName.
-  * @param  IrqHandler: The IRQ handler to be assigned to the specified pin
-  * @param  IrqData: The pointer will be pass the the IRQ handler
-  *
-  * @retval None
+  * @brief  Register a user interrupt handler for a specified pin
+  * @param  GPIO_Pin GPIO pin num from PinName.
+  * @param  IrqHandler The IRQ handler to be assigned to the specified pin
+  * @param  IrqData The pointer will be passed to the IRQ handler
   */
 void GPIO_UserRegIrq(u32 GPIO_Pin, void *IrqHandler, void *IrqData)
 {
 	u32 idx;
 
 	/* step1: check whether the GPIO_Pin has owned one entry */
-	for (idx = 0; idx < GPIO_IRQ_TABLE_MAX_NUM; idx++) {
+	for (idx = 0; idx < CONFIG_GPIO_IRQ_TABLE_MAX_NUM; idx++) {
 		if ((GPIO_Pin == (u32)(GPIO_IrqTable[idx].IrqPinName)) && (GPIO_IRQ_ENTRY_USED_MAGIC_NUMBER == (GPIO_IrqTable[idx].IrqIdleEntryFlag))) {
 			/* found and reuse this entry */
 			break;
 		}
 	}
 
-	/* step2: find an idle entry when the the GPIO_Pin hasn't owned one entry */
-	if (idx == GPIO_IRQ_TABLE_MAX_NUM) {
-		for (idx = 0; idx < GPIO_IRQ_TABLE_MAX_NUM; idx++) {
+	/* step2: find an idle entry when the GPIO_Pin hasn't owned one entry */
+	if (idx == CONFIG_GPIO_IRQ_TABLE_MAX_NUM) {
+		for (idx = 0; idx < CONFIG_GPIO_IRQ_TABLE_MAX_NUM; idx++) {
 			if ((GPIO_IrqTable[idx].IrqIdleEntryFlag) != GPIO_IRQ_ENTRY_USED_MAGIC_NUMBER) {
 				/* found an idle entry */
 				break;
@@ -120,21 +117,21 @@ void GPIO_UserRegIrq(u32 GPIO_Pin, void *IrqHandler, void *IrqData)
 	}
 
 	/* step3: register info to IrqTable for idle or reused entry */
-	if (idx != GPIO_IRQ_TABLE_MAX_NUM) {
+	if (idx != CONFIG_GPIO_IRQ_TABLE_MAX_NUM) {
 		GPIO_IrqTable[idx].IrqPinName = (u16)GPIO_Pin;
 		GPIO_IrqTable[idx].UsrIrqHandler = (GPIO_IRQ_FUN)IrqHandler;
 		GPIO_IrqTable[idx].UsrIrqData = IrqData;
 
 		GPIO_IrqTable[idx].IrqIdleEntryFlag = GPIO_IRQ_ENTRY_USED_MAGIC_NUMBER;
 	} else {
-		RTK_LOGE(TAG, "No idle entry in GPIO_IrqTable, please enlarge GPIO_IRQ_TABLE_MAX_NUM !!! \r\n");
+		RTK_LOGE(TAG, "IRQ table full, enlarge CONFIG_GPIO_IRQ_TABLE_MAX_NUM via menuconfig -> CONFIG User Config -> GPIO IRQ Configuration\r\n");
+		assert_param(0);
 	}
 }
 
 /**
-  * @brief  To Unregister a user interrupt handler for a specified pin
-  *
-  * @retval None
+  * @brief  Unregister a user interrupt handler for a specified pin
+  * @param  GPIO_Pin GPIO pin num from PinName.
   */
 void GPIO_UserUnRegIrq(u32 GPIO_Pin)
 {
@@ -160,19 +157,48 @@ void GPIO_UserUnRegIrq(u32 GPIO_Pin)
 	GPIO->GPIO_INT_EOI = (1 << pin_num);
 
 	/* step3: UnRegister IrqTable */
-	for (idx = 0; idx < GPIO_IRQ_TABLE_MAX_NUM; idx++) {
+	for (idx = 0; idx < CONFIG_GPIO_IRQ_TABLE_MAX_NUM; idx++) {
 		if (GPIO_Pin == (u32)(GPIO_IrqTable[idx].IrqPinName)) {
 			GPIO_IrqTable[idx].IrqPinName = 0x0;
 			GPIO_IrqTable[idx].UsrIrqHandler = (GPIO_IRQ_FUN)NULL;
 			GPIO_IrqTable[idx].UsrIrqData = NULL;
 
 			GPIO_IrqTable[idx].IrqIdleEntryFlag = 0x0;
-
-			break;
 		}
 	}
 
 }
+
+static GPIO_TypeDef *GPIO_PortAddrGet(u8 port)
+{
+	GPIO_TypeDef *GPIO = NULL;
+
+	assert_param(IS_GPIO_PORT_NUM(port));
+
+	if (TrustZone_IsSecure()) {
+		GPIO = GPIO_PORTx_S[port];
+	} else {
+		GPIO = GPIO_PORTx[port];
+	}
+
+	return GPIO;
+}
+
+/**
+  * @brief  Get the data direction of a GPIO pin.
+  * @param  port Port number, which can be any GPIO_PORT_X defined in @ref GPIO_Port_Type.
+  * @param  pin_mask Bitmask with exactly one bit set, identifying the pin.
+  * @return GPIO_Mode_OUT if the pin is configured as output, GPIO_Mode_IN otherwise.
+  */
+u32 GPIO_DirectionGet(u8 port, u32 pin_mask)
+{
+	GPIO_TypeDef *GPIOx = GPIO_PortAddrGet(port);
+
+	assert_param(pin_mask != 0 && (pin_mask & (pin_mask - 1)) == 0);
+
+	return (GPIOx->PORT.GPIO_DDR & pin_mask) ? GPIO_Mode_OUT : GPIO_Mode_IN;
+}
+
 /**
   * @}
   */

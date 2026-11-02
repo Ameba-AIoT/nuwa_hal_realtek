@@ -263,7 +263,6 @@ void BOOT_DDR_Init(void)
 	DDR_PHY_AutoGating();
 
 	/* The DIW switch dynamically method is the same as before. Setting 0 means off.*/
-	//DDRC_DEV->DDRC_DPERF0 = (DDRC_DEV->DDRC_DPERF0 & ~DDRC_MASK_DIW) | DDRC_DIW(diw);
 #ifdef CONFIG_LINUX_FW_EN
 	rxi316_DynSre_init(0x700, ENABLE);		//for linux lcdc, set the max count, set max to 1800 After ECO
 #else
@@ -298,7 +297,9 @@ void BOOT_PSRAM_Init(void)
 		psram_phy->PSPHY_CAL_PAR = PSRAM_CAL_BK;
 	} else {
 		if ((SYSCFG_CHIPType_Get() == CHIP_TYPE_ASIC) || (SYSCFG_CHIPType_Get() == CHIP_TYPE_FPGA)) {
-			PSRAM_calibration();
+			if (PSRAM_calibration() == FALSE) {
+				RTK_LOGE(TAG, "PSRAM calibration fail\n");
+			}
 			PSRAM_CAL_BK = psram_phy->PSPHY_CAL_PAR;
 		}
 	}
@@ -315,6 +316,10 @@ void BOOT_SCBConfig_HP(void)
 
 	SCB_NS->SHCSR |=  SCB_SHCSR_USGFAULTENA_Msk | \
 					  SCB_SHCSR_BUSFAULTENA_Msk | SCB_SHCSR_MEMFAULTENA_Msk;
+
+	/* Enable divide-by-zero fault for both S and NS worlds */
+	SCB->CCR |= SCB_CCR_DIV_0_TRP_Msk;
+	SCB_NS->CCR |= SCB_CCR_DIV_0_TRP_Msk;
 
 	/* Enable all access to FPU */
 	SCB->CPACR |= 0x00f00000;
@@ -810,6 +815,43 @@ void Peripheral_Reset(void)
 				0UL);
 }
 
+/* RAE/WAE are the ULL memory read/write assist enables, i.e. memory interface timing. In every
+ * FTC_ULL_1 register below the 1.0V pair resets to 0 while the 0.9V pair resets to 1, and 0 is the
+ * wrong value for this IC. Align 1P0 with 0P9 during init, before the core voltage is raised. */
+/* Non-static: also called by the Zephyr KM4 MCUboot boot_prepare.c */
+BOOT_RAM_TEXT_SECTION
+void BOOT_Mem_AssistSet(void)
+{
+	/* Each domain pairs its own offset with its own bit macros, so a future bit move in one of
+	 * them only changes this table. The bits happen to be identical today. */
+	static const struct {
+		u16 reg;
+		u32 bits;
+	} tbl[] = {
+		{REG_CTRL_LSYS_E0_FTC_ULL_1,				CTRL_BIT_LSYS_E0_RAE_1P0			| CTRL_BIT_LSYS_E0_WAE_1P0},
+		{REG_CTRL_HSYS_E0_FTC_ULL_1,				CTRL_BIT_HSYS_E0_RAE_1P0			| CTRL_BIT_HSYS_E0_WAE_1P0},
+		{REG_CTRL_WLK4_E0_FTC_ULL_1,				CTRL_BIT_WLK4_E0_RAE_1P0			| CTRL_BIT_WLK4_E0_WAE_1P0},
+		{REG_CTRL_WPOFF_E0_FTC_ULL_1,				CTRL_BIT_WPOFF_E0_RAE_1P0			| CTRL_BIT_WPOFF_E0_WAE_1P0},
+		{REG_CTRL_WPON_E0_FTC_ULL_1,				CTRL_BIT_WPON_E0_RAE_1P0			| CTRL_BIT_WPON_E0_WAE_1P0},
+		{REG_CTRL_BTONK4_E0_FTC_ULL_1,				CTRL_BIT_BTONK4_E0_RAE_1P0			| CTRL_BIT_BTONK4_E0_WAE_1P0},
+		{REG_CTRL_BTONK4_E1_FTC_ULL_1,				CTRL_BIT_BTONK4_E1_RAE_1P0			| CTRL_BIT_BTONK4_E1_WAE_1P0},
+		{REG_CTRL_BTOFFK4_E0_FTC_ULL_1,				CTRL_BIT_BTOFFK4_E0_RAE_1P0			| CTRL_BIT_BTOFFK4_E0_WAE_1P0},
+		{REG_CTRL_BTOFFK4_E1_FTC_ULL_1,				CTRL_BIT_BTOFFK4_E1_RAE_1P0			| CTRL_BIT_BTOFFK4_E1_WAE_1P0},
+		{REG_CTRL_KM0_DCACHE_DATA_FTC_ULL_SPRAM_1,	CTRL_BIT_KM0_DCACHE_DATA_RAE_1P0	| CTRL_BIT_KM0_DCACHE_DATA_WAE_1P0},
+		{REG_CTRL_KM0_DCACHE_TAG_FTC_ULL_SPRAM_1,	CTRL_BIT_KM0_DCACHE_TAG_RAE_1P0		| CTRL_BIT_KM0_DCACHE_TAG_WAE_1P0},
+		{REG_CTRL_KM0_ICACHE_DATA_FTC_ULL_SPRAM_1,	CTRL_BIT_KM0_ICACHE_DATA_RAE_1P0	| CTRL_BIT_KM0_ICACHE_DATA_WAE_1P0},
+		{REG_CTRL_KM0_ICACHE_TAG_FTC_ULL_SPRAM_1,	CTRL_BIT_KM0_ICACHE_TAG_RAE_1P0		| CTRL_BIT_KM0_ICACHE_TAG_WAE_1P0},
+	};
+	u32 i;
+
+	for (i = 0; i < sizeof(tbl) / sizeof(tbl[0]); i++) {
+		HAL_WRITE32(SYSTEM_MEM_CTRL_BASE, tbl[i].reg,
+					HAL_READ32(SYSTEM_MEM_CTRL_BASE, tbl[i].reg) | tbl[i].bits);
+	}
+
+	__DSB();
+}
+
 /* To avoid RRAM holding incorrect data, incorporate a MAGIC_NUMBER for verification. */
 /* Non-static: also called by the Zephyr KM4 MCUboot boot_prepare.c */
 bool BOOT_RRAM_InfoValid(void)
@@ -831,7 +873,12 @@ __weak void BOOT_Image1(void)
 	STDLIB_ENTRY_TABLE *prom_stdlib_export_func = (STDLIB_ENTRY_TABLE *)__rom_stdlib_text_start__;
 	RRAM_TypeDef *rram = RRAM;
 
+	BOOT_Mem_AssistSet();
+
 	_memset((void *) __image1_bss_start__, 0, (__image1_bss_end__ - __image1_bss_start__)); /*clear bss first*/
+
+	/* Enable FPU and Secure/Usage/Mem/Bus/DivByZero Fault */
+	BOOT_SCBConfig_HP();
 
 	BOOT_ReasonSet();
 
@@ -843,7 +890,9 @@ __weak void BOOT_Image1(void)
 		RRAM->MAGIC_NUMBER = 0x6969A5A5;
 	}
 
+#ifndef CONFIG_LINUX_FW_EN
 	BOOT_VerCheck();
+#endif
 
 	if (!SYSCFG_OTP_DisBootLog()) {
 		LOG_MASK_MODULE(MODULE_BOOT, LEVEL_INFO, ENABLE);
@@ -863,10 +912,6 @@ __weak void BOOT_Image1(void)
 		SWR_AUDIO_Manual(DISABLE);
 		SWR_AUDIO(ENABLE);
 	}
-
-	/* Enable divide-by-zero fault for both S and NS worlds */
-	SCB->CCR    |= SCB_CCR_DIV_0_TRP_Msk;
-	SCB_NS->CCR |= SCB_CCR_DIV_0_TRP_Msk;
 
 	BOOT_SOC_ClkSet();
 
@@ -995,9 +1040,6 @@ __weak void BOOT_Image1(void)
 
 	/* Add redefine secure fault handler to vector table* */
 	Fault_Hanlder_Redirect(NULL);
-	/* Enable FPU and Secure/Usage/Mem/Bus Fault */
-	BOOT_SCBConfig_HP();
-
 	/* it will be reset after PG, backup SCB_VTOR_S */
 	BOOT_SCBVTORBackup_HP();
 

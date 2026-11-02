@@ -181,7 +181,8 @@ def load_toolchain_db(db_path: Path) -> dict:
     if not isinstance(data, dict) or not data:
         log.die(f"Invalid toolchain DB structure: {db_path}")
 
-    # New schema: require url_base, suffix, chips, devices; aliyun_url_base is optional.
+    # New schema: require url_base, suffix (object keyed by host: linux/mingw32/darwin), chips, devices;
+    # aliyun_url_base is optional.
     required_keys = {"url_base", "suffix", "chips", "devices"}
     for tid, entry in data.items():
         if not isinstance(entry, dict):
@@ -196,8 +197,15 @@ def load_toolchain_db(db_path: Path) -> dict:
             log.die(f"Invalid url_base for {tid}: expected non-empty string")
         if entry.get("aliyun_url_base") is not None and not isinstance(entry.get("aliyun_url_base"), str):
             log.die(f"Invalid aliyun_url_base for {tid}: expected string or omit")
-        if not isinstance(entry.get("suffix"), str) or not entry.get("suffix"):
-            log.die(f"Invalid suffix for {tid}: expected non-empty string")
+        suffix = entry.get("suffix")
+        if not isinstance(suffix, dict) or not suffix:
+            log.die(f"Invalid suffix for {tid}: expected non-empty object keyed by host")
+        # A host may be omitted (no package for it), but a listed host needs a real suffix.
+        for host_key, host_suffix in suffix.items():
+            if host_key not in ("linux", "mingw32", "darwin"):
+                log.die(f"Invalid suffix host '{host_key}' for {tid}")
+            if not isinstance(host_suffix, str) or not host_suffix:
+                log.die(f"Invalid suffix.{host_key} for {tid}: expected non-empty string")
         if not isinstance(entry.get("chips"), list) or not entry.get("chips"):
             log.die(f"Invalid chips for {tid}: expected non-empty list")
         if not isinstance(entry.get("devices"), list) or not entry.get("devices"):
@@ -213,18 +221,20 @@ def derive_toolchain_info_by_id(toolchain_id: str, db: dict, tdir: Path) -> dict
     c = db[toolchain_id]
 
     major, minor = parse_toolchain_id(toolchain_id)
-    suffix = c["suffix"]
     url_base = c["url_base"]
     aliyun_base = c.get("aliyun_url_base")
 
     version_str = f"{major}-{minor}"
 
     if os.name == "nt":
-        path = tdir / version_str / "mingw32" / "newlib"
-        archive_name = f"{major}-mingw32-newlib-build-{minor}{suffix}.zip"
+        host, ext = "mingw32", "zip"
     else:
-        path = tdir / version_str / "linux" / "newlib"
-        archive_name = f"{major}-linux-newlib-build-{minor}{suffix}.tar.bz2"
+        host, ext = ("darwin" if sys.platform == "darwin" else "linux"), "tar.bz2"
+    suffix = c["suffix"].get(host)
+    if not suffix:
+        log.die(f"No {host} package registered for '{toolchain_id}' (suffix.{host})")
+    path = tdir / version_str / host / "newlib"
+    archive_name = f"{major}-{host}-newlib-build-{minor}{suffix}.{ext}"
 
     url_default = join_url(url_base, archive_name)
     url_aliyun = join_url(aliyun_base, archive_name) if aliyun_base else None

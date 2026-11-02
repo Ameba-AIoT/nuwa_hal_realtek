@@ -25,7 +25,8 @@ def vtuple(v,w=3):
     return tuple(p[:w])
 
 def plat():
-    return "mingw32/newlib" if platform.system()=="Windows" else "linux/newlib"
+    s=platform.system()
+    return "mingw32/newlib" if s=="Windows" else ("darwin/newlib" if s=="Darwin" else "linux/newlib")
 
 def guide(req_major,req_minor,rtkdir):
     base=rtkdir.strip() if rtkdir else ("C:/rtk-toolchain" if platform.system()=="Windows" else str(Path.home()/"rtk-toolchain"))

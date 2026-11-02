@@ -6,6 +6,7 @@
 
 #include "ameba_soc.h"
 #include "log.h"
+#include <ctype.h>
 
 static const char *const TAG = "LOG";
 /* Define default log-display level*/
@@ -18,22 +19,27 @@ static volatile uint32_t rtk_log_entry_count = 0;
 
 #ifdef CONFIG_ARM_CORE_CA32
 rtos_mutex_t log_mutex = NULL;
+
+void rtk_log_mutex_init(void)
+{
+	rtos_mutex_create_static(&log_mutex);
+}
 #endif
 
 /***
 *  @brief	Print the modules' tag/level set by the rtk_log_level_set()
 *
-*  @param	rtk_log_tag_array cache array
+*  @param	log_tag_array cache array
 *
 *  @return	success,0; fail,-1
 *
 ***/
-int rtk_log_array_print(rtk_log_tag_t *rtk_log_tag_array)
+int rtk_log_array_print(rtk_log_tag_t *log_tag_array)
 {
 	uint32_t index = MIN(rtk_log_entry_count, LOG_TAG_CACHE_ARRAY_SIZE);
-	if (rtk_log_tag_array != NULL) {
+	if (log_tag_array != NULL) {
 		for (uint32_t i = 0; i < index; i++) {
-			RTK_LOGS(TAG, RTK_LOG_INFO, "[%s] level = %d\n", rtk_log_tag_array[i].tag, rtk_log_tag_array[i].level);
+			RTK_LOGS(TAG, RTK_LOG_INFO, "[%s] level = %d\n", log_tag_array[i].tag, log_tag_array[i].level);
 		}
 		return RTK_SUCCESS;
 	}
@@ -200,7 +206,6 @@ void rtk_log_memory_dump_byte(uint8_t *src, uint32_t len)
 *           2. example:
 *           [0xe005263]   7c 03 f0 7f 03 23 74 cf  e7 07 25 cd e7 a1 69 30  ||....#t...%...i0|
 ***/
-#include <ctype.h>  /* isprint */
 void rtk_log_memory_dump2char(const char *src_buff, uint32_t buff_len)
 {
 	//If src_buff length is eaqul to zero, exit.
@@ -266,12 +271,15 @@ void rtk_log_write(rtk_log_level_t level, const char *tag, const char letter, co
 			return;
 		}
 #ifdef CONFIG_ARM_CORE_CA32
-		/* The CA32 has two cores that need to be locked when printing to avoid interrupting each other */
-		if (log_mutex == NULL) {
-			rtos_mutex_create(&log_mutex);
+		u32 in_isr = CPU_InInterrupt();
+		/* Only lock when the scheduler is running: taking a mutex while it is
+		 * suspended asserts/hangs (FreeRTOS "SUSPENDED && ticks!=0"). Under
+		 * suspend we print unlocked and accept possible interleaving. Snapshot
+		 * the take so give mirrors it exactly (no leak if state flips on SMP). */
+		u32 mutex_taken = 0;
+		if ((!in_isr) && (log_mutex != NULL) && (rtos_sched_get_state() == RTOS_SCHED_RUNNING) && (rtos_get_critical_state() == 0)) {
+			mutex_taken = (rtos_mutex_take(log_mutex, RTOS_MAX_DELAY) == RTK_SUCCESS);
 		}
-
-		rtos_mutex_take(log_mutex, RTOS_MAX_DELAY);
 #endif
 		if (tag[0] != '#') {
 			DiagPrintf("[%s-%c] ", tag, letter);
@@ -280,7 +288,9 @@ void rtk_log_write(rtk_log_level_t level, const char *tag, const char letter, co
 		DiagVprintf(fmt, ap);
 		va_end(ap);
 #ifdef CONFIG_ARM_CORE_CA32
-		rtos_mutex_give(log_mutex);
+		if (mutex_taken) {
+			rtos_mutex_give(log_mutex);
+		}
 #endif
 	}
 }
@@ -294,12 +304,15 @@ void rtk_log_write_nano(rtk_log_level_t level, const char *tag, const char lette
 			return;
 		}
 #ifdef CONFIG_ARM_CORE_CA32
-		/* The CA32 has two cores that need to be locked when printing to avoid interrupting each other */
-		if (log_mutex == NULL) {
-			rtos_mutex_create(&log_mutex);
+		u32 in_isr = CPU_InInterrupt();
+		/* Only lock when the scheduler is running: taking a mutex while it is
+		 * suspended asserts/hangs (FreeRTOS "SUSPENDED && ticks!=0"). Under
+		 * suspend we print unlocked and accept possible interleaving. Snapshot
+		 * the take so give mirrors it exactly (no leak if state flips on SMP). */
+		u32 mutex_taken = 0;
+		if ((!in_isr) && (log_mutex != NULL) && (rtos_sched_get_state() == RTOS_SCHED_RUNNING) && (rtos_get_critical_state() == 0)) {
+			mutex_taken = (rtos_mutex_take(log_mutex, RTOS_MAX_DELAY) == RTK_SUCCESS);
 		}
-
-		rtos_mutex_take(log_mutex, RTOS_MAX_DELAY);
 #endif
 		if (tag[0] != '#') {
 			DiagPrintfNano("[%s-%c] ", tag, letter);
@@ -308,7 +321,10 @@ void rtk_log_write_nano(rtk_log_level_t level, const char *tag, const char lette
 		DiagVprintfNano(fmt, ap);
 		va_end(ap);
 #ifdef CONFIG_ARM_CORE_CA32
-		rtos_mutex_give(log_mutex);
+		if (mutex_taken) {
+			rtos_mutex_give(log_mutex);
+		}
 #endif
 	}
 }
+

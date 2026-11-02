@@ -43,7 +43,7 @@ void *atcmd_handler(char *cmd)
 	char *tokSearch = NULL;
 	int prefix_length = strlen(atcmd_prefix);
 	char *argv[MAX_ARGC] = {0};
-	u16 argc = 0;
+	int argc = 0;
 	int i = 0;
 
 	/* Validate input command */

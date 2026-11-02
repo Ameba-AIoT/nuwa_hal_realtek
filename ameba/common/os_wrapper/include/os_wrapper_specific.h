@@ -7,10 +7,14 @@
 #ifndef __OS_WRAPPER_SPECIFIC_H__
 #define __OS_WRAPPER_SPECIFIC_H__
 
+#ifdef __ZEPHYR__
+#include <zephyr/kernel.h>
+
 #define RTOS_CONVERT_MS_TO_TICKS(MS) k_ms_to_cyc_floor32(MS)
 
 #ifndef configNUM_CORES
 #define configNUM_CORES CONFIG_MP_MAX_NUM_CPUS
 #endif
+#endif /* __ZEPHYR__ */
 
 #endif

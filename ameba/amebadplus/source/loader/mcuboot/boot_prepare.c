@@ -150,7 +150,7 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 						  uint32_t np_logic_addr)
 {
 	struct image_header hdr_img;
-	uint32_t km0_size, km0_total, km4_size;
+	uint32_t km0_size, km4_size;
 	uint32_t start, end;
 	uint8_t iv[8];
 
@@ -172,14 +172,11 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	BOOT_OTFCheck(np_logic_addr, np_logic_addr + app_flash_size, 1, 1);
 
 	km0_size = Boot_Copy_KM0_Image(np_logic_addr);
-
-	/* add 4K-align padding info */
-	km0_total = (((km0_size - 1) >> 12) + 1) << 12;
-	km4_size = hdr_img.ih_img_size - km0_total;
+	km4_size = hdr_img.ih_img_size - km0_size;
 
 	RSIP_MMU_Config(MMU_ID2, ap_logic_addr + hdr_img.ih_hdr_size,
 					ap_logic_addr + 0x01000000,
-					flash_phy_addr + app_flash_offset + km0_total +
+					flash_phy_addr + app_flash_offset + km0_size +
 					hdr_img.ih_hdr_size);
 	RSIP_MMU_Cmd(MMU_ID2, ENABLE);
 	RSIP_MMU_Cache_Clean();

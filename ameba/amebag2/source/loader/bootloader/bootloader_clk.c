@@ -36,7 +36,7 @@ void BOOT_SOC_ClkSet(void)
 	u8 psramc_ckd;
 	u8 vo_ckd;
 
-	const SocClk_Info_TypeDef *pSocClk_Info = &SocClk_Info[0];
+	const SocClk_Info_TypeDef *pSocClk_Info = &SocClk_Info[Boot_SocClk_Info_Idx];
 	const u32 usb_pll_clk = pSocClk_Info->USBPLL_CLK;
 	const u32 sys_pll_clk = pSocClk_Info->SYSPLL_CLK;
 	const u8 core_ldo_vol = pSocClk_Info->Vol_Type;
@@ -78,7 +78,7 @@ void BOOT_SOC_ClkSet(void)
 		PLL_SetFreq(SYS_PLL, sys_pll_clk);
 	}
 
-	/* 6. set cpu to pll */
+	/* Pre-populate key clock fields so CPU_ClkGet() reads valid data in step 6 */
 	/* No semaphore needed: KM4NS has not started yet at this point */
 	RRAM_DEV->clk_info_bk.USBPLL_CLK = pSocClk_Info->USBPLL_CLK;
 	RRAM_DEV->clk_info_bk.SYSPLL_CLK = pSocClk_Info->SYSPLL_CLK;

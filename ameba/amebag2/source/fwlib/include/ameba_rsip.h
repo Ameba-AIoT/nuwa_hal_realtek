@@ -391,6 +391,10 @@ typedef struct {
 /* AUTO_GEN_END */
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 //Please add your defination here
 
@@ -525,6 +529,7 @@ typedef struct {
 /** @defgroup RSIP_Exported_Functions RSIP Exported Functions
   * @{
   */
+_LONG_CALL_ void RSIP_WAIT_IDLE(void);
 _LONG_CALL_ void RSIP_OTF_init(u32 KeySize);
 _LONG_CALL_ void RSIP_IV_Set(u8 index, u8 *IV);
 _LONG_CALL_ void RSIP_OTF_Cmd(u32 NewStatus);
@@ -537,6 +542,10 @@ _LONG_CALL_ void RSIP_MMU_Cache_Clean(void);
 /**
   * @}
   */
+
+#ifdef __cplusplus
+}
+#endif
 
 /* MANUAL_GEN_END */
 

@@ -1,12 +1,9 @@
-/*
- * Copyright (c) 2024 Realtek Semiconductor Corp.
- *
- * SPDX-License-Identifier: Apache-2.0
- */
 
 /**
  *******************************************************************************
- * Copyright(c) 2019, Realtek Semiconductor Corporation. All rights reserved.
+ * Copyright (c) 2026 Realtek Corporation
+ *
+ * SPDX-License-Identifier: Apache-2.0
  *******************************************************************************
  * @file AmebaD_mp_chip_bt40_fw_asic_rom_patch_0x35E6_428C_250903_1610_new.(AmebaD_bt_250903).bin
  * @date 2025-09-03 16:10

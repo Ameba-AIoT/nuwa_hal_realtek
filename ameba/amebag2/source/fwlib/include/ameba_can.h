@@ -1,22 +1,17 @@
-/*
- * Copyright (c) 2024 Realtek Semiconductor Corp.
- *
- * SPDX-License-Identifier: Apache-2.0
- */
-
-#ifndef _AMEBA_CAN_H_
-#define _AMEBA_CAN_H_
+#ifndef _RL7005_CAN_H_
+#define _RL7005_CAN_H_
 
 /** @addtogroup Ameba_Periph_Driver
   * @{
   */
 
-/** @defgroup CAN
+/** @defgroup CAN CAN
   * @brief CAN driver modules
   * @{
   */
 
 
+/// @cond
 /* AUTO_GEN_START */
 // Do NOT modify any AUTO_GEN code below
 
@@ -439,8 +434,21 @@ typedef struct {
 
 // Do NOT modify any AUTO_GEN code above
 /* AUTO_GEN_END */
+/// @endcond
+
+/// @cond
+
+/**
+  * @}
+  */
+
+/// @endcond
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 //Please add your definition here
 /* Exported types --------------------------------------------------------*/
@@ -448,53 +456,75 @@ typedef struct {
   * @{
   */
 /**
+ * @brief  CAN Timing Initialization structure definition
+ *
+ * This struct is used to pass bus timing values to the configuration and
+ * bitrate calculation functions.
+ *
+ * @internal
+ * The propagation segment represents the time of the signal propagation. Phase
+ * segment 1 and phase segment 2 define the sampling point. The ``prop_seg`` and
+ * ``phase_seg1`` values affect the sampling point in the same way and some
+ * controllers only have a register for the sum of those two. The sync segment
+ * always has a length of 1 time quantum (see below).
+ *
+ * @code{.text}
+ *
+ * +---------+----------+------------+------------+
+ * |sync_seg | prop_seg | phase_seg1 | phase_seg2 |
+ * +---------+----------+------------+------------+
+ *                                   ^
+ *                             Sampling-Point
+ *
+ * @endcode
+ *
+ * 1 time quantum (tq) has the length of 1/(core_clock / prescaler). The bitrate
+ * is defined by the core clock divided by the prescaler and the sum of the
+ * segments:
+ *
+ *   br = (core_clock / prescaler) / (1 + prop_seg + phase_seg1 + phase_seg2)
+ *
+ * The Synchronization Jump Width (SJW) defines the amount of time quanta the
+ * sample point can be moved. The sample point is moved when resynchronization
+ * is needed.
+ * @endinternal
+ */
+typedef struct {
+	uint8_t  SJW;           /*!< Spec: 1 to 4. Synchronization jump width. */
+	uint8_t  PropSeg;       /*!< Spec: 1 to 8. Propagation segment. */
+	uint8_t  PhaseSeg1;     /*!< Spec: 1 to 8. Phase segment 1. */
+	uint8_t  PhaseSeg2;     /*!< Spec: 2 to 8. Phase segment 2. */
+	uint16_t Prescaler;     /*!< Spec: 1 to 1024. Prescaler value. */
+} CAN_BitTimingTypeDef;
+/**
   * @brief  CAN Mode Initialization structure definition
   */
 typedef struct {
-	u32	CAN_TimStampEn; 		/*!< Specifies the CAN stamp timer enable or disable.
+	u32	CAN_TimStampEn; 		/*!< Specifies the CAN timestamp timer enable or disable.
                                       				This parameter can be ENABLE or DISABLE. */
 
-	u32	CAN_TimStampDiv;		/*!< Specifies the CAN stamp timer divider.
+	u32	CAN_TimStampDiv;		/*!< Specifies the CAN timestamp timer divider.
                                       					This parameter can be a number between 0x01 and 0xff. */
 
 	u32	CAN_AutoReTxEn;        		/*!< Specifies the message auto re-transmission configuration.
-                                      				This parameter can be a ENABLE or DISABLE. */
+                                      				This parameter can be ENABLE or DISABLE. */
 
-	u32	CAN_TriSampleEn;			/*!< Specifies the tripple sampling configuration.
+	u32	CAN_TriSampleEn;			/*!< Specifies the triple sampling configuration.
                                       				This parameter can be ENABLE or DISABLE. */
 
 	u32	CAN_WorkMode;        		/*!< Specifies the CAN work mode.
-                                      				This parameter can be of @ref CAN_WORK_MODE_define. */
+                                      				This parameter can be a value of @ref CAN_WORK_MODE. */
 
-	u32	CAN_FDCrcMode;        		/*!< Specifies the CAN FD CRC mode.
-                                      				This parameter can be of @ref CAN_FD_CRC_MODE_define. */
-
-	u32	CAN_ErrCntThreshold;        	/*!< Specifies the message length.
+	u32	CAN_ErrCntThreshold;        	/*!< Specifies the error counter warning threshold.
                                       				This parameter can be a number between 0x000 and 0x1ff*/
 
 	u32	CAN_RxFifoEn;      			/*!< Specifies the CAN FIFO mode configure register.
                                       				This parameter can be ENABLE or DISABLE. */
+	CAN_BitTimingTypeDef CAN_Timing; /*!< Specifies the CAN bit timing configuration.
+  	                                    See @ref CAN_BitTimingTypeDef. */
 
-	u32	CAN_BitPrescaler;			/*!< Specifies the bit timing prescaler.
-                                      				This parameter can be a number between 0x1 and 0x100*/
-
-	u32	CAN_SJW;				/*!< Specifies the CAN bit timing SJW.
-                                      				This parameter can be a number between 0x1 and 0x8. */
-
-	u32	CAN_TSEG1;				/*!< Specifies the CAN TSEG1.
-                                      				This parameter can be a number between 0x1 and 0x10. */
-
-	u32	CAN_TSEG2;				/*!< Specifies the CAN TSEG2.
-                                      				This parameter can be a number between 0x1 and 0x10. */
 } CAN_InitTypeDef;
 
-/**
-  * @}
-  */
-
-/**
-  * @}
-  */
 
 /**
   * @brief  CAN Tx message descriptor structure definition
@@ -503,7 +533,7 @@ typedef struct {
 
 	u32 ProtocolType;	/*!< Specifies the protocol type of frame for the message that will
                         	be transmitted. This parameter can be a value of
-                        	@ref CAN_PROTOCOL_TYPE_define */
+                        	@ref CAN_PROTOCOL_TYPE */
 
 	u32 StdId;  /*!< Specifies the standard identifier.
                         This parameter can be a value between 0 to 0x7FF. */
@@ -511,16 +541,16 @@ typedef struct {
 	u32 ExtId;  /*!< Specifies the extended identifier.
                         This parameter can be a value between 0 to 0x1FFFFFFF. */
 
-	u32 MsgBufferIdx;     /*!< Specifies the extended identifier.
+	u32 MsgBufferIdx;     /*!< Specifies the message buffer index.
                         This parameter can be a value between 0 to 0xf. */
 
 	u32 IDE;     /*!< Specifies the type of identifier for the message that
                         will be transmitted. This parameter can be a value
-                        of @ref CAN_ID_TYPE_define */
+                        of @ref CAN_ID_TYPE */
 
 	u32 RTR;     /*!< Specifies the type of frame for the message that will
                         be transmitted. This parameter can be a value of
-                        @ref CAN_FRAME_TYPE_define */
+                        @ref CAN_FRAME_TYPE */
 
 	u32 DLC;     /*!< Specifies the length of the frame that will be
                         transmitted. This parameter can be a value between
@@ -533,38 +563,35 @@ typedef struct {
 	};
 } CAN_TxMsgTypeDef;
 
-/**
-  * @}
-  */
 
 /**
   * @brief  CAN Rx message descriptor structure definition
   */
 typedef struct {
 	u32 ProtocolType;	/*!< Specifies the protocol type of frame for the message that will
-                        	be transmitted. This parameter can be a value of
-                        	@ref CAN_PROTOCOL_TYPE_define */
+                        	be received. This parameter can be a value of
+                        	@ref CAN_PROTOCOL_TYPE */
 
 	u32 StdId;  /*!< Specifies the standard identifier.
-                        This parameter can be a value between 0 to 0x7FF, ####*/
+                        This parameter can be a value between 0 to 0x7FF */
 
 	u32 ExtId;  /*!< Specifies the extended identifier.
-                        This parameter can be a value between 0 to 0x1FFFFFFF, #### */
+                        This parameter can be a value between 0 to 0x1FFFFFFF */
 
-	u32 MsgBufferIdx;     /*!< Specifies the extended identifier.
-                        This parameter can be a value between 0 to 0xf, ####*/
+	u32 MsgBufferIdx;     /*!< Specifies the message buffer index.
+                        This parameter can be a value between 0 to 0xf */
 
 	u32 IDE;     /*!< Specifies the type of identifier for the message that
-                        will be transmitted. This parameter can be a value
-                        of @ref CAN_ID_TYPE_define , ####*/
+                        will be received. This parameter can be a value
+                        of @ref CAN_ID_TYPE */
 
 	u32 RTR;     /*!< Specifies the type of frame for the message that will
-                        be transmitted. This parameter can be a value of
-                        @ref CAN_FRAME_TYPE_define, ####*/
+                        be received. This parameter can be a value of
+                        @ref CAN_FRAME_TYPE */
 
 	u32 DLC;     /*!< Specifies the length of the frame that will be
-                        transmitted. This parameter can be a value between
-                        0 to 8*/
+                        received. This parameter can be a value between
+                        0 to 8 */
 	union {
 		/** Payload data accessed as unsigned 8 bit values. */
 		uint8_t Data[64];
@@ -572,16 +599,27 @@ typedef struct {
 		uint32_t Data_32[16];
 	};
 
-	u32 ID_MASK;     /*!< Specifies the ID MASK*/
+	u32 ID_MASK;     /*!< Specifies the ID MASK */
 
-	u32 RTR_Mask;     /*!< Specifies the RTR MASK, refer to CAN_RTR_MASK_TYPE_define*/
+	u32 RTR_Mask;     /*!< Specifies the RTR MASK, refer to @ref CAN_RTR_MASK_TYPE */
 
-	u32 IDE_Mask;     /*!< Specifies the IDE MASK, refer to CAN_IDE_MASK_TYPE_define*/
+	u32 IDE_Mask;     /*!< Specifies the IDE MASK, refer to @ref CAN_IDE_MASK_TYPE */
 
 	u32 RxTimStamp;      /*!< Specifies the rx time stamp */
 
 	u32 RxLost;		     /*!< Specifies the rx lost times */
 } CAN_RxMsgTypeDef;
+
+
+/**
+  * @brief  CAN device table entry structure definition.
+  */
+struct CAN_DevTable {
+	CAN_TypeDef *CANx;             /*!< Pointer to CAN peripheral base address */
+	IRQn_Type	IrqNum;            /*!< CAN interrupt number */
+	u32 Rx_HandshakeInterface;     /*!< DMA handshake interface for RX */
+};
+
 /**
   * @}
   */
@@ -592,13 +630,14 @@ typedef struct {
   * @{
   */
 
-/** @defgroup CAN_WORK_MODE_define
+/** @defgroup CAN_WORK_MODE CAN Work Mode
   * @{
   */
-#define CAN_NORMAL_MODE					          ((u32)0x00000000)
-#define CAN_SILENCE_MODE					        ((u32)0x00000000)
-#define CAN_EXT_LOOPBACK_MODE					    ((u32)0x00000001)
-#define CAN_INT_LOOPBACK_MODE             ((u32)0x00000002)
+#define CAN_NORMAL_MODE					          ((u32)0x00000000)  /*!< Normal bus communication mode. */
+#define CAN_SILENCE_MODE					        ((u32)0x00000000)  /*!< Silent (listen-only) mode, no transmission. */
+#define CAN_EXT_LOOPBACK_MODE					    ((u32)0x00000001)  /*!< External loopback test mode. */
+#define CAN_INT_LOOPBACK_MODE             ((u32)0x00000002)  /*!< Internal loopback test mode. */
+/** @brief Check if CAN work mode value is valid. */
 #define IS_CAN_WORK_MODE(MODE) (((MODE) == CAN_NORMAL_MODE) || \
 									((MODE) == CAN_SILENCE_MODE) || \
 									((MODE) == CAN_EXT_LOOPBACK_MODE) || \
@@ -608,23 +647,23 @@ typedef struct {
   * @}
   */
 
-/** @defgroup CAN_PROTOCOL_TYPE_define
+/** @defgroup CAN_PROTOCOL_TYPE CAN Protocol Type
   * @{
   */
-#define CAN_CAN20_PROTOCOL_FRAME			((u32)0x00000000)
-#define CAN_FD_PROTOCOL_FRAME				((u32)0x00000001)
-#define IS_CAN_PROTOCOL_TYPE(TYPE) (((TYPE) == CAN_CAN20_PROTOCOL_FRAME) || \
-									((TYPE) == CAN_FD_PROTOCOL_FRAME))
+#define CAN_CAN20_PROTOCOL_FRAME			((u32)0x00000000)  /*!< CAN 2.0 classic protocol frame type. */
+/** @brief Check if CAN protocol type value is valid. */
+#define IS_CAN_PROTOCOL_TYPE(TYPE) ((TYPE) == CAN_CAN20_PROTOCOL_FRAME)
 
 /**
   * @}
   */
 
-/** @defgroup CAN_ID_TYPE_define
+/** @defgroup CAN_ID_TYPE CAN ID Type
   * @{
   */
-#define CAN_STANDARD_FRAME				((u32)0x00000000)
-#define CAN_EXTEND_FRAME					((u32)0x20000000)
+#define CAN_STANDARD_FRAME				((u32)0x00000000)  /*!< Standard 11-bit identifier frame. */
+#define CAN_EXTEND_FRAME					((u32)0x20000000)  /*!< Extended 29-bit identifier frame. */
+/** @brief Check if CAN ID type value is valid. */
 #define IS_CAN_ID_TYPE(TYPE) (((TYPE) == CAN_STANDARD_FRAME) || \
 									((TYPE) == CAN_EXTEND_FRAME))
 
@@ -632,58 +671,12 @@ typedef struct {
   * @}
   */
 
-/** @defgroup CAN_FD_CRC_MODE_define
+/** @defgroup CAN_FRAME_TYPE CAN Frame Type
   * @{
   */
-#define CAN_ISO_CRC						((u32)0x00000000)
-#define CAN_NON_ISO_CRC					((u32)0x00000100)
-#define IS_CAN_CRC_TYPE(TYPE) (((TYPE) == CAN_ISO_CRC) || \
-									((TYPE) == CAN_NON_ISO_CRC))
-
-/**
-  * @}
-  */
-
-/** @defgroup CAN_FD_BIT_TIMING_SWITCH_TYPE_define
-  * @{
-  */
-#define CAN_FD_SWITCH_BIT_TIMING			((u32)0x00000200)
-#define CAN_FD_NOT_SWITCH_BIT_TIMING		((u32)0x00000000)
-#define IS_CAN_FD_BIT_RATE_SWITCH_TYPE(TYPE) (((TYPE) == CAN_FD_NOT_SWITCH_BIT_TIMING) || \
-									((TYPE) == CAN_FD_SWITCH_BIT_TIMING))
-
-/**
-  * @}
-  */
-
-/** @defgroup CAN_FD_ER_STS_INDICATOR_TYPE_define
-  * @{
-  */
-#define CAN_FD_ERROR_ACTIVE_NODE		((u32)0x00000000)
-#define CAN_FD_ERROR_PASSIVE_NODE		((u32)0x00000400)
-#define IS_CAN_FD_ER_NODE_TYPE(TYPE) (((TYPE) == CAN_FD_ERROR_ACTIVE_NODE) || \
-									((TYPE) == CAN_FD_ERROR_PASSIVE_NODE))
-/**
-  * @}
-  */
-
-/** @defgroup CAN_PROTOCOL_FRAME_TYPE_define
-  * @{
-  */
-#define CAN_FD_FRAME_TYPE					((u32)0x00000100)
-#define CAN_NOT_FD_FRAME_TYPE				((u32)0x00000000)
-#define IS_CAN_PRO_FRAEME_TYPE(TYPE) (((TYPE) == CAN_FD_FRAME_TYPE) || \
-									((TYPE) == CAN_NOT_FD_FRAME_TYPE))
-
-/**
-  * @}
-  */
-
-/** @defgroup CAN_FRAME_TYPE_define
-  * @{
-  */
-#define CAN_REMOTE_FRAME				((u32)0x40000000)
-#define CAN_DATA_FRAME					((u32)0x00000000)
+#define CAN_REMOTE_FRAME				((u32)0x40000000) /*!< Remote (RTR) frame type. */
+#define CAN_DATA_FRAME					((u32)0x00000000) /*!< Data frame type. */
+/** @brief Check if CAN frame type value is valid. */
 #define IS_CAN_FRAME_TYPE(TYPE) (((TYPE) == CAN_REMOTE_FRAME) || \
 									((TYPE) == CAN_DATA_FRAME))
 
@@ -691,33 +684,36 @@ typedef struct {
   * @}
   */
 
-/** @defgroup CAN_RTR_MASK_TYPE_define
+/** @defgroup CAN_RTR_MASK_TYPE CAN RTR Mask Type
   * @{
   */
-#define CAN_RTR_BIT_MASK				((u32)0x40000000)
-#define CAN_RTR_NIT_NOT_MASK			((u32)0x00000000)
+#define CAN_RTR_BIT_MASK				((u32)0x40000000) /*!< RTR bit is included in filter mask. */
+#define CAN_RTR_BIT_NOT_MASK			((u32)0x00000000) /*!< RTR bit is excluded from filter mask. */
+/** @brief Check if CAN RTR bit mask type is valid. */
 #define IS_CAN_RTR_BIT_MASK_TYPE(TYPE) (((TYPE) == CAN_RTR_BIT_MASK) || \
-									((TYPE) == CAN_RTR_NIT_NOTE_MASK))
+									((TYPE) == CAN_RTR_BIT_NOT_MASK))
 
 /**
   * @}
   */
 
-/** @defgroup CAN_IDE_MASK_TYPE_define
+/** @defgroup CAN_IDE_MASK_TYPE CAN IDE Mask Type
   * @{
   */
-#define CAN_IDE_BIT_MASK				((u32)0x20000000)
-#define CAN_IDE_NIT_NOT_MASK			((u32)0x00000000)
+#define CAN_IDE_BIT_MASK				((u32)0x20000000) /*!< IDE bit is included in filter mask. */
+#define CAN_IDE_BIT_NOT_MASK			((u32)0x00000000) /*!< IDE bit is excluded from filter mask. */
+/** @brief Check if CAN IDE bit mask type is valid. */
 #define IS_CAN_IDE_BIT_MASK_TYPE(TYPE) (((TYPE) == CAN_IDE_BIT_MASK) || \
-									((TYPE) == CAN_IDE_NIT_NOT_MASK))
+									((TYPE) == CAN_IDE_BIT_NOT_MASK))
 
 /**
   * @}
   */
 
-/** @defgroup CAN_IDE_MASK_TYPE_define
+/** @defgroup CAN_RAM_ACC_DATA_MASK CAN RAM Access Data Mask
   * @{
   */
+/** @brief Combined mask of all RAM data access bits. */
 #define CAN_BIT_RAM_ACC_DATA_MASK  (CAN_BIT_RAM_ACC_DATA15 | CAN_BIT_RAM_ACC_DATA14 | CAN_BIT_RAM_ACC_DATA13 | CAN_BIT_RAM_ACC_DATA12 | \
                                     CAN_BIT_RAM_ACC_DATA11 | CAN_BIT_RAM_ACC_DATA10 | CAN_BIT_RAM_ACC_DATA9 | CAN_BIT_RAM_ACC_DATA8 | \
                                     CAN_BIT_RAM_ACC_DATA7 | CAN_BIT_RAM_ACC_DATA6 | CAN_BIT_RAM_ACC_DATA5 | CAN_BIT_RAM_ACC_DATA4 | \
@@ -727,34 +723,36 @@ typedef struct {
   * @}
   */
 
-/** @defgroup CAN_MESSAGE_BUFFER_STATUS_define
+/** @defgroup CAN_MESSAGE_BUFFER_STATUS CAN Message Buffer Status
   * @{
   */
-#define CAN_FRAME_PENDING_TX			((u32)0x00000001)
-#define CAN_FRAME_FINISAH_TX			((u32)0x00000002)
-#define CAN_FRAME_OVWRITR_SEND_TX	((u32)0x00000003)
-#define CAN_FRAME_PENDING_RX			((u32)0x00000004)
-#define CAN_FRAME_FINISH_RX			((u32)0x0000000C)
+#define CAN_FRAME_PENDING_TX			((u32)0x00000001) /*!< TX frame is pending transmission. */
+#define CAN_FRAME_FINISH_TX			((u32)0x00000002) /*!< TX frame transmission completed. */
+#define CAN_FRAME_OVERWRITE_SEND_TX	((u32)0x00000003) /*!< TX frame overwrite and resend. */
+#define CAN_FRAME_PENDING_RX			((u32)0x00000004) /*!< RX frame is pending reception. */
+#define CAN_FRAME_FINISH_RX			((u32)0x0000000C) /*!< RX frame reception completed. */
 
+/** @brief Check if CAN message status type is valid. */
 #define IS_CAN_MSG_STS_TYPE(TYPE) (((TYPE) == CAN_FRAME_PENDING_TX) || \
-									((TYPE) == CAN_FRAME_FINISAH_TX) || \
-									((TYPE) == CAN_FRAME_OVWRITR_SEND_TX) || \
-									((TYPE) == CAN_SILENCE_MODE) || \
+									((TYPE) == CAN_FRAME_FINISH_TX) || \
+									((TYPE) == CAN_FRAME_OVERWRITE_SEND_TX) || \
+									((TYPE) == CAN_FRAME_FINISH_RX) || \
 									((TYPE) == CAN_FRAME_PENDING_RX))
 
 /**
   * @}
   */
 
-/** @defgroup CAN_INTERRUPTS_define
+/** @defgroup CAN_INTERRUPTS CAN Interrupts
   * @{
   */
-#define CAN_TX_INT					((u32)0x00000001)
-#define CAN_RX_INT					((u32)0x00000002)
-#define CAN_ERR_INT				((u32)0x00000004)
-#define CAN_WKUP_INT				((u32)0x00000008)
-#define CAN_BUSOFF_INT				((u32)0x00000010)
-#define CAN_RAM_MOVE_DONE_INT		((u32)0x00000020)
+#define CAN_TX_INT					((u32)0x00000001) /*!< TX complete interrupt. */
+#define CAN_RX_INT					((u32)0x00000002) /*!< RX complete interrupt. */
+#define CAN_ERR_INT				((u32)0x00000004) /*!< Error interrupt. */
+#define CAN_WKUP_INT				((u32)0x00000008) /*!< Wakeup interrupt. */
+#define CAN_BUSOFF_INT				((u32)0x00000010) /*!< Bus-off interrupt. */
+#define CAN_RAM_MOVE_DONE_INT		((u32)0x00000020) /*!< RAM move done interrupt. */
+/** @brief Check if CAN interrupt configuration value is valid. */
 #define IS_CAN_CONFIG_IT(IT) (((IT) == CAN_TX_INT) || \
 								((IT) == CAN_RX_INT) || \
 									((IT) == CAN_ERR_INT)|| \
@@ -762,15 +760,16 @@ typedef struct {
 									((IT) == CAN_RAM_MOVE_DONE_INT)|| \
 									((IT) == CAN_BUSOFF_INT))
 
-#define IS_CAN_CLEAR_IT(IT) ((((IT) & (u32)0xFFFFFFC0) == 0x00) && ((IT) != 0x00))
+#define IS_CAN_CLEAR_IT(IT) ((((IT) & (u32)0xFFFFFFC0) == 0x00) && ((IT) != 0x00)) /*!< Check if CAN interrupt clear value is valid. */
 
 /**
   * @}
   */
 
-/** @defgroup CAN_type_define
+/** @defgroup CAN_TYPE CAN Type
   * @{
   */
+/** @brief Check if CAN peripheral pointer is valid. */
 #define IS_CAN_ALL_PERIPH(PERIPH)   (((PERIPH) == CAN0) || \
 									  ((PERIPH) == CAN1) || \
 									  ((PERIPH) == CAN0_S) || \
@@ -779,20 +778,73 @@ typedef struct {
 /**
   * @}
   */
+/** @defgroup CAN_BIT_Timing CAN Bit Timing
+  * @{
+  */
+/** @brief Minimum CAN bit timing parameter set. */
+#define CAN_TIMING_MIN                     \
+	{                                      \
+		.SJW = 1,                          \
+		.PropSeg= 2,                       \
+		.PhaseSeg1 = 2,                    \
+		.PhaseSeg2 = 2,                    \
+		.Prescaler = 1,                    \
+	}
+
+/** @brief Maximum CAN bit timing parameter set. */
+#define CAN_TIMING_MAX                     \
+	{                                      \
+		.SJW = 4,                          \
+		.PropSeg = 6,                      \
+		.PhaseSeg1 = 8,                    \
+		.PhaseSeg2 = 8,                    \
+		.Prescaler = 32,                   \
+	}
+
+#define CAN_SYNC_SEG  1 /*!< Synchronization segment length in time quanta. */
+
+#define CAN_CLAMP(val, low, high) (((val) <= (low)) ? (low) : MIN(val, high)) /*!< Clamp val between low and high bounds. */
+
+#define CAN_SAMPLE_POINT_MARGIN  50 /*!< Allowed sample point deviation margin in permille. */
 /**
   * @}
   */
 
-/* MANUAL_GEN_END */
-/** @} */
+/** @defgroup CAN_INDEX_LIMIT CAN Index Limit
+  * @{
+  */
+#define MAX_CAN_INDEX			(2) /*!< Maximum number of CAN controller instances. */
+/**
+  * @}
+  */
 
-/** @} */
+/** @defgroup CAN_MESSAGE_BUFFER_FIFO CAN Message Buffer and FIFO
+  * @{
+  */
+#define CAN_MESSAGE_BUFFER_LEN	            (5) /*!< CAN message buffer entry length in words. */
+#define CAN_MESSAGE_BUFFER_SIZE	        (16) /*!< Total number of CAN message buffers. */
+#define CAN_MESSAGE_FIFO_SIZE		        (4) /*!< CAN RX FIFO depth in messages. */
+#define CAN_RX_FIFO_READ_MSG_IDX	        (12) /*!< Message buffer index for RX FIFO read. */
+/**
+  * @}
+  */
+
+/**
+  * @}
+  */
+
+#ifdef __cplusplus
+}
+#endif
+
+/* MANUAL_GEN_END */
+
 
 /* Exported functions --------------------------------------------------------*/
 /** @defgroup CAN_Exported_Functions CAN Exported Functions
   * @{
   */
-/** @defgroup CAN_global_functions
+/** @defgroup CAN_global_functions CAN Global Functions
   * @{
   */
 
@@ -829,7 +881,7 @@ void CAN_Cmd(CAN_TypeDef *CANx, u32 NewState);
   */
 
 
-/** @defgroup CAN_Interrupt_status_functions
+/** @defgroup CAN_Interrupt_status_functions CAN Interrupt Status Functions
   * @{
   */
 
@@ -872,15 +924,27 @@ void CAN_MsgCtrlRegConfig(CAN_TypeDef *CANx, u32 MsgIdx, u32 RxDmaEn, u32 DmaOff
 void CAN_MsgBaseAddrConfig(CAN_TypeDef *CANx, u32 MsgIdx, u32 BaseAddr);
 void CAN_MsgBaseAddrEndReg(CAN_TypeDef *CANx, u32 EndAddr);
 
-void CAN_RamBufferMapConfig(CAN_TypeDef *CANx, u32 *pPara);
-/**
-  * @}
-  */
-
-/** @defgroup CAN_dma_functions
-  * @{
-  */
+void CAN_RamBufferMapConfig(CAN_TypeDef *CANx, uint32_t *AddrList);
 bool CAN_RXGDMA_Init(u8 Index, GDMA_InitTypeDef *GDMA_InitStruct, void *CallbackData, IRQ_FUN CallbackFunc, u8 *pRxBuf, int RxCount);
+void CAN_CoreClockSet(void);
+int CAN_CoreClockGet(uint32_t *Rate);
+int CAN_CalcBitTiming(uint32_t BitRate, CAN_BitTimingTypeDef *Result);
+/**
+  * @}
+  */
+
+
+// Please add your definitions here
+
+/* Exported Types ------------------------------------------------------------*/
+
+/* Exported Constants --------------------------------------------------------*/
+
+/* Exported Functions --------------------------------------------------------*/
+
+
+/** @} */
+
 /**
   * @}
   */
@@ -888,23 +952,12 @@ bool CAN_RXGDMA_Init(u8 Index, GDMA_InitTypeDef *GDMA_InitStruct, void *Callback
 /**
   * @}
   */
-struct CAN_DevTable {
-	CAN_TypeDef *CANx;
-	IRQn_Type	IrqNum;
-	u32 Rx_HandshakeInterface;
-};
 
-#define MAX_CAN_INDEX			(2)
-
-#define CAN_MESSAGE_BUFFER_LEN	            (5)
-
-#define CAN_MESSAGE_BUFFER_SIZE	        (16)
-
-#define CAN_MESSAGE_FIFO_SIZE		        (4)
-
-#define CAN_RX_FIFO_READ_MSG_IDX	        (12)
-
+// If other definitions do not need to be extracted to CHM document, add them here.
+/* Other Definitions --------------------------------------------------------*/
 extern const struct CAN_DevTable CAN_DEV_TABLE[MAX_CAN_INDEX];
 
+
+/* MANUAL_GEN_END */
 
 #endif

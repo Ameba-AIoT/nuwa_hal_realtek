@@ -9,13 +9,14 @@ zephyr_link_libraries_ifdef(CONFIG_MCUBOOT ${LIB_PATH}/lib_bootloader.a)
 
 set(WIFI_LIB_PATH ${LIB_PATH})
 zephyr_link_libraries_ifdef(CONFIG_WIFI_AMEBA
-  ${WIFI_LIB_PATH}/lib_wifi_whc_ap.a
+  ${WIFI_LIB_PATH}/lib_wifi_whc_ipc_host.a
   ${WIFI_LIB_PATH}/lib_rtw_event.a
   ${WIFI_LIB_PATH}/lib_wifi_api.a
   ${WIFI_LIB_PATH}/lib_wpa_lite.a
   ${WIFI_LIB_PATH}/lib_wifi_common.a
   ${WIFI_LIB_PATH}/lib_coex_api.a
   ${WIFI_LIB_PATH}/lib_wifi_rtk_app.a
+  ${WIFI_LIB_PATH}/lib_whc_ap.a
 )
 
 zephyr_link_libraries_ifdef(CONFIG_USB_DEVICE_AMEBA
@@ -47,8 +48,7 @@ zephyr_library_sources(
   source/fwlib/ram_common/ameba_reset.c
   source/fwlib/ram_common/ameba_clk.c
   source/fwlib/ram_common/ameba_pll.c
-  source/fwlib/ram_common/ameba_gpio_ram.c
-  source/fwlib/ram_common/ameba_rcc.c
+  source/fwlib/ram_common/ameba_gpio.c
   source/fwlib/ram_common/ameba_arch.c
   source/fwlib/ram_common/ameba_ipc_api.c
   source/fwlib/ram_common/ameba_ipc_ram.c
@@ -58,8 +58,8 @@ zephyr_library_sources(
 # used by driver, need use zephyr_library_sources_ifdef
 zephyr_library_sources_ifdef(CONFIG_ADC_AMEBA source/fwlib/ram_common/ameba_adc.c)
 zephyr_library_sources_ifdef(CONFIG_CAN_AMEBA_CAN source/fwlib/ram_common/ameba_can.c)
-zephyr_library_sources_ifdef(CONFIG_ETH_AMEBA source/fwlib/ram_km4tz/ameba_phy.c)
-zephyr_library_sources_ifdef(CONFIG_ETH_AMEBA source/fwlib/ram_km4tz/ameba_ethernet.c)
+zephyr_library_sources_ifdef(CONFIG_ETH_AMEBA source/fwlib/ram_common/ameba_phy8201f.c)
+zephyr_library_sources_ifdef(CONFIG_ETH_AMEBA source/fwlib/ram_common/ameba_ethernet.c)
 zephyr_library_sources_ifdef(CONFIG_AMEBA_LCDC source/fwlib/ram_common/ameba_lcdc.c)
 zephyr_library_sources_ifdef(CONFIG_MIPI_DBI_AMEBA_LCDC source/fwlib/ram_common/ameba_lcdc.c)
 zephyr_library_sources_ifdef(CONFIG_INPUT_CTC_AMEBA source/fwlib/ram_common/ameba_captouch.c)

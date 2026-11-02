@@ -5,7 +5,6 @@ from enum import Enum, unique
 import array
 import struct
 import json
-import binascii
 import sys
 import os
 
@@ -14,11 +13,6 @@ from manifest_manager import ManifestImageConfig
 def check_python_lib(lib):
     print('%s Python library is not installed.Please install by command: pip install -r {sdk}/tools/image_scripts/requirements.txt'%(lib))
     sys.exit(-1)
-
-try:
-    import mbedtls
-except:
-    check_python_lib('mbedtls')
 
 try:
     import cryptography
@@ -40,10 +34,17 @@ try:
 except:
     check_python_lib('ecdsa')
 
-from mbedtls.pk import Curve
+import hashlib
+from hmac import new as hmac_new
 from cryptography.hazmat.primitives.asymmetric import ed25519, ec
-from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives import serialization, hashes
 from Crypto.Cipher import AES
+
+# replaces mbedtls.pk.Curve: value = cryptography curve class, or sslcrypto curve name for the k1 curves cryptography lacks
+Curve = Enum('Curve', {'SECP192R1': ec.SECP192R1, 'SECP224R1': ec.SECP224R1, 'SECP256R1': ec.SECP256R1,
+    'SECP384R1': ec.SECP384R1, 'SECP521R1': ec.SECP521R1, 'BRAINPOOLP256R1': ec.BrainpoolP256R1,
+    'BRAINPOOLP384R1': ec.BrainpoolP384R1, 'BRAINPOOLP512R1': ec.BrainpoolP512R1, 'SECP256K1': ec.SECP256K1,
+    'SECP192K1': 'secp192k1', 'SECP224K1': 'secp224k1'})
 
 ciL = 8
 biL = ciL << 3
@@ -153,60 +154,6 @@ def point_to_bignum_arr(X, plen, is_pub):
             X_arr.append(0)
 
     return X_arr
-
-def mbedtls_ecp_point_write_binary(X, Y, buf, buflen, plen):
-    # plen = ecc.key_size
-    if buflen < (2 * plen + 1):
-        return -1
-
-    X_arr = point_to_bignum_arr(X, plen, 1)
-    Y_arr = point_to_bignum_arr(Y, plen, 1)
-    buf[0] = 0x04
-    buf_x = init_list(plen)
-    mbedtls_mpi_write_binary(X_arr, buf_x, plen)
-    buf_y = init_list(plen)
-    mbedtls_mpi_write_binary(Y_arr, buf_y, plen)
-
-    for i in range(1, plen+1):
-        buf[i] = buf_x[i - 1]
-
-    for i in range(plen + 1, buflen):
-        buf[i] = buf_y[i - plen - 1]
-    return 0
-
-def str_idx_as_int(string, index):
-    """Take index'th byte from string, return as integer"""
-    val = string[index]
-    if isinstance(val, int):
-        return val
-    return ord(val)
-
-def encode_integer(r):
-    assert r >= 0  # can't support negative numbers yet
-    h = ("%x" % r).encode()
-    if len(h) % 2:
-        h = b"0" + h
-    s = binascii.unhexlify(h)
-    num = str_idx_as_int(s, 0)
-    if num <= 0x7F:
-        return s
-    else:
-        # DER integers are two's complement, so if the first byte is
-        # 0x80-0xff then we need an extra 0x00 byte to prevent it from
-        # looking negative.
-        return s
-def encode_sequence(*encoded_pieces):
-    total_len = sum([len(p) for p in encoded_pieces])
-    return b"\x30" + b'h' +b"".join(encoded_pieces)
-def mbedtls_pk_binary_to_der(privkey, pubkey):
-    a = int(privkey, 16)
-    b = int(pubkey, 16)
-    decode_der = encode_sequence(ecdsa.der.encode_integer(1),
-                                 b"\x04\x1c",
-                                 encode_integer(a),
-                                 b'\xa0\x07\x06\x05+\x81\x04\x00 \xa1<\x03:\x00\x04',
-                                 encode_integer(b))
-    return decode_der
 
 @unique
 class Sec_AuthAlg(Enum):
@@ -318,7 +265,7 @@ class secure_boot():
             serialization.PublicFormat.Raw
         )
         # generate public key hash
-        hash = mbedtls.hashlib.sha256()
+        hash = hashlib.sha256()
         hash.update(pubkey_bytes)
         pubkey_hash = hash.hexdigest().upper()
         # print(pubkey_hash)
@@ -391,14 +338,14 @@ class secure_boot():
             privkey_bytes = bytes.fromhex(privkey)
             key = sslcrypto.ecc.get_curve(curve)
             if self.IsHMAC == 0:
-                hash = mbedtls.hashlib.new(name=self.MdType)
+                hash = hashlib.new(self.MdType)
                 hash.update(msg_bytes)
                 msg_hash = hash.hexdigest().upper()
                 msg_hash_bytes = bytes.fromhex(msg_hash)
                 sig_bytes = key.sign(msg_hash_bytes, privkey_bytes, hash=None)
             else:
                 hmackey_bytes = bytes.fromhex(self.HmacKey)
-                hash = mbedtls.hmac.new(key=hmackey_bytes, digestmod=self.MdType)
+                hash = hmac_new(hmackey_bytes, digestmod=self.MdType)
                 hash.update(msg_bytes)
                 msg_hash = hash.hexdigest().upper()
                 msg_hash_bytes = bytes.fromhex(msg_hash)
@@ -410,10 +357,12 @@ class secure_boot():
             # SECP224K1 public key is 224-bits, but signature is 225-bits
             csize = (225 + 7) // 8
             msg_bytes = string_at(addressof(msg), mlen)
-            der = mbedtls_pk_binary_to_der(privkey, string_at(addressof(pubkey), csize * 2).hex())
-            key = mbedtls.pk.ECC.from_DER(der)
-            sig_bytes = key.sign(msg_bytes, digestmod=self.MdType)
-            r,s = ecdsa.util.sigdecode_der(sig_bytes, 0)
+            digest = hashlib.new(self.MdType, msg_bytes).digest()
+            # sslcrypto keeps the leading bytes of the digest; shift to the leftmost 225 bits first
+            z = int.from_bytes(digest, 'big') >> (len(digest) * 8 - 225)
+            sig_bytes = sslcrypto.ecc.get_curve(id.value).sign(z.to_bytes(csize, 'big'), bytes.fromhex(privkey), hash=None)
+            r = int.from_bytes(sig_bytes[:len(sig_bytes) // 2], 'big')
+            s = int.from_bytes(sig_bytes[len(sig_bytes) // 2:], 'big')
             r_arr = point_to_bignum_arr(r, csize, 0)
             s_arr = point_to_bignum_arr(s, csize, 0)
 
@@ -446,8 +395,7 @@ class secure_boot():
             # msg hash
             msg_bytes = string_at(addressof(msg), mlen)
             if self.IsHMAC == 0:
-                key = mbedtls.pk.ECC.from_PEM(pem.decode('utf-8'))
-                sig_bytes = key.sign(msg_bytes, digestmod=self.MdType)
+                sig_bytes = privkey.sign(msg_bytes, ec.ECDSA(getattr(hashes, self.MdType.upper())()))
                 r,s = ecdsa.util.sigdecode_der(sig_bytes, 0)
                 r_arr = point_to_bignum_arr(r, csize, 0)
                 # print('r_arr: ', r_arr)
@@ -471,7 +419,7 @@ class secure_boot():
                 # sign for msg hash
                 key = ecdsa.SigningKey.from_pem(pem.decode('utf-8'))
                 def hashfunc_user(data):
-                    return mbedtls.hmac.new(key=hmackey_bytes, buffer=data, digestmod=self.MdType)
+                    return hmac_new(hmackey_bytes, data, self.MdType)
                 sig_bytes = key.sign(msg_bytes, hashfunc=hashfunc_user)
 
                 # print(len(sig_bytes))
@@ -480,32 +428,19 @@ class secure_boot():
         return 0
 
     def ecdsa_genkey(self, id, keyinfo):
-        ecc = mbedtls.pk.ECC(id)
-        ecc.generate()
-        Q = ecc.export_public_key("POINT")
-        d = ecc.export_key("NUM")
+        if isinstance(id.value, str):
+            curve = sslcrypto.ecc.get_curve(id.value)
+            privkey_bytes = curve.new_private_key()
+            pubkey_bytes = curve.private_to_public(privkey_bytes)[1:]
+        else:
+            key = ec.generate_private_key(id.value())
+            privkey_bytes = key.private_numbers().private_value.to_bytes((key.curve.key_size + 7) // 8, 'big')
+            pubkey_bytes = key.public_key().public_bytes(serialization.Encoding.X962,
+                                                         serialization.PublicFormat.UncompressedPoint)[1:]
+        pubkey_hash = hashlib.sha256(pubkey_bytes).hexdigest().upper()
 
-        # print('Q: ',Q)
-        # print('d: ',d)
-
-        csize = ecc.key_size
-        # print('csize: ',csize)
-        buflen = csize * 2 + 1
-        pubkey = init_list(buflen)
-        privkey = init_list(buflen)
-        mbedtls_ecp_point_write_binary(Q.x, Q.y, pubkey, buflen, csize)
-        # print(pubkey[1:], len(pubkey[1:]))
-        d_arr = point_to_bignum_arr(d, csize, 0)
-        mbedtls_mpi_write_binary(d_arr, privkey, csize)
-        # print(privkey[0:csize], len(privkey[0:csize]))
-
-        pubkey_bytes = list_to_bytes(pubkey[1:])
-        hash = mbedtls.hashlib.sha256()
-        hash.update(pubkey_bytes)
-        pubkey_hash = hash.hexdigest().upper()
-
-        pubkey_hex = list_to_hex_str(pubkey[1:])
-        privkey_hex = list_to_hex_str(privkey[0:csize])
+        pubkey_hex = pubkey_bytes.hex().upper()
+        privkey_hex = privkey_bytes.hex().upper()
         # print(pubkey_hex)
         # print(privkey_hex)
 
@@ -518,14 +453,14 @@ class secure_boot():
         with open(filename, 'rb') as f:
             buf = f.read(1024)
             if self.IsHMAC == 0:
-                hash = mbedtls.hashlib.new(name=self.MdType)
+                hash = hashlib.new(self.MdType)
                 while buf:
                     hash.update(buf)
                     buf = f.read(1024)
                 hash_hex = hash.hexdigest().upper()
             else:
                 hmackey_bytes = bytes.fromhex(self.HmacKey)
-                hash = mbedtls.hmac.new(key=hmackey_bytes, digestmod=self.MdType)
+                hash = hmac_new(hmackey_bytes, digestmod=self.MdType)
                 while buf:
                     hash.update(buf)
                     buf = f.read(1024)
@@ -563,7 +498,7 @@ class secure_boot():
 
         nb = nb + rlen
         # hmac for label and seed
-        hmac = mbedtls.hmac.new(key=secret_bytes, digestmod='sha256')
+        hmac = hmac_new(secret_bytes, digestmod='sha256')
         tmp_bytes = label_bytes + seed_bytes
         hmac.update(tmp_bytes)
         hash_bytes =  bytes.fromhex(hmac.hexdigest().upper())
@@ -572,12 +507,12 @@ class secure_boot():
             tmp[i] = int(hash_bytes[i])
 
         for i in range(0, dlen, md_len):
-            hmac = mbedtls.hmac.new(key=secret_bytes, digestmod='sha256')
+            hmac = hmac_new(secret_bytes, digestmod='sha256')
             tmp_bytes = bytes.fromhex(list_to_hex_str(tmp[0:md_len+nb]))
             hmac.update(tmp_bytes)
             h_i = bytes.fromhex(hmac.hexdigest().upper())
 
-            hmac = mbedtls.hmac.new(secret_bytes, digestmod='sha256')
+            hmac = hmac_new(secret_bytes, digestmod='sha256')
             tmp_bytes = bytes.fromhex(list_to_hex_str(tmp[0:md_len]))
             hmac.update(tmp_bytes)
             hash_bytes = bytes.fromhex(hmac.hexdigest().upper())
@@ -748,14 +683,10 @@ class RDP():
             buf = f.read()
             # while buf:
             if self.encrypt:
-                aes_cryptor = mbedtls.cipher.AES.new(key=key_bytes,
-                                                    mode=mbedtls.cipher.MODE_CBC,
-                                                    iv=iv_bytes)
+                aes_cryptor = AES.new(key=key_bytes, mode=AES.MODE_CBC, iv=iv_bytes)
                 enbuf = aes_cryptor.encrypt(buf)
             else:
-                aes_cryptor = mbedtls.cipher.AES.new(key=key_bytes,
-                            mode=mbedtls.cipher.MODE_CBC,
-                            iv=iv_bytes)
+                aes_cryptor = AES.new(key=key_bytes, mode=AES.MODE_CBC, iv=iv_bytes)
                 enbuf = aes_cryptor.decrypt(buf)
             fw.write(enbuf)
 

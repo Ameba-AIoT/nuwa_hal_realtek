@@ -524,6 +524,10 @@ typedef struct {
 /* AUTO_GEN_END */
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 //Please add your defination here
 
@@ -789,6 +793,7 @@ typedef struct {
 								((PATHINDEX) == LOGUART_TX_EMPTY_PATH_3_INTR) || \
 								((PATHINDEX) == LOGUART_TX_EMPTY_PATH_4_INTR))
 
+/* Single core on this SoC: path 1 is the only TX FIFO path in use. */
 #define LOGUART_TX_EMPTY_INTR   LOGUART_TX_EMPTY_PATH_1_INTR
 #define LOGUART_TX_EMPTY_STATUS LOGUART_BIT_TP1F_EMPTY
 /**
@@ -865,6 +870,10 @@ _LONG_CALL_ void LOGUART_PutChar_RAM(u8 c);
 
 #define DiagPutChar		LOGUART_PutChar
 #define DiagGetChar		LOGUART_GetChar
+
+#ifdef __cplusplus
+}
+#endif
 
 /* MANUAL_GEN_END */
 

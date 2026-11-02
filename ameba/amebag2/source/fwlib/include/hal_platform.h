@@ -7,6 +7,11 @@
 #ifndef _HAL_PLATFORM_
 #define _HAL_PLATFORM_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+
 #define ROMVERSION			0x01
 #define ROMVERSION_SUB		0 /* ACUT is v1.0, BCUT is v1.1 ... */
 
@@ -535,7 +540,10 @@
 #define MSP_RAM_LP					0x20005000						/* rom used, can not change, RISC-V kept 16-byte aligned */
 #define MSPLIM_RAM_HP				0x30000600						/* rom used, can not change */
 #define MSP_RAM_HP					0x30001000						/* rom used, can not change */
-#define MSP_RAM_HP_NS				0x20003000
+#define MSPLIM_RAM_HP_NS		(u32)__km4tz_msp_ram_ns_limit__
+#define MSP_RAM_HP_NS			  (u32)__km4tz_msp_ram_ns__
+#define MSPLIM_RAM_NS			  (u32)__km4ns_msp_ram_limit__
+#define MSP_RAM_NS				  (u32)__km4ns_msp_ram__
 
 #define BOOT_LOADER_START			0x30005000						/* rom used, can not change */
 #define BOOT_LOADER_LIMIT			0x30080000						/* rom used, can not change */
@@ -560,5 +568,11 @@
 #define CONTEXT_SAVE_SIZE	64	/* not support hw float, 15*4 */
 #endif
 
+#define CONTEXT_SAVE_SIZE_WITH_MARGIN		(CONTEXT_SAVE_SIZE + 64)
+
 /** @} End of group AmebaD_Outline */
+
+#ifdef __cplusplus
+}
+#endif
 #endif //_HAL_PLATFORM_

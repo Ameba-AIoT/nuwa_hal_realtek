@@ -2,7 +2,11 @@
   "asdk-12.3.1-4600": {
     "url_base": "https://github.com/Ameba-AIoT/ameba-toolchain/releases/download/12.3.1_v4/",
     "aliyun_url_base": "https://aiot.realmcu.com/download/toolchain",
-    "suffix": "-x86_64",
+    "suffix": {
+      "linux": "-x86_64",
+      "mingw32": "-x86_64",
+      "darwin": "-arm64"
+    },
     "chips": [
       "AmebaG2"
     ],
@@ -13,7 +17,11 @@
   "asdk-10.3.1-4623": {
     "url_base": "https://github.com/Ameba-AIoT/ameba-toolchain/releases/download/10.3.1_v8",
     "aliyun_url_base": "https://aiot.realmcu.com/download/toolchain",
-    "suffix": "-x86_64_with_small_reent",
+    "suffix": {
+      "linux": "-x86_64_with_small_reent",
+      "mingw32": "-x86_64_with_small_reent",
+      "darwin": "-arm64_with_small_reent"
+    },
     "chips": [
       "AmebaDplus",
       "AmebaD",

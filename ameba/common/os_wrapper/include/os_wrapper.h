@@ -9,23 +9,19 @@
 
 /**
  * @brief  Necessary headers
- */
+*/
 #include "platform_autoconf.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 
-#include "ameba.h"
-#ifdef __ZEPHYR__
-#include <zephyr/kernel.h>
-#endif
 /**
  * @brief  Common header file
- */
+*/
 #ifdef __cplusplus
 extern "C" {
 #endif
-#include "os_wrapper_semaphore.h"
+
 #include "os_wrapper_critical.h"
 #include "os_wrapper_memory.h"
 #include "os_wrapper_mutex.h"
@@ -34,6 +30,9 @@ extern "C" {
 #include "os_wrapper_task.h"
 #include "os_wrapper_time.h"
 #include "os_wrapper_timer.h"
+#include "os_wrapper_static_functions.h"
+#include "os_wrapper_event_groups.h"
+
 #ifdef __cplusplus
 }
 #endif

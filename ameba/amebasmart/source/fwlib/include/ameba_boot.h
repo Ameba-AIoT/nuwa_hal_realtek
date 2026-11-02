@@ -43,6 +43,12 @@ extern u8 __rom_bss_start_s__[];
 extern u8 __rom_bss_end_s__[];
 extern u8 __rom_bss_start_ns__[];
 extern u8 __rom_bss_end_ns__[];
+/* sym for merged TZ region (defined in img3 linker script) */
+extern u8 __image3_ram_start__[];
+extern u8 __image3_ram_end__[];
+extern u8 __ram_image3_nsc_start__[];
+extern u8 __ram_image3_nsc_end__[];
+
 extern u8 __ram_image3_start__[];
 extern u8 __ram_image3_end__[];
 extern u8 __psram_image3_start__[];
@@ -77,6 +83,30 @@ extern u8 __psram_heap_buffer_size__[];
 extern u8 __psram_heap_extend_start__[];
 extern u8 __psram_heap_extend_size__[];
 extern u8 __non_secure_psram_end__[]; /* if psram is 8MB, than write 0x60800000 will write 0x60000000 */
+extern u8 __hp_sram_end__[];
+extern u8 __hp_ext_sram_end__[];
+extern u8 __lp_sram_end__[];
+extern u8 __km4_boot_prot_start__[];
+extern u8 __km4_boot_prot_end__[];
+extern u8 __km4_rombss_ns_start__[];
+extern u8 __km4_rombss_ns_end__[];
+extern u8 __km0_rombss_start__[];
+extern u8 __km0_rombss_end__[];
+
+/* backtrace addr */
+extern u8 __rom_text_region0_start__[];
+extern u8 __rom_text_region0_end__[];
+extern u8 __rom_text_region1_start__[];
+extern u8 __rom_text_region1_end__[];
+/* Declared as __weak: Defaults to 0 if not defined in the linker script (e.g., in Bootloader builds), preventing linker errors. */
+extern u8 __image2_backtrace_start__[] __weak;
+extern u8 __image2_backtrace_end__[] __weak;
+extern u8 __flash_text_start__[] __weak;
+extern u8 __flash_text_end__[] __weak;
+extern u8 __sram_image2_start__[] __weak;
+extern u8 __sram_image2_end__[] __weak;
+extern u8 __psram_image2_start__[] __weak;
+extern u8 __psram_image2_end__[] __weak;
 
 #if defined (CONFIG_UNITY_TEST) && CONFIG_UNITY_TEST
 extern u8 __unity_table_start__[];
@@ -93,6 +123,9 @@ extern u8 __rom_stdlib_text_end__[];
 
 extern u8 __git_ver_table_start__[];
 extern u8 __git_ver_table_end__[];
+
+extern u32 __km4_msp_ram_ns_limit__[];
+extern u32 __km0_msp_ram_limit__[];
 
 enum _BOOT_TYPE_ {
 	BOOT_FROM_FLASH = 0,
@@ -287,10 +320,35 @@ extern u32 HUK_Derive_En;
 #define AP_1P0V_CLK_LIMIT_PSRAM		1200
 #define AP_1P0V_CLK_LIMIT_DDR		1320
 
+#define CLK_LIMIT_PSRAM			460		/* PSRAM controller max clock, unit: MHz */
+
 #define SPIC_CLK_LIMIT			(208 * MHZ_TICK_CNT)	/* For Flash run up to 104MHz */
 
 #define IS_FLASH_ADDR(addr)			((addr >= SPI_FLASH_BASE) && (addr <= 0x0FFFFFFF))
 #define IS_BOOT_ADDR(addr)			((addr >= HS_BOOT_ADDR_START) && (addr <= HS_BOOT_ADDR_END))
+/**
+ * @brief   Check that [addr, addr + len) lies completely inside [region_start, region_limit).
+ * @details Immune to integer overflow: it compares len with (region_limit - addr)
+ *          instead of calculating (addr + len), which may wrap around.
+ * @param[in] addr          Start address of the buffer.
+ * @param[in] len           Length of the buffer in bytes, zero is not allowed.
+ * @param[in] region_start  Start of the region (inclusive).
+ * @param[in] region_limit  End of the region (exclusive).
+ * @return  true if the buffer is valid, false otherwise.
+ */
+__STATIC_FORCEINLINE bool is_memory_range_valid(u32 addr, size_t len, u32 region_start, u32 region_limit)
+{
+	if ((addr < region_start) || (addr >= region_limit)) {
+		return false;
+	}
+
+	if ((len == 0) || (len > (size_t)(region_limit - addr))) {
+		return false;
+	}
+
+	return true;
+}
+
 #define IS_HS_SRAM_S_ADDR(addr)		((addr >= HS_SRAM_S_ADDR_START) && (addr <= HS_SRAM_S_ADDR_END))
 #define IS_LS_SRAM_ADDR(addr)		((addr >= LS_SRAM_ADDR_START) && (addr <= LS_SRAM_ADDR_END))
 

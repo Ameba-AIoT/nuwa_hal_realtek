@@ -276,6 +276,9 @@ void boot_prepare(uint32_t flash_phy_addr, uint8_t app_flash_id,
 {
 	MCM_MemTypeDef meminfo;
 
+	/* Must run before BOOT_SOC_ClkSet() raises the core voltage. */
+	BOOT_Mem_AssistSet();
+
 	/* Copy boot reason, print KM4 BOOT REASON banner */
 	BOOT_ReasonSet();
 

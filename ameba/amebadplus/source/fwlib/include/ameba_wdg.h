@@ -21,7 +21,7 @@
   *
 
   *****************************************************************************************
-  * How to use WGD
+  * How to use WDG
   *****************************************************************************************
   *      To use WDG peripheral, the following steps are mandatory:
   *
@@ -38,6 +38,7 @@
   * @endverbatim
   */
 
+/// @cond
 /* AUTO_GEN_START */
 
 /** @addtogroup Ameba_Periph_Driver
@@ -121,6 +122,7 @@ typedef struct {
 } WDG_TypeDef;
 /** @} */
 /* AUTO_GEN_END */
+/// @endcond
 
 /* MANUAL_GEN_START */
 #ifdef __cplusplus
@@ -128,7 +130,7 @@ extern "C" {
 #endif
 
 
-//Please add your defination here
+//Please add your definition here
 
 /* Exported types ------------------------------------------------------------*/
 /** @addtogroup WDG_Exported_Types WDG Exported Types
@@ -161,23 +163,27 @@ typedef struct {
   * @{
   */
 
-/** @defgroup WDG_Peripheral_Definitions
+/** @defgroup WDG_Peripheral_Definitions WDG Peripheral Definitions
   * @{
   */
-#define IS_SYETEM_WDG_PERIPH(PERIPH) (((PERIPH) == KM0_WDG_DEV) || ((PERIPH) == KM4_S_WDG_DEV) || ((PERIPH) == KM4_NS_WDG_DEV))
+/** @brief Check if system WDG peripheral is valid. */
+#define IS_SYETEM_WDG_PERIPH(PERIPH) (((PERIPH) == KM0_WDG_DEV) || ((PERIPH) == KM4_S_WDG_DEV) \
+									  || ((PERIPH) == KM4_NS_WDG_DEV))
+/** @brief Check if IWDG peripheral is valid. */
 #define IS_IWDG_PERIPH(PERIPH) ((PERIPH) == IWDG_DEV)
+/** @brief Check if WDG peripheral is valid. */
 #define IS_WDG_ALL_PERIPH(PERIPH) (IS_IWDG_PERIPH(PERIPH) || IS_SYETEM_WDG_PERIPH(PERIPH))
 
 /**
   * @}
   */
 
-/** @defgroup WDG_Magic_Key
+/** @defgroup WDG_Magic_Key WDG Magic Key
   * @{
   */
-#define WDG_ACCESS_EN                                   0x00006969
-#define WDG_FUNC_EN                                     0x00003C3C
-#define WDG_REFRESH                                     0x00005A5A
+#define WDG_ACCESS_EN                                   0x00006969  /*!< Magic key to enable register access. */
+#define WDG_FUNC_EN                                     0x00003C3C  /*!< Magic key to enable WDG function. */
+#define WDG_REFRESH                                     0x00005A5A  /*!< Magic key to reload WDG counter. */
 /**
   * @}
   */
@@ -186,10 +192,14 @@ typedef struct {
   * @}
   */
 
+/* Non Exported function */
+_LONG_CALL_ void WDG_StructMemValueSet(WDG_InitTypeDef *WDG_InitStruct, u32 window, u32 timeout, u32 eicnt);
+_LONG_CALL_ void WDG_Cmd(WDG_TypeDef *WDG, u32 NewState);
 
-/** @} */
-
-/** @} */
+/* Exported functions ------------------------------------------------------------*/
+/** @defgroup WDG_Exported_Functions WDG Exported Functions
+  * @{
+  */
 
 _LONG_CALL_ void WDG_Wait_Busy(WDG_TypeDef *WDG);
 _LONG_CALL_ void WDG_StructInit(WDG_InitTypeDef *WDG_InitStruct);
@@ -200,13 +210,20 @@ _LONG_CALL_ void WDG_Refresh(WDG_TypeDef *WDG);
 _LONG_CALL_ void WDG_INTConfig(WDG_TypeDef *WDG, u32 WDG_IT, u32 NewState);
 _LONG_CALL_ void WDG_ClearINT(WDG_TypeDef *WDG, u32 INTrBit);
 _LONG_CALL_ void IWDG_LP_Enable(WDG_TypeDef *WDG, u32 NewState);
-_LONG_CALL_ void WDG_StructMemValueSet(WDG_InitTypeDef *WDG_InitStruct, u32 window, u32 timeout, u32 eicnt);
-_LONG_CALL_ void WDG_Cmd(WDG_TypeDef *WDG, u32 NewState);
+/**
+  * @}
+  */
 
 #ifdef __cplusplus
 }
 #endif
 
 /* MANUAL_GEN_END */
+
+/// @cond
+/** @} */
+
+/** @} */
+///@endcond
 
 #endif

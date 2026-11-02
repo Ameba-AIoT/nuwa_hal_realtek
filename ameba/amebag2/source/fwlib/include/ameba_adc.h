@@ -64,11 +64,12 @@
   * @{
   */
 
-/** @defgroup ADC
+/** @defgroup ADC ADC
   * @brief ADC driver modules
   * @{
   */
 
+/// @cond
 /* AUTO_GEN_START */
 // Do NOT modify any AUTO_GEN code below
 
@@ -557,8 +558,13 @@ typedef struct {
 
 // Do NOT modify any AUTO_GEN code above
 /* AUTO_GEN_END */
+/// @endcond
 
 /* MANUAL_GEN_START */
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 
 //Please add your defination here
 
@@ -578,7 +584,7 @@ typedef struct {
 									This parameter can be set to 0~15 */
 
 	u8 ADC_Cvlist[16];				/*!< Specifies the ADC channel conversion order. Each member should be
-									the channel index */
+									a value of @ref ADC_Chn_Selection */
 
 	u8 ADC_RxThresholdLevel;		/*!< Specifies the receive FIFO threshold level.
 							    		When the number of rx FIFO entries is greater than or equal to this
@@ -597,11 +603,47 @@ typedef struct {
   * @brief ADC Calibration Parameter Structure Definition
   */
 typedef struct {
-	s32 cal_a;
-	s32 cal_b;
-	s32 cal_c;
-	u8 init_done; /* calibration parameter init done */
+	s32 cal_a;			/*!< Calibration coefficient A. */
+	s32 cal_b;			/*!< Calibration coefficient B. */
+	s32 cal_c;			/*!< Calibration coefficient C. */
+	u8 init_done;			/*!< Calibration parameter initialization done flag. */
 } ADC_CalParaTypeDef;
+
+/**
+  * @brief ADC Oversample Ratio
+  */
+typedef enum {
+	ADC_OSR_2   = 0x00, /*!< 2x */
+	ADC_OSR_4   = 0x01, /*!< 4x */
+	ADC_OSR_8   = 0x02, /*!< 8x */
+	ADC_OSR_16  = 0x03, /*!< 16x */
+	ADC_OSR_32  = 0x04, /*!< 32x */
+	ADC_OSR_64  = 0x05, /*!< 64x */
+	ADC_OSR_128 = 0x06, /*!< 128x */
+	ADC_OSR_256 = 0x07, /*!< 256x */
+} ADC_OS_Ratio;
+
+/**
+  * @brief ADC Oversample Right Shift
+  */
+typedef enum {
+	ADC_OSF_NONE = 0x00, /*!< No shift */
+	ADC_OSF_1    = 0x01, /*!< Right shift 1 bit */
+	ADC_OSF_2    = 0x02, /*!< Right shift 2 bits */
+	ADC_OSF_3    = 0x03, /*!< Right shift 3 bits */
+	ADC_OSF_4    = 0x04, /*!< Right shift 4 bits */
+	ADC_OSF_5    = 0x05, /*!< Right shift 5 bits */
+	ADC_OSF_6    = 0x06, /*!< Right shift 6 bits */
+	ADC_OSF_7    = 0x07, /*!< Right shift 7 bits */
+} ADC_OS_Shift;
+
+/**
+  * @brief ADC Oversample Mode
+  */
+typedef enum {
+	ADC_OS_STAGGERED = 0x00, /*!< All oversampling conversions done in staggered sequence */
+	ADC_OS_REGULAR   = 0x01, /*!< All oversampling conversions done in regular sequence */
+} ADC_OS_Mode;
 
 /**
   * @}
@@ -612,27 +654,28 @@ typedef struct {
   * @{
   */
 
-/** @defgroup ADC_Chn_Selection
+/** @defgroup ADC_Chn_Selection ADC Channel Selection
   * @{
   */
-#define ADC_CH0						((u8)0x00)
-#define ADC_CH1						((u8)0x01)
-#define ADC_CH2						((u8)0x02)
-#define ADC_CH3						((u8)0x03)
-#define ADC_CH4						((u8)0x04)
-#define ADC_CH5						((u8)0x05)
-#define ADC_CH6						((u8)0x06)
-#define ADC_CH7						((u8)0x07)
-#define ADC_CH8						((u8)0x08)	// ADC internal channel
-#define ADC_CH9						((u8)0x09)	// ADC internal channel
-#define ADC_CH10					((u8)0x0A)	// ADC internal channel
-#define ADC_CH14					((u8)0x0E)	// ADC internal channel
-#define ADC_DUMMY_CYCLE				((u8)0x0F)	// ADC dummy cycle
+#define ADC_CH0						((u8)0x00)  /*!< ADC channel 0 index. */
+#define ADC_CH1						((u8)0x01)  /*!< ADC channel 1 index. */
+#define ADC_CH2						((u8)0x02)  /*!< ADC channel 2 index. */
+#define ADC_CH3						((u8)0x03)  /*!< ADC channel 3 index. */
+#define ADC_CH4						((u8)0x04)  /*!< ADC channel 4 index. */
+#define ADC_CH5						((u8)0x05)  /*!< ADC channel 5 index. */
+#define ADC_CH6						((u8)0x06)  /*!< ADC channel 6 index. */
+#define ADC_CH7						((u8)0x07)  /*!< ADC channel 7 index. */
+/* Internal channels (CH8-CH9). */
+#define ADC_CH8						((u8)0x08)  /*!< ADC channel 8 index. */
+#define ADC_CH9						((u8)0x09)  /*!< ADC channel 9 index. */
+#define ADC_CH10					((u8)0x0A)  /*!< ADC channel 10 index (internal). */
+#define ADC_CH14					((u8)0x0E)  /*!< ADC channel 14 index (internal). */
+#define ADC_DUMMY_CYCLE				((u8)0x0F)  /*!< ADC dummy cycle channel. */
+#define ADC_CH_NUM					(12)  /*!< Total number of ADC channels. */
+#define ADC_EXT_CH_NUM				(8)  /*!< Number of external ADC channels. */
+#define ADC_GLOBAL					((u8)0xFF)  /*!< Global ADC channel identifier. */
 
-#define ADC_CH_NUM					(12) // 8+4
-#define ADC_EXT_CH_NUM				(8)
-#define ADC_GLOBAL					((u8)0xFF)
-
+/** @brief Check if ADC channel selection is valid. */
 #define IS_ADC_CHN_SEL(SEL)			(((SEL) == ADC_CH0) || \
 									((SEL) == ADC_CH1) || \
 									((SEL) == ADC_CH2) || \
@@ -650,28 +693,29 @@ typedef struct {
   * @}
   */
 
-/** @defgroup ADC_Chn_Pad_Selection
+/** @defgroup ADC_Chn_Pad_Selection ADC Channel Pad Selection
   * @{
   */
-#define ADC_CH0_PIN					(_PA_20)
-#define ADC_CH1_PIN					(_PA_19)
-#define ADC_CH2_PIN					(_PA_18)
-#define ADC_CH3_PIN					(_PA_17)
-#define ADC_CH4_PIN					(_PA_15)
-#define ADC_CH5_PIN					(_PA_14)
-#define ADC_CH6_PIN					(_PA_13)
-#define ADC_CH7_PIN					(_PA_12)
+#define ADC_CH0_PIN					(_PA_20)  /*!< Pin mapping for ADC channel 0. */
+#define ADC_CH1_PIN					(_PA_19)  /*!< Pin mapping for ADC channel 1. */
+#define ADC_CH2_PIN					(_PA_18)  /*!< Pin mapping for ADC channel 2. */
+#define ADC_CH3_PIN					(_PA_17)  /*!< Pin mapping for ADC channel 3. */
+#define ADC_CH4_PIN					(_PA_15)  /*!< Pin mapping for ADC channel 4. */
+#define ADC_CH5_PIN					(_PA_14)  /*!< Pin mapping for ADC channel 5. */
+#define ADC_CH6_PIN					(_PA_13)  /*!< Pin mapping for ADC channel 6. */
+#define ADC_CH7_PIN					(_PA_12)  /*!< Pin mapping for ADC channel 7. */
 /**
   * @}
   */
 
-/** @defgroup ADC_Operation_Mode
+/** @defgroup ADC_Operation_Mode ADC Operation Mode
   * @{
   */
-#define ADC_SW_TRI_MODE				((u8)0x00)	// ADC software-trigger mode
-#define ADC_AUTO_MODE				((u8)0x01)	// ADC automatic mode
-#define ADC_TIM_TRI_MODE			((u8)0x02)	// ADC timer-trigger mode
+#define ADC_SW_TRI_MODE				((u8)0x00)  /*!< ADC software-trigger operation mode. */
+#define ADC_AUTO_MODE				((u8)0x01)  /*!< ADC automatic operation mode. */
+#define ADC_TIM_TRI_MODE			((u8)0x02)  /*!< ADC timer-trigger operation mode. */
 
+/** @brief Check if ADC operation mode is valid. */
 #define IS_ADC_MODE(mode)		(((mode) == ADC_SW_TRI_MODE) || \
 								((mode) == ADC_AUTO_MODE) || \
 								((mode) == ADC_TIM_TRI_MODE))
@@ -679,21 +723,22 @@ typedef struct {
   * @}
   */
 
-/** @defgroup ADC_CH_Input_Type
+/** @defgroup ADC_CH_Input_Type ADC Channel Input Type
   * @{
   */
-#define ADC_DIFFERENTIAL_CH(x)			((u32)0x00000001 << (x))
+#define ADC_DIFFERENTIAL_CH(x)			((u32)0x00000001 << (x))  /*!< Set channel x to differential input mode. */
 /**
   * @}
   */
 
-/** @defgroup ADC_Compare_Control
+/** @defgroup ADC_Compare_Control ADC Compare Control
   * @{
   */
-#define ADC_COMP_SMALLER_THAN_THL			((u8)0x00)	// Vin < ADC_COMP_TH_L
-#define ADC_COMP_GREATER_THAN_THH			((u8)0x01)	// Vin > ADC_COMP_TH_H
-#define ADC_COMP_WITHIN_THL_AND_THH			((u8)0x02)	// Vin >= ADC_COMP_TH_L &&  Vin <= ADC_COMP_TH_H
-#define ADC_COMP_OUTSIDE_THL_AND_THH		((u8)0x03)	// Vin < ADC_COMP_TH_L  || Vin > ADC_COMP_TH_H
+#define ADC_COMP_SMALLER_THAN_THL			((u8)0x00)  /*!< Compare criterion: Vin below lower threshold. */
+#define ADC_COMP_GREATER_THAN_THH			((u8)0x01)  /*!< Compare criterion: Vin above upper threshold. */
+#define ADC_COMP_WITHIN_THL_AND_THH			((u8)0x02)  /*!< Compare criterion: Vin within lower and upper thresholds. */
+#define ADC_COMP_OUTSIDE_THL_AND_THH		((u8)0x03)  /*!< Compare criterion: Vin outside lower and upper thresholds. */
+/** @brief Check if ADC comparison criteria is valid. */
 #define IS_ADC_COMP_CRITERIA(rule)			(((rule) == ADC_COMP_SMALLER_THAN_THL) || \
 											((rule) == ADC_COMP_GREATER_THAN_THH) || \
 											((rule) == ADC_COMP_WITHIN_THL_AND_THH) || \
@@ -702,25 +747,26 @@ typedef struct {
   * @}
   */
 
-/** @defgroup ADC_Compare_Threshold
+/** @defgroup ADC_Compare_Threshold ADC Compare Threshold
   * @{
   */
-#define IS_ADC_VALID_COMP_TH(x)				((x) < 0x10000)
+#define IS_ADC_VALID_COMP_TH(x)				((x) < 0x10000)  /*!< Check if ADC comparison threshold value is valid. */
 /**
   * @}
   */
 
-/** @defgroup ADC_Valid_Timer
+/** @defgroup ADC_Valid_Timer ADC Valid Timer
   * @{
   */
-#define IS_ADC_VALID_TIM(idx)				((idx) < 8)
+#define IS_ADC_VALID_TIM(idx)				((idx) < 8)  /*!< Check if ADC timer index value is valid. */
 /**
   * @}
   */
 
-/** @defgroup ADC_Interrupt_Control
+/** @defgroup ADC_Interrupt_Control ADC Interrupt Control
   * @{
   */
+/** @brief Bitmask enabling all ADC interrupts. */
 #define ADC_BIT_IT_ALL_EN				(ADC_BIT_IT_COMP_CH10_EN  |\
 										ADC_BIT_IT_COMP_CH9_EN   |\
 										ADC_BIT_IT_COMP_CH8_EN   |\
@@ -744,10 +790,11 @@ typedef struct {
   * @}
   */
 
-/** @defgroup ADC_Interrupt_Status
+/** @defgroup ADC_Interrupt_Status ADC Interrupt Status
   * @{
   */
 
+/** @brief Bitmask of all channel comparison interrupt status bits. */
 #define ADC_BIT_IT_COMP_ALL_STS				(ADC_BIT_IT_COMP_CH0_STS | \
 											ADC_BIT_IT_COMP_CH1_STS | \
 											ADC_BIT_IT_COMP_CH2_STS | \
@@ -760,6 +807,7 @@ typedef struct {
 											ADC_BIT_IT_COMP_CH9_STS | \
 											ADC_BIT_IT_COMP_CH10_STS)
 
+/** @brief Bitmask of all ADC interrupt status bits. */
 #define ADC_BIT_IT_ALL_STS					(ADC_BIT_IT_COMP_ALL_STS | \
 											ADC_BIT_IT_ERR_STS | \
 											ADC_BIT_IT_DAT_OVW_STS |\
@@ -773,79 +821,45 @@ typedef struct {
   * @}
   */
 
-/** @defgroup ADC_CHSW_List
+/** @defgroup ADC_CHSW_List ADC Channel Switch List
   * @{
   */
-#define ADC_SHIFT_CHSW0(x)						(4*x)
-#define ADC_SHIFT_CHSW1(x)						(4*(x - 8))
+#define ADC_SHIFT_CHSW0(x)						(4*(x))  /*!< Bit shift for channel switch list 0 entry x. */
+#define ADC_SHIFT_CHSW1(x)						(4*((x) - 8))  /*!< Bit shift for channel switch list 1 entry x. */
 /**
   * @}
   */
 
-/** @defgroup ADC_Comparison_Setting
+/** @defgroup ADC_Comparison_Setting ADC Comparison Setting
   * @{
   */
-#define ADC_SHIFT_COMP_CTRL_CH(x)				(2*x)
-#define ADC_MASK_COMP_CTRL_CH(x)				(u32)(0x00000003 << ADC_SHIFT_COMP_CTRL_CH(x))
-
-#define ADC_SHIFT_COMP_STS_CH(x)				(2*x)
-#define ADC_MASK_COMP_STS_CH(x)					(u32)(0x00000003 << ADC_SHIFT_COMP_STS_CH(x))
-
-#define ADC_IT_COMP_CH_EN(x)					((u32)0x00000001 << ((8+x)))
-
-#define ADC_COMP_LEVEL_DETECT					(0x0)
-#define ADC_COMP_EDGE_DETECT					(0x1)
-
-/**
-  * @}
-  */
-
-/** @defgroup ADC_Data_Setting
-  * @{
-  */
-#define ADC_ID_AND_DATA(x)						((u32)((x) & 0x000FFFFF))
+#define ADC_SHIFT_COMP_CTRL_CH(x)				(2*x)  /*!< Bit shift for comparison control of channel x. */
+#define ADC_MASK_COMP_CTRL_CH(x)				(u32)(0x00000003 << ADC_SHIFT_COMP_CTRL_CH(x))  /*!< Bitmask for comparison control of channel x. */
+#define ADC_SHIFT_COMP_STS_CH(x)				(2*x)  /*!< Bit shift for comparison status of channel x. */
+#define ADC_MASK_COMP_STS_CH(x)					(u32)(0x00000003 << ADC_SHIFT_COMP_STS_CH(x))  /*!< Bitmask for comparison status of channel x. */
+#define ADC_IT_COMP_CH_EN(x)					((u32)0x00000001 << ((8+x)))  /*!< Comparison interrupt enable bit for channel x. */
+#define ADC_COMP_LEVEL_DETECT					(0x0)  /*!< Comparison interrupt detection mode: level. */
+#define ADC_COMP_EDGE_DETECT					(0x1)  /*!< Comparison interrupt detection mode: edge. */
 
 /**
   * @}
   */
 
-/** @defgroup ADC_Over_Sample_Setting
+/** @defgroup ADC_Data_Setting ADC Data Setting
   * @{
   */
-#define ADC_OSR_2						((u8)0x00)
-#define ADC_OSR_4						((u8)0x01)
-#define ADC_OSR_8						((u8)0x02)
-#define ADC_OSR_16						((u8)0x03)
-#define ADC_OSR_32						((u8)0x04)
-#define ADC_OSR_64						((u8)0x05)
-#define ADC_OSR_128						((u8)0x06)
-#define ADC_OSR_256						((u8)0x07)
-#define IS_ADC_OSR(x)					((x) < 0x08)
-
-#define ADC_OSF_NONE					((u8)0x00)
-#define ADC_OSF_1						((u8)0x01)
-#define ADC_OSF_2						((u8)0x02)
-#define ADC_OSF_3						((u8)0x03)
-#define ADC_OSF_4						((u8)0x04)
-#define ADC_OSF_5						((u8)0x05)
-#define ADC_OSF_6						((u8)0x06)
-#define ADC_OSF_7						((u8)0x07)
-#define IS_ADC_OSF(x)					((x) < 0x08)
-
-#define ADC_OS_STAGGERED				((u8)0x00)
-#define ADC_OS_REGULAR					((u8)0x01)
-#define IS_ADC_OS_MODE(x)				((x) < 0x10)
+#define ADC_ID_AND_DATA(x)						((u32)((x) & 0x000FFFFF))  /*!< Extract channel ID and conversion data from ADC register value. */
 
 /**
   * @}
   */
 
-/** @defgroup ADC_OTP_Address_Setting
+/** @defgroup ADC_OTP_Address_Setting ADC OTP Address Setting
   * @{
   */
-#define NORM_VOL_ADDR			0x7DA // OTP address for normal channel voltage calibration
-#define VREF_SEL_ADDR			0x7EC // OTP address for vref selection
-#define INTER_R_ADDR			0x7ED // OTP address for internal resistance
+#define NORM_VOL_ADDR			0x7DA  /*!< OTP address for normal channel voltage calibration. */
+#define VREF_SEL_ADDR			0x7EC  /*!< OTP address for voltage reference selection. */
+#define INTER_R_ADDR			0x7ED  /*!< OTP address for internal resistance calibration. */
 /**
   * @}
   */
@@ -863,6 +877,9 @@ typedef struct {
   */
 
 /* Exported functions --------------------------------------------------------*/
+/** @addtogroup ADC_Exported_Functions ADC Exported Functions
+  * @{
+  */
 _LONG_CALL_ void ADC_StructInit(ADC_InitTypeDef *ADC_InitStruct);
 _LONG_CALL_ void ADC_Init(ADC_InitTypeDef *ADC_InitStruct);
 _LONG_CALL_ void ADC_Cmd(u32 NewState);
@@ -886,17 +903,22 @@ _LONG_CALL_ u32 ADC_GetStatus(void);
 _LONG_CALL_ void ADC_SWTrigCmd(u32 NewState);
 _LONG_CALL_ void ADC_AutoCSwCmd(u32 NewState);
 _LONG_CALL_ void ADC_TimerTrigCmd(u8 Tim_Idx, u32 PeriodMs, u32 NewState);
-_LONG_CALL_ void ADC_SetDmaEnable(u32 newState);
-_LONG_CALL_ u32 ADC_RXGDMA_Init(GDMA_InitTypeDef *GDMA_InitStruct, void *CallbackData, IRQ_FUN CallbackFunc,
-								u8 *pDataBuf, u32 DataLen);
 _LONG_CALL_ void ADC_OverSampleCmd(u32 NewState);
-_LONG_CALL_ void ADC_SetOverSample(u8 OS_Shift, u8 OS_Ratio, u8 OS_Mode);
+_LONG_CALL_ void ADC_SetOverSample(ADC_OS_Shift OS_Shift, ADC_OS_Ratio OS_Ratio, ADC_OS_Mode OS_Mode);
 _LONG_CALL_ void ADC_SetDummyCycle(u32 DummyUs, u8 SettleUs);
 _LONG_CALL_ void ADC_KeepPowerCmd(u32 NewState);
 _LONG_CALL_ void ADC_InitCalPara(ADC_CalParaTypeDef *CalPara);
 _LONG_CALL_ s32 ADC_GetVoltage(u32 chan_data);
 _LONG_CALL_ u32 ADC_GetInterR(void);
 _LONG_CALL_ u32 ADC_GetSampleValue(s32 VolMV);
+
+/**
+  * @}
+  */
+
+#ifdef __cplusplus
+}
+#endif
 
 /* MANUAL_GEN_END */
 
