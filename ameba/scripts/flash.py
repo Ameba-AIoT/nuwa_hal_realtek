@@ -57,6 +57,12 @@ DEVICE_MAP = {
             "nand": "RTL8730E_NAND.rdev",
         },
         "floader": "amebasmart/bin/floader_amebasmart.bin"
+    },
+    "rtl8720f": {
+        "profile": {
+            "nor": "RTL8720F.rdev",
+        },
+        "floader": "rtl8720f/bin/floader_RTL8720F.bin"
     }
 }
 

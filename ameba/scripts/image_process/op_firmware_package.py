@@ -67,12 +67,12 @@ soc_configs:Dict[str, SocImageConfig] = {
         dsp_section = None
     ),
     "RTL8720F": SocImageConfig(
-        image1_section = "KM4TZ_BOOT_XIP",
+        image1_section = "KM55TZ_BOOT_XIP",
         image2_section = {
-            "km4ns": "KM4NS_IMG2_XIP",
-            "km4tz": "KM4TZ_IMG2_XIP",
+            "km55ns": "KM55NS_IMG2_XIP",
+            "km55tz": "KM55TZ_IMG2_XIP",
         },
-        image3_section = "KM4TZ_IMG3_XIP",
+        image3_section = "KM55TZ_IMG3_XIP",
         dsp_section = None
     ),
     "amebalite": SocImageConfig(

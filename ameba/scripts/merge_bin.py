@@ -53,7 +53,7 @@ class FirmwarePacker:
         self.module_dir = Path(args.module_dir).resolve()
 
         # Map external SoC names to internal directory names
-        internal_map = {"amebag2": "amebagreen2"}
+        internal_map = {"amebag2": "amebagreen2", "rtl8720f": "RTL8720F"}
         self.internal_name = internal_map.get(soc_name, soc_name.lower())
 
         self.target_dir = self.out_dir / f'{self.internal_name}_gcc_project'
@@ -208,7 +208,7 @@ class FirmwarePacker:
 
         # 4. Concat
         # Determine prefix based on internal name for output file
-        prefix = "km4tz" if "amebagreen2" in self.internal_name else "km4"
+        prefix = {"amebagreen2": "km4tz", "RTL8720F": "km55tz"}.get(self.internal_name, "km4")
         img2_all = td / f'{prefix}_image2_all.bin'
         self.concat_files([xip_pre, sram_pre, psram_pre], img2_all)
 
@@ -431,6 +431,47 @@ def handle_amebag2(p: FirmwarePacker):
     p.finalize_output(boot_bin, app_bin)
 
 
+def handle_rtl8720f(p: FirmwarePacker):
+    # 1. Standard Image2 Processing
+    km55tz_img2 = p.standard_process_img2(entry_symbol='__image2_entry_func__')
+
+    # 2. Blobs
+    boot_bin = p.target_dir / 'boot.bin'
+    p.copy_blob('RTL8720F_boot.bin', boot_bin)
+
+    km55ns_img2 = p.target_dir / 'km55ns_image2_all.bin'
+    p.copy_blob('km55ns_image2_all.bin', km55ns_img2)
+
+    # The NP SRAM sub-image (2nd header) loads after the 512B IPC RAM and 32B header
+    # at __ipc_memory_start__, where the KM55TZ RAM ends
+    ipc_sym = parse_map_file(str(p.target_dir / 'target_img2.map'), '__ipc_memory_start__')
+    if ipc_sym[1] == '?':
+        logger.critical("__ipc_memory_start__ missing in target_img2.map")
+        sys.exit(1)
+    ipc_start = int(ipc_sym[0], 16)
+    with open(km55ns_img2, 'rb') as f:
+        f.seek(32 + int.from_bytes(f.read(12)[8:12], 'little'))
+        hdr = f.read(16)
+    if hdr[:8] != b'81958711':
+        logger.critical("km55ns_image2_all.bin: unknown blob layout, "
+                        "2nd sub-image header signature is not 81958711")
+        sys.exit(1)
+    np_sram = int.from_bytes(hdr[12:16], 'little')
+    if np_sram - 0x220 != ipc_start:
+        logger.critical(f"km55ns_image2_all.bin loads SRAM at {np_sram:#x}, "
+                        f"expected __ipc_memory_start__ {ipc_start:#x} + 0x220")
+        sys.exit(1)
+
+    # 3. Pack
+    boot_cut = p.target_dir / 'km55tz_boot.bin'
+    p.axf2bin_run('cut', '-o', boot_cut, '-i', boot_bin, '-l', 4096)
+    p.axf2bin_run('fw_pack', '-o', boot_bin, '--image1', boot_cut)
+
+    app_bin = p.target_dir / 'app.bin'
+    p.axf2bin_run('fw_pack', '-o', app_bin, '--image2', km55ns_img2, km55tz_img2)
+    p.finalize_output(boot_bin, app_bin)
+
+
 def handle_amebag2_mcuboot(p: FirmwarePacker):
     td = p.target_dir
     raw_map_file = p.zephyr_bin.parent.parent / 'zephyr' / 'zephyr.raw.map'
@@ -607,6 +648,8 @@ def main():
                 handle_amebad(packer)
             elif args.soc == "amebag2":
                 handle_amebag2(packer)
+            elif args.soc == "rtl8720f":
+                handle_rtl8720f(packer)
             elif args.soc == "amebasmart":
                 handle_amebasmart(packer)
             else:

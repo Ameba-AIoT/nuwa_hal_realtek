@@ -8,3 +8,6 @@ config ARM_CORE_CM4
 config ARM_CORE_CM4_KM4TZ
 	bool
 	default y if SOC_SERIES_AMEBAG2
+
+config SOC_SERIES_AMEBAG2
+	select HAS_AMEBA_ROM_LIBC

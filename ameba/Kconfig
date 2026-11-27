@@ -12,7 +12,27 @@ config REALTEK_AMEBA_HAL_LIB
 	help
 	  This option enables the Realtek Ameba HAL library.
 
+config HAS_AMEBA_ROM_LIBC
+	bool
+	help
+	  Set by a SoC whose ROM symbol table (<soc>/ld/ameba_rom_symbol_*.ld)
+	  provides __wrap_memchr, __wrap_memcmp, __wrap_memcpy, __wrap_memmove,
+	  __wrap_memset, __wrap_strcmp and __wrap_strlen.
+
+config AMEBA_ROM_LIBC
+	bool "Use ROM string/memory functions"
+	default y
+	depends on HAS_AMEBA_ROM_LIBC
+	# User threads cannot execute ROM: no MPU region grants unprivileged access to it.
+	depends on !USERSPACE
+	help
+	  Redirect memcpy, memset and other string/memory functions to their ROM
+	  implementations with -Wl,--wrap (common list in common/CMakeLists.txt,
+	  SoC extras in <soc>/CMakeLists.txt). Not wrapped: rand (hardware TRNG,
+	  ignores srand) and strtol/strtoul (no errno).
+
 rsource "ameba*/Kconfig"
+rsource "rtl8720f/Kconfig"
 
 orsource "common/usb/Kconfig"
 rsource "common/wifi/Kconfig"

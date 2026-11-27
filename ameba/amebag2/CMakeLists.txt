@@ -108,5 +108,6 @@ else()
     -T${CMAKE_CURRENT_SOURCE_DIR}/ld/ameba_rom_symbol_bcut_wifi.ld
   )
 endif()
+ameba_rom_libc_wrap(strcpy strncpy)
 
 add_subdirectory_ifdef(CONFIG_AMEBA_MJPEG source/fwlib/jpeg_decoder)

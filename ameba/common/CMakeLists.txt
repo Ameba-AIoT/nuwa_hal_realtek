@@ -2,6 +2,18 @@
 # SPDX-License-Identifier: Apache-2.0
 
 zephyr_include_directories(include)
+
+# Link libc functions to ROM: common set here, SoC extras via ameba_rom_libc_wrap()
+function(ameba_rom_libc_wrap)
+  if(CONFIG_AMEBA_ROM_LIBC)
+    foreach(sym ${ARGN})
+      zephyr_link_libraries(-Wl,--wrap=${sym})
+    endforeach()
+  endif()
+endfunction()
+
+ameba_rom_libc_wrap(memchr memcmp memcpy memmove memset strcmp strlen)
+
 add_subdirectory(os_wrapper)
 add_subdirectory(crashdump)
 

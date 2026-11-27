@@ -102,4 +102,5 @@ zephyr_link_libraries(
     -T${CMAKE_CURRENT_SOURCE_DIR}/ld/ameba_rom_symbol_acut.ld
     -T${CMAKE_CURRENT_SOURCE_DIR}/ld/ameba_rom_symbol_stdlib.ld
   )
+  ameba_rom_libc_wrap(strcat strncat strchr strncmp strstr)
 endif()
