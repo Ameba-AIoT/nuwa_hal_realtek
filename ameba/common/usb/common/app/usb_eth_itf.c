@@ -27,6 +27,9 @@
 #include <zephyr/net/ethernet.h>
 #include <zephyr/net/net_mgmt.h>
 #include <zephyr/net/net_pkt.h>
+#if defined(CONFIG_DNS_RESOLVER)
+#include <zephyr/net/dns_resolve.h>
+#endif
 
 #include "usb_os.h"
 #include "usb_eth_adapter.h"
@@ -284,11 +287,21 @@ void usb_eth_itf_set_down(void)
 
 void usb_eth_itf_set_default(bool is_default)
 {
+	struct net_if *other;
+
 	usb_eth_itf.is_default = is_default;
-	if (is_default && (usb_eth_itf.iface != NULL)) {
-		net_if_set_default(usb_eth_itf.iface);
+	if (usb_eth_itf.iface == NULL) {
+		return;
 	}
-	/* false: the other interface keeps whatever default the application set */
+	if (is_default) {
+		net_if_set_default(usb_eth_itf.iface);
+		return;
+	}
+	/* Given back to the Wi-Fi STA as the SDK does, if the image has one and the USB interface holds it */
+	other = net_if_get_wifi_sta();
+	if ((other != NULL) && (net_if_get_default() == usb_eth_itf.iface)) {
+		net_if_set_default(other);
+	}
 }
 
 bool usb_eth_itf_is_default(void)
@@ -329,6 +342,26 @@ u32 usb_eth_itf_get_ip(void)
 	addr = net_if_ipv4_get_global_addr(usb_eth_itf.iface, NET_ADDR_PREFERRED);
 
 	return (addr != NULL) ? net_ntohl(addr->s_addr) : 0U;
+}
+
+void usb_eth_itf_set_dns(u32 dns)
+{
+#if defined(CONFIG_DNS_RESOLVER)
+	struct net_sockaddr_in server = {
+		.sin_family = NET_AF_INET,
+		.sin_addr = {.s_addr = net_htonl(dns)},
+	};
+	const struct net_sockaddr *servers[] = {(const struct net_sockaddr *) &server, NULL};
+	int ret;
+
+	ret = dns_resolve_reconfigure(dns_resolve_get_default(), NULL, servers, DNS_SOURCE_MANUAL);
+	if (ret < 0) {
+		LOG_ERR("Set DNS fail %d", ret);
+	}
+#else
+	/* No resolver in the image: nothing would use the server */
+	ARG_UNUSED(dns);
+#endif
 }
 
 #if defined(CONFIG_NET_DHCPV4)

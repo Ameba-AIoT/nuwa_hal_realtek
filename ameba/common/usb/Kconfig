@@ -10,7 +10,8 @@ config REALTEK_AMEBA_ZEPHYR_USB
 	depends on DT_HAS_REALTEK_AMEBA_USB_ENABLED
 	help
 	  Realtek Ameba USB device and host stack. The core is the prebuilt
-	  lib_usbd.a / lib_usbh.a, the classes are built from source.
+	  lib_usbd.a / lib_usbh.a / lib_usb_drd.a, the classes are built from
+	  source.
 
 if REALTEK_AMEBA_ZEPHYR_USB
 
@@ -25,9 +26,43 @@ config USB_HOST_AMEBA
 	bool "Host"
 	depends on !SOC_SERIES_AMEBADPLUS
 
+config USB_DRD_AMEBA
+	bool "DRD"
+	depends on !SOC_SERIES_AMEBADPLUS
+	help
+	  Device and host stacks in one image (lib_usb_drd.a), as USB_DRD_EN of
+	  the Ameba SDK: the device and host classes are both selectable, one
+	  application runs at a time, switched by the USB app manager. Used by
+	  the usb_drd example.
+
 endchoice
 
-if USB_DEVICE_AMEBA
+# The stacks of the selected mode, both in DRD: the class menus and the class lists depend on them
+config USB_DEVICE_STACK_AMEBA
+	def_bool USB_DEVICE_AMEBA || USB_DRD_AMEBA
+
+config USB_HOST_STACK_AMEBA
+	def_bool USB_HOST_AMEBA || USB_DRD_AMEBA
+
+config USB_APP_MGR
+	bool "USB app manager"
+	depends on USB_DRD_AMEBA
+	depends on REALTEK_AMEBA_AT_SHELL
+	default y
+	help
+	  common/app/usb_app_mgr.c of the USB stack, common to the SDKs: runs
+	  one of the applications built into a DRD image at a time, started,
+	  stopped and switched with AT+USBAPP. Its AT command needs the AT shell.
+
+config USB_APP_DEFAULT
+	string "Application started at boot"
+	depends on USB_APP_MGR
+	default ""
+	help
+	  Name of a built-in application the USB app manager starts at boot,
+	  e.g. "usbh_msc". Empty to wait for AT+USBAPP=start.
+
+if USB_DEVICE_STACK_AMEBA
 
 comment "USB Device Class Selection"
 
@@ -266,9 +301,9 @@ config USBD_DFU_CAN_UPLOAD
 
 endif # USBD_DFU
 
-endif # USB_DEVICE_AMEBA
+endif # USB_DEVICE_STACK_AMEBA
 
-if USB_HOST_AMEBA
+if USB_HOST_STACK_AMEBA
 
 comment "USB Host Class Selection"
 
@@ -282,6 +317,15 @@ config USBH_CDC_ACM_NOTIFY
 	  Open the INTR IN pipe and report SERIAL_STATE through the notify
 	  callback.
 
+config USBH_CDC_ACM_4G_DONGLE
+	bool "4G LTE dongle support"
+	depends on USBH_CDC_ACM
+	help
+	  Match the CDC ACM AT port of the supported 4G LTE dongles by VID/PID,
+	  for the usbh_composite_cdc_acm_ecm example, which dials the dongle
+	  over it and runs the network over CDC ECM. A standard CDC ACM device
+	  is no longer driven, so usbh_cdc_acm can not run with it.
+
 config USBH_CDC_ECM
 	bool "CDC ECM"
 	depends on REALTEK_AMEBA_AT_SHELL
@@ -289,6 +333,14 @@ config USBH_CDC_ECM
 	  USB Ethernet host (CDC ECM). The class carries Ethernet frames, the
 	  examples bind it to a Zephyr Ethernet network interface. The class
 	  registers the AT+USBHECMT test command, so it needs the AT shell.
+
+config USBH_ECM_ETHERNET
+	def_bool USBH_CDC_ECM
+	help
+	  The ECM host class carries the Ethernet frames of the USB Ethernet
+	  interface, the only mode on nuwa. Named as the ECM mode choice of the
+	  Ameba SDK (Ethernet or Wi-Fi bridge), which the shared usb_drd app
+	  table reads.
 
 config USBH_CDC_NCM
 	bool "CDC NCM"
@@ -360,7 +412,7 @@ config USBH_VENDOR
 config USBH_DFU
 	bool "DFU"
 
-endif # USB_HOST_AMEBA
+endif # USB_HOST_STACK_AMEBA
 
 config USB_ETH_ADAPTER
 	bool "USB Ethernet frame path to the network stack"

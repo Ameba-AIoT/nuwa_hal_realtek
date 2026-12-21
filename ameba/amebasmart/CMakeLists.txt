@@ -23,6 +23,11 @@ if(EXISTS ${LIB_PATH})
     ${LIB_PATH}/lib_usbh.a
   )
 
+  # DRD: the device and host cores in one lib, lib_usbd.a and lib_usbh.a both hold common/core
+  zephyr_link_libraries_ifdef(CONFIG_USB_DRD_AMEBA
+    ${LIB_PATH}/lib_usb_drd.a
+  )
+
   if(CONFIG_SOC_RTL8730E_CA32)
     zephyr_link_libraries(
       ${LIB_PATH}/lib_chipinfo.a

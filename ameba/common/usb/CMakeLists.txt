@@ -27,12 +27,13 @@ zephyr_include_directories(
   common/app
 )
 
-if(CONFIG_USB_DEVICE_AMEBA)
+# Both class lists in DRD, as drd_class.cmake of the SDK: the duplicates are dropped below
+if(CONFIG_USB_DEVICE_STACK_AMEBA)
   zephyr_include_directories(device/core)
   include(device/class.cmake)
 endif()
 
-if(CONFIG_USB_HOST_AMEBA)
+if(CONFIG_USB_HOST_STACK_AMEBA)
   zephyr_include_directories(host/core)
   # host/msc/usbh_msc_disk.c is a platform file, built by class.cmake with CONFIG_VFS_USB_HOST
   include(host/class.cmake)
@@ -42,6 +43,11 @@ endif()
 # usb_eth_itf.c is the network stack side, as lwIP builds it on the SDK
 ameba_list_append_if(CONFIG_USB_ETH_ITF private_sources
   ${c_CMPT_USB_DIR}/common/app/usb_eth_itf.c
+)
+
+# The USB app manager of a DRD image, built by the usb_drd example on the SDK
+ameba_list_append_if(CONFIG_USB_APP_MGR private_sources
+  ${c_CMPT_USB_DIR}/common/app/usb_app_mgr.c
 )
 
 list(REMOVE_DUPLICATES private_sources)

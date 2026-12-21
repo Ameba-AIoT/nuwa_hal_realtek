@@ -26,6 +26,11 @@ zephyr_link_libraries_ifdef(CONFIG_USB_HOST_AMEBA
   ${LIB_PATH}/lib_usbh.a
 )
 
+# DRD: the device and host cores in one lib, lib_usbd.a and lib_usbh.a both hold common/core
+zephyr_link_libraries_ifdef(CONFIG_USB_DRD_AMEBA
+  ${LIB_PATH}/lib_usb_drd.a
+)
+
 zephyr_library_sources_ifdef(CONFIG_USBH_UVC source/fwlib/ram_common/ameba_uvc.c)
 
 zephyr_link_libraries_ifdef(CONFIG_PM

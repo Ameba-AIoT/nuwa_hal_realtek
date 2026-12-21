@@ -31,6 +31,23 @@ static const u32 ImagePattern[2] = {
 	0x31313738,
 };
 
+#ifdef CONFIG_MCUBOOT
+static uint32_t PrevIrqStatus;
+
+/* Strong symbol: override weak HAL implementation for mcuboot context. */
+void FLASH_Write_Lock(void)
+{
+	PrevIrqStatus = __get_PRIMASK();
+	__disable_irq();
+}
+
+/* Strong symbol: override weak HAL implementation for mcuboot context. */
+void FLASH_Write_Unlock(void)
+{
+	__set_PRIMASK(PrevIrqStatus);
+}
+#endif /* CONFIG_MCUBOOT */
+
 int BOOT_RSIP_Load_Image(uint8_t id, uint8_t *iv, struct image_header *hdr)
 {
 	uint32_t off = 0;
@@ -160,7 +177,7 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	RSIP_MMU_Cache_Clean();
 
 	FIH_CALL(BOOT_OTFCheck, fih_rc, np_logic_addr, np_logic_addr + app_flash_size, RSIP_IV1,
-		 RSIP_REGION1, RSIP_KEY_NUM1, BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
+			 RSIP_REGION1, RSIP_KEY_NUM1, BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
 	np_size = Boot_Copy_NP_Image(np_logic_addr);
 	ap_size = hdr_img.ih_img_size - np_size;
 
@@ -184,7 +201,7 @@ void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	start = ap_logic_addr + hdr_img.ih_hdr_size;
 	end = start + ap_size;
 	FIH_CALL(BOOT_OTFCheck, fih_rc, start, end, RSIP_IV1, RSIP_REGION2, RSIP_KEY_NUM1,
-		 BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
+			 BOOT_RSIP_CFG_FROM_OTP, MANIFEST_AP_NP_IMG2_ID);
 
 #ifdef BL2
 	/* NOTE: Mapping start address take mcuboot header into consideration to make

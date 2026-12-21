@@ -38,7 +38,7 @@ Files
      - Nothing exported
      - FatFs driver
    * - ``common/app/usb_eth_itf.c``
-     - Zephyr network interface
+     - Zephyr network interface, Zephyr DNS resolver, default route back to the Wi-Fi STA if any
      - lwIP network interface, ``usb_eth_itf.h`` shared
    * - ``common/app/usb_audio_adapter.c``
      - Zephyr I2S and codec
