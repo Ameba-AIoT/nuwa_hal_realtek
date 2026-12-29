@@ -16,4 +16,7 @@ void boot_prepare(uint32_t flash_phy_addr,
 				  uint32_t ap_logic_addr,
 				  uint32_t np_logic_addr);
 
+/* RSIP builds only */
+int boot_rsip_check_upgrade(uint32_t image_id);
+
 #endif //_AMEBA_LOADER_MCUBOOT_
