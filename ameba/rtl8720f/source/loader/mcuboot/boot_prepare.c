@@ -32,16 +32,12 @@ extern void BOOT_SCBConfig_HP(void);
 extern void BOOT_Enable_NP(u32 np_valid);
 extern void Peripheral_Reset(void);
 
-/* RSIP builds read each image's IV and RSIPConfig from protected TLVs: NS slot
- * IV1 / key group 1, secure image IV3 / key group 0. As in the SDK loader the
- * RSIP mode is the manifest's (boot_otf.c); only IMG1 is checked against OTP,
- * by the ROM. Other builds refuse a chip with RSIP on in OTP.
+/* RSIP builds (BOOT_RSIP_SUPPORT) read each image's IV and RSIPConfig from
+ * protected TLVs: NS slot IV1 / key group 1, secure image IV3 / key group 0. As
+ * in the SDK loader the RSIP mode is the manifest's (boot_otf.c); only IMG1 is
+ * checked against OTP, by the ROM. Other builds refuse a chip with RSIP on in
+ * OTP.
  */
-#ifdef AMEBA_RSIP_IV_TYPE_IN_TLV
-#define BOOT_RSIP_IV_TLV AMEBA_RSIP_IV_TYPE_IN_TLV
-#define BOOT_RSIP_CFG_TLV AMEBA_RSIP_CFG_TYPE_IN_TLV
-#endif
-
 #define BOOT_RSIP_CFG_NONE 0xFF
 
 static const u32 ImagePattern[2] = {
@@ -65,7 +61,7 @@ static int BOOT_RSIP_Load_Image(uint8_t id, struct image_header *hdr)
 	return rc;
 }
 
-#ifdef BOOT_RSIP_IV_TLV
+#ifdef BOOT_RSIP_SUPPORT
 /* End of KM55TZ_IMG3_XIP. The ROM symbol __km4tz_img3_text_end__ (0x11000000)
  * would cover the physical flash window and break plain reads there.
  */
@@ -104,8 +100,8 @@ static u8 BOOT_RSIP_Load_Config(uint8_t id, const struct image_header *hdr, u32 
 	}
 
 	if (flash_area_open(id, &fap) == 0) {
-		found = BOOT_RSIP_Read_TLV(fap, hdr, BOOT_RSIP_IV_TLV, iv, sizeof(iv)) &&
-				BOOT_RSIP_Read_TLV(fap, hdr, BOOT_RSIP_CFG_TLV, &cfg, sizeof(cfg));
+		found = BOOT_RSIP_Read_TLV(fap, hdr, CONFIG_AMEBA_RSIP_IV_TYPE_IN_TLV, iv, sizeof(iv)) &&
+				BOOT_RSIP_Read_TLV(fap, hdr, CONFIG_AMEBA_RSIP_CFG_TYPE_IN_TLV, &cfg, sizeof(cfg));
 		flash_area_close(fap);
 	}
 
@@ -178,8 +174,8 @@ int boot_rsip_check_upgrade(uint32_t image_id)
 	rc = flash_area_read(fap, 0, &hdr, sizeof(hdr));
 	if ((rc == 0) && (hdr.ih_magic == IMAGE_MAGIC)) {
 		u8 img_index = (image_id == 0) ? MANIFEST_SECURE_IMG3_ID : MANIFEST_AP_NP_IMG2_ID;
-		bool ok = BOOT_RSIP_Read_TLV(fap, &hdr, BOOT_RSIP_IV_TLV, iv, sizeof(iv)) &&
-				  BOOT_RSIP_Read_TLV(fap, &hdr, BOOT_RSIP_CFG_TLV, &cfg, sizeof(cfg)) &&
+		bool ok = BOOT_RSIP_Read_TLV(fap, &hdr, CONFIG_AMEBA_RSIP_IV_TYPE_IN_TLV, iv, sizeof(iv)) &&
+				  BOOT_RSIP_Read_TLV(fap, &hdr, CONFIG_AMEBA_RSIP_CFG_TYPE_IN_TLV, &cfg, sizeof(cfg)) &&
 				  BOOT_RSIP_Mode_Valid(cfg, img_index);
 		if (ok && BOOT_RSIP_Is_GCM(cfg, img_index)) {
 			u32 tag_off;
@@ -266,11 +262,11 @@ static void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 		RTK_LOGE(NOTAG, "app image header read failed\n");
 		FIH_PANIC;
 	}
-#ifdef BOOT_RSIP_IV_TLV
+#ifdef BOOT_RSIP_SUPPORT
 	rsip_cfg = BOOT_RSIP_Load_Config(app_flash_id, &hdr_img, RSIP_IV1, "app");
 #endif
 
-#ifdef BOOT_RSIP_IV_TLV
+#ifdef BOOT_RSIP_SUPPORT
 	/* GCM: each region is preceded by its tag block in the slot */
 	if (BOOT_RSIP_Is_GCM(rsip_cfg, MANIFEST_AP_NP_IMG2_ID)) {
 		u32 np_tag_off = 0;
@@ -299,7 +295,7 @@ static void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	BOOT_OTF_CHECK(fih_rc, "NP");
 	np_size = Boot_Copy_NP_Image(np_logic_addr);
 
-#ifdef BOOT_RSIP_IV_TLV
+#ifdef BOOT_RSIP_SUPPORT
 	if (gcm_tag_np != 0) {
 		u32 ap_tag_off = 0;
 
@@ -335,7 +331,7 @@ static void BOOT_RSIP_MMU_Config(uint32_t flash_phy_addr,
 	/* Secure image: map its slot so the code after the MCUboot header starts
 	 * at S_CODE_START, the address tfm_s is linked for.
 	 */
-#ifdef BOOT_RSIP_IV_TLV
+#ifdef BOOT_RSIP_SUPPORT
 	struct image_header hdr_s;
 	u32 tag_s = 0, s_tag_off = 0;
 	u32 gcm_tag_s = 0;
@@ -459,7 +455,7 @@ void boot_prepare(uint32_t flash_phy_addr,
 
 	BOOT_OTP_Report();
 
-#ifndef BOOT_RSIP_IV_TLV
+#ifndef BOOT_RSIP_SUPPORT
 	if (SYSCFG_OTP_RSIPEn() == TRUE) {
 		RTK_LOGE(NOTAG, "RSIP is enabled in OTP, not supported by this loader yet\n");
 		FIH_PANIC;
